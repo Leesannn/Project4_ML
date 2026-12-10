@@ -1,0 +1,238 @@
+{
+  "공통 조건": {
+    "데이터": "Bosch train.csv 1,183,747개 (불량 0.581%)",
+    "특징": "recipe.build_features, checkpoint=final, 817칸",
+    "recipe 설정": {
+      "checkpoint": "final",
+      "cost_ratio": 10,
+      "drop_rule": "null99",
+      "path_feats": true,
+      "period": "valid"
+    },
+    "나누기": "시작 시각 기준 앞 80% 공부용 946,549개 / 뒤 20% 시험지 236,616개 (불량 964개)",
+    "seed": 42,
+    "sklearn 버전": "1.9.1",
+    "점수 기준": "시간 순 AUC · AP · 재검사 5%(11,830개) 안에서 잡은 불량 수"
+  },
+  "모델": [
+    {
+      "모델": "게으른 모델",
+      "클래스": "DummyClassifier",
+      "전처리": "없음",
+      "직접 바꾼 값": {
+        "strategy": "most_frequent"
+      },
+      "전체 설정값": {
+        "constant": null,
+        "random_state": null,
+        "strategy": "most_frequent"
+      },
+      "시간순 AUC": 0.5,
+      "시간순 AP": 0.0041,
+      "상위5% 잡은 불량": 57,
+      "무작위 AUC (참고용, 부풀려짐)": 0.5
+    },
+    {
+      "모델": "결정 나무",
+      "클래스": "DecisionTreeClassifier",
+      "전처리": "없음 (빈칸 그대로)",
+      "직접 바꾼 값": {
+        "max_depth": 5,
+        "random_state": 42
+      },
+      "전체 설정값": {
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 5,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      },
+      "시간순 AUC": 0.553,
+      "시간순 AP": 0.0134,
+      "상위5% 잡은 불량": 152,
+      "무작위 AUC (참고용, 부풀려짐)": 0.589
+    },
+    {
+      "모델": "로지스틱 회귀",
+      "클래스": "LogisticRegression",
+      "전처리": "빈칸→0 채우기(SimpleImputer constant 0) → 크기 맞추기(StandardScaler) · 공부용에서 20만 개 무작위 추출(seed 42)",
+      "직접 바꾼 값": {
+        "max_iter": 500
+      },
+      "전체 설정값": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 500,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "시간순 AUC": 0.53,
+      "시간순 AP": 0.0119,
+      "상위5% 잡은 불량": 147,
+      "무작위 AUC (참고용, 부풀려짐)": 0.659
+    },
+    {
+      "모델": "랜덤 포레스트",
+      "클래스": "RandomForestClassifier",
+      "전처리": "없음 (빈칸 그대로)",
+      "직접 바꾼 값": {
+        "max_depth": 12,
+        "n_estimators": 50,
+        "n_jobs": -1,
+        "random_state": 42
+      },
+      "전체 설정값": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 50,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "시간순 AUC": 0.57,
+      "시간순 AP": 0.0152,
+      "상위5% 잡은 불량": 152,
+      "무작위 AUC (참고용, 부풀려짐)": 0.686
+    },
+    {
+      "모델": "엑스트라 트리",
+      "클래스": "ExtraTreesClassifier",
+      "전처리": "빈칸→-2 채우기(SimpleImputer constant -2)",
+      "직접 바꾼 값": {
+        "max_depth": 12,
+        "n_estimators": 50,
+        "n_jobs": -1,
+        "random_state": 42
+      },
+      "전체 설정값": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 50,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "시간순 AUC": 0.567,
+      "시간순 AP": 0.0161,
+      "상위5% 잡은 불량": 159,
+      "무작위 AUC (참고용, 부풀려짐)": 0.685
+    },
+    {
+      "모델": "히스토그램 부스팅",
+      "클래스": "HistGradientBoostingClassifier",
+      "전처리": "없음 (빈칸 그대로)",
+      "직접 바꾼 값": {
+        "early_stopping": false,
+        "learning_rate": 0.05,
+        "max_iter": 300,
+        "random_state": 42
+      },
+      "전체 설정값": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.05,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 300,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 42,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "시간순 AUC": 0.573,
+      "시간순 AP": 0.0089,
+      "상위5% 잡은 불량": 160,
+      "무작위 AUC (참고용, 부풀려짐)": 0.71
+    },
+    {
+      "모델": "LightGBM (recipe.py, 01~11단계 기본 모델)",
+      "클래스": "lightgbm.train",
+      "전처리": "recipe.build_features 그대로",
+      "직접 바꾼 값": {
+        "objective": "binary",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_data_in_leaf": 200,
+        "feature_fraction": 0.3,
+        "bagging_fraction": 0.8,
+        "bagging_freq": 1,
+        "verbose": -1,
+        "seed": 42,
+        "deterministic": true,
+        "force_row_wise": true,
+        "num_threads": "cpu 개수",
+        "num_boost_round": 300
+      },
+      "전체 설정값": {
+        "objective": "binary",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_data_in_leaf": 200,
+        "feature_fraction": 0.3,
+        "bagging_fraction": 0.8,
+        "bagging_freq": 1,
+        "verbose": -1,
+        "seed": 42,
+        "deterministic": true,
+        "force_row_wise": true,
+        "num_threads": "cpu 개수",
+        "num_boost_round": 300
+      },
+      "참고 점수": "final 시점 AUC 0.560 / AP 0.0151 (10단계 ①기본)"
+    }
+  ]
+}
