@@ -154,3 +154,17 @@ def test_drift_exceeded(env):
     assert ops_tasks.drift_exceeded(p, {"drift_share": 0.3, "missing_rate_change": 0.05}) == {"drift_share": 0.4}
     with pytest.raises(ops_tasks.CheckFailed):
         ops_tasks.drift_exceeded(p, {"psi": 0.2})
+
+
+def test_bundle_reads_threshold_tag(env, monkeypatch):
+    from mlflow import MlflowClient
+    from serving import model_store
+    _, vers = env
+    monkeypatch.delenv("RECHECK_THRESHOLD", raising=False)
+    model_store.load()
+    assert model_store.bundle().threshold is None  # 태그 없음 → 예측 쪽은 HOLD
+    MlflowClient().set_model_version_tag("bosch-l3-risk", str(vers["champion"]), "recheck_threshold", "0.42")
+    model_store.load()
+    m = model_store.bundle()
+    assert (m.version, m.threshold) == (vers["champion"], 0.42) and model_store.info()["threshold"] == 0.42
+    assert hasattr(m.model, "predict_proba")
