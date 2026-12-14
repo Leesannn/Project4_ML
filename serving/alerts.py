@@ -47,10 +47,32 @@ def send(channel, kind, target, action, **detail):
     return rec
 
 
-def notify_risk(part_id, score, decision, model_version, reason=None):
-    """예측 기능(/predict)이 '재검사' 판정을 낸 부품마다 부르는 함수."""
-    return send("risk", "defect_risk", part_id, "L3 진입 전 재검사", score=round(float(score), 6),
-                decision=decision, model_version=model_version, **({"reason": reason} if reason else {}))
+def notify_risk(part_id, score, decision, model_version, reason=None, **extra):
+    """'재검사' 판정을 낸 부품마다 보내는 불량 위험 알림. extra에는 checkpoint, threshold 등을 넣는다."""
+    detail = {"score": round(float(score), 6) if score is not None else None, "decision": str(decision),
+              "model_version": model_version, **({"reason": reason} if reason else {}),
+              **{k: v for k, v in extra.items() if v is not None}}
+    return send("risk", "defect_risk", part_id, "L3 진입 전 재검사", **detail)
+
+
+def after_predict(resp):
+    """/predict 응답 한 건을 받아 판정에 맞는 알림을 보낸다. 박은서의 predict.py에서 응답 직후 부른다.
+
+        background_tasks.add_task(alerts.after_predict, resp)   # 응답을 늦추지 않도록 백그라운드로
+
+    RECHECK → 불량 위험 채널 'defect_risk', HOLD → 불량 위험 채널 'defect_hold'(사람 검사로 이관), PASS → 보내지 않음.
+    resp는 contract.PredictResponse 또는 같은 키를 가진 dict.
+    """
+    r = resp.model_dump(mode="json") if hasattr(resp, "model_dump") else dict(resp)
+    decision = str(r["decision"].value if hasattr(r["decision"], "value") else r["decision"])
+    common = {"checkpoint": r.get("checkpoint"), "threshold": r.get("threshold")}
+    if decision == "RECHECK":
+        return notify_risk(r["part_id"], r["score"], decision, r.get("model_version"), r.get("reason"), **common)
+    if decision == "HOLD":
+        return send("risk", "defect_hold", r["part_id"], "판정 보류 · 사람 검사로 이관", decision=decision,
+                    model_version=r.get("model_version"), reason=r.get("reason") or "입력 이상",
+                    **{k: v for k, v in common.items() if v is not None})
+    return None
 
 
 def notify_ops(kind, job, action, **detail):

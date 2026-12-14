@@ -1,0 +1,68 @@
+{
+  "model": "logistic_regression",
+  "candidates": [
+    {
+      "alpha": 1,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 1,
+      "class_weight": "balanced",
+      "max_iter": 300
+    },
+    {
+      "alpha": 3,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 3,
+      "class_weight": "balanced",
+      "max_iter": 300
+    },
+    {
+      "alpha": 10,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 10,
+      "class_weight": "balanced",
+      "max_iter": 300
+    },
+    {
+      "alpha": 30,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 30,
+      "class_weight": "balanced",
+      "max_iter": 300
+    },
+    {
+      "alpha": 100,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 100,
+      "class_weight": "balanced",
+      "max_iter": 300
+    },
+    {
+      "alpha": 1000,
+      "class_weight": null,
+      "max_iter": 300
+    },
+    {
+      "alpha": 1000,
+      "class_weight": "balanced",
+      "max_iter": 300
+    }
+  ],
+  "split_source": "team_guide",
+  "candidate_count": 12,
+  "selected_candidate": null
+}
