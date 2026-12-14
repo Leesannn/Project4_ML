@@ -1,0 +1,65 @@
+[
+ {
+  "part_id": 210076,
+  "case": "main_good",
+  "label": 0,
+  "l3_path": "주 경로",
+  "line_route": "L0 → L3"
+ },
+ {
+  "part_id": 1900400,
+  "case": "main_defect",
+  "label": 1,
+  "l3_path": "주 경로",
+  "line_route": "L0 → L3"
+ },
+ {
+  "part_id": 1482317,
+  "case": "s32_defect",
+  "label": 1,
+  "l3_path": "주 경로+S32",
+  "line_route": "L0 → L3"
+ },
+ {
+  "part_id": 1076202,
+  "case": "s32_good",
+  "label": 0,
+  "l3_path": "주 경로+S32",
+  "line_route": "L0 → L3"
+ },
+ {
+  "part_id": 898737,
+  "case": "side_good",
+  "label": 0,
+  "l3_path": "보조 경로",
+  "line_route": "L0 → L3"
+ },
+ {
+  "part_id": 1989092,
+  "case": "l1_l2_defect",
+  "label": 1,
+  "l3_path": "주 경로+S32",
+  "line_route": "L1 → L2 → L3"
+ },
+ {
+  "part_id": 153470,
+  "case": "l0_l2_defect",
+  "label": 1,
+  "l3_path": "주 경로",
+  "line_route": "L0 → L2 → L3"
+ },
+ {
+  "part_id": 1347328,
+  "case": "starts_in_l3",
+  "label": 0,
+  "l3_path": "기타",
+  "line_route": "L3"
+ },
+ {
+  "part_id": 239933,
+  "case": "no_l3_mid",
+  "label": 0,
+  "l3_path": "기타",
+  "line_route": "L0 → L3"
+ }
+]
