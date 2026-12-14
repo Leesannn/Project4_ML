@@ -1,0 +1,13 @@
+# Downloaded data and local run outputs
+/data/
+/bosch_modeling/results/
+/bosch_modeling/extended_results/
+/bosch_modeling/run.log
+/bosch_modeling/extended_run.log
+/tmp/
+
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
