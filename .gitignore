@@ -12,6 +12,8 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 
-# MLflow local runs
-mlruns/
-mlflow.db
+# 운영 기능 로컬 실행 결과
+/logs/
+/evidence/
+/mlflow.db
+/mlruns/
