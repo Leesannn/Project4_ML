@@ -11,3 +11,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .ipynb_checkpoints/
+
+# MLflow local runs
+mlruns/
+mlflow.db

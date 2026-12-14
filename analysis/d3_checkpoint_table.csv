@@ -1,0 +1,6 @@
+﻿checkpoint,label,model,main_path,side_path,recall_at_5_fold1,recall_at_5_fold2,recall_at_5_mean,ci95_low,ci95_high,diff_vs_l3_entry,diff_ci95_low,diff_ci95_high,caught,defects,inspected,precision_at_5,reached_share,median_remaining_stations,median_remaining_measurements,median_remaining_time,caught_mean_remaining_stations,caught_median_remaining_time
+first_line_end,첫 라인 끝,first_line_end,L0 또는 L1을 마친 직후 (첫 라인 기록만),같음,0.0405,0.0468,0.0436,0.0329,0.054,-0.0365,-0.0532,-0.0203,67,1565,17852,0.00375,0.9993,7.0,161.0,6.32,6.716,18.34
+prior_line_end,L3 직전 라인 끝,l3_entry,L0~L2 마지막 기록 직후 (L3 진입과 같은 정보),같음,0.084,0.0763,0.0801,0.0661,0.0946,0.0,0.0,0.0,127,1565,17852,0.00711,1.0,6.0,147.0,3.82,5.913,4.79
+l3_entry,L3 진입,l3_entry,S29 도착,S39 도착,0.084,0.0763,0.0801,0.0661,0.0946,0.0,0.0,0.0,127,1565,17852,0.00711,1.0,6.0,147.0,0.03,5.913,0.03
+l3_mid,L3 중간,l3_mid,S33 도착 (S29~S32 기록 사용),S43·S44 도착 (S39~S41 기록 사용),0.1265,0.1958,0.1612,0.1414,0.1793,0.081,0.0578,0.1033,238,1565,17852,0.01333,0.9993,4.0,26.0,0.01,2.786,0.0
+line_end,공정 끝 (참고 상한),line_end,모든 기록,모든 기록,0.1609,0.2426,0.2018,0.181,0.2226,0.1217,0.0969,0.1461,299,1565,17852,0.01675,1.0,0.0,0.0,0.0,0.0,0.0
