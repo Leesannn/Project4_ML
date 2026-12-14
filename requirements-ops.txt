@@ -1,0 +1,7 @@
+apache-airflow==3.4.1
+mlflow==3.18.1
+fastapi
+uvicorn
+httpx
+scikit-learn==1.10.0
+pytest

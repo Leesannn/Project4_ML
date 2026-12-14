@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+train_*.csv
+test_*.csv
+sample_submission.csv
+X_*.csv.gz
+y_*.csv
+submission.csv
