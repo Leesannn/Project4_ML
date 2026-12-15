@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bosch 불량 예측 아키텍처</title>
-<meta name="claude:search" content="불량 예측 서비스의 시스템 아키텍처 그림과 담당 정리 페이지입니다. 쿠버네티스 네 개 구역(mlops, serving, airflow, monitoring) 위에 MLflow, FastAPI 예측 API, Airflow 작업 순서표, Grafana·Evidently 감시가 어떻게 연결되는지 화살표로 보여 줍니다. 사람별 담당 칸, 시연 네 장면의 흐름, 연결마다 정할 약속, 일정상 막히는 연결을 표로 정리했습니다. MLOps 구성도, 시스템 다이어그램, R&R 표와 비슷합니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="claude:search" content="불량 예측 서비스의 시스템 아키텍처 구성도입니다. 쿠버네티스 클러스터 안의 mlops, serving, airflow, monitoring 네 구역과 공유 볼륨, 클러스터 밖의 GitHub, 원본 데이터, 알림 채널을 상자와 화살표로 그렸고, 빨간 길이 부품 한 건의 정상 흐름입니다. 아래에 담당자, 구성별 입출력과 예시 창, 시연 네 장면, 연결 약속, 막히는 연결, 합의할 제안이 표로 정리되어 있습니다. MLOps 시스템 다이어그램과 비슷합니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5a5a5a,#a9a9a9);--zone:light-dark(#f1f1f1,#1a1a1a);--line:light-dark(#d6d6d6,#333);--red:light-dark(#e4002b,#ff4d5e)}
@@ -19,7 +18,7 @@ header.band{border-top:10px solid var(--ink);padding-bottom:20px}
 h1,h2{font-family:"Archivo","Noto Sans KR",sans-serif;font-weight:800;font-stretch:112%;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
 h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px;border-top:3px solid var(--ink);padding-top:14px}
-.lead{font-size:17px;max-width:70ch;margin:18px 0 0}
+.lead{font-size:17px;max-width:72ch;margin:18px 0 0}
 .meta{color:var(--mute);font-size:14px;margin:10px 0 0}
 nav.scroll{display:flex;gap:6px;margin-top:22px;padding-bottom:4px}
 nav a{flex:none;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);padding:8px 14px;font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
@@ -27,15 +26,14 @@ nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--bg);outline:no
 .scroll{overflow-x:auto}
 figure{margin:0}
 figure .scroll{border-bottom:1px solid var(--line);padding-bottom:8px}
-svg.arch{display:block;width:100%;min-width:900px;height:auto;color:var(--ink);font-family:"Archivo","Noto Sans KR",sans-serif}
+svg.arch{display:block;width:100%;min-width:920px;height:auto;color:var(--ink);font-family:"Archivo","Noto Sans KR",sans-serif}
 svg text{fill:currentColor}
 .zone{fill:var(--zone)}
 .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
 .boxr{fill:var(--bg);stroke:var(--red);stroke-width:2}
 .frame{fill:none;stroke:var(--ink);stroke-width:2}
-.dash{fill:var(--bg);stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 4}
+.vol{fill:var(--bg);stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 4}
 .ln{stroke:var(--ink);stroke-width:1.4;fill:none}
-.planned{stroke-dasharray:5 4}
 .lr{stroke:var(--red);stroke-width:2.4;fill:none}
 .chip{fill:var(--red)}
 .chipo{fill:none;stroke:var(--ink);stroke-width:1.2}
@@ -43,21 +41,24 @@ svg text{fill:currentColor}
 .h{font-size:13.5px;font-weight:700}
 .f{font-size:12px;font-weight:700}
 .s{font-size:11.5px;fill:var(--mute)}
+.m{font-size:11.5px;font-family:Consolas,ui-monospace,monospace}
 .o{font-size:11.5px;font-weight:700}
 .lb,.lbr{font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 .lbr{fill:var(--red)}
 .cw{fill:#fff;font-size:12px;font-weight:700}
 .ar{fill:currentColor}.arr{fill:var(--red)}
-figcaption{font-size:15px;margin-top:12px;max-width:80ch}
+figcaption{font-size:15px;margin-top:12px;max-width:84ch}
 figcaption b{color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
-td:first-child{font-weight:700;white-space:nowrap}
-.big{font-family:"Archivo",sans-serif;font-weight:800;font-stretch:112%;font-size:28px;line-height:1}
+td:first-child{font-weight:700}
 .pts{white-space:nowrap}
+.fail{color:var(--red)}
 code{font:13.5px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--zone);padding:1px 4px}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0;border-top:3px solid var(--ink)}
+.ex{display:inline-flex;align-items:center;gap:4px;margin-top:6px;min-height:36px;padding:4px 10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 13px/1 "Noto Sans KR",sans-serif;cursor:pointer}
+.ex:hover,.ex:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));border-top:3px solid var(--ink)}
 .scene{padding:16px 18px 18px 0;border-bottom:1px solid var(--line)}
 .scene+.scene{padding-left:18px;border-left:1px solid var(--line)}
 @media(max-width:600px){.scene+.scene{padding-left:0;border-left:0}}
@@ -70,20 +71,28 @@ code{font:13.5px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;back
 .wait .to{color:var(--red);font-weight:800}
 .wait .fix{color:var(--mute)}
 @media(max-width:700px){.wait{grid-template-columns:minmax(0,1fr)}.wait .to{display:none}}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 24px;margin:0;padding:0;list-style:none}
+.props li{border-bottom:1px solid var(--line);padding:10px 0}
+.props b{display:block}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
-.detail h3{font-size:20px;margin:28px 0 8px}
-.detail p{max-width:90ch}
-.detail ul,.detail ol{padding-inline-start:24px}
-.detail li+li{margin-top:6px}
-.example-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin:12px 0}
-.example-grid figure{min-width:0}
-.example-grid figcaption{margin:0 0 6px;font-weight:700}
-pre{margin:0;padding:12px 14px;background:var(--zone);border:1px solid var(--line);overflow-x:auto;tab-size:2}
-pre code{padding:0;background:none;overflow-wrap:normal}
-.detail details{margin:16px 0}
-.detail summary{cursor:pointer;font-weight:700;margin-bottom:8px}
 footer.band{border-top:3px solid var(--ink);color:var(--mute);font-size:14px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+footer a{color:var(--ink)}
+dialog{width:min(770px,calc(100% - 28px));max-height:90vh;padding:0;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.mh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:var(--bg)}
+.mh h2{font-size:20px;border:0;padding:0;margin:0}
+.close{min-height:40px;padding:6px 14px;border:1.5px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer;font:inherit}
+#detail-body{padding:14px 16px 18px}
+.mprop{margin:0 0 12px;font-size:14px;border-left:3px solid var(--red);padding-left:10px}
+.subflow{display:flex;flex-wrap:wrap;gap:5px 8px;margin:0 0 12px;padding:0;list-style:none}
+.subflow li{padding:4px 9px;border:1.5px solid var(--ink);font-size:13px;font-weight:600}
+.subflow li:not(:last-child)::after{content:" →"}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.examples figure{margin:0}
+.examples figcaption{margin:0 0 4px;font-weight:800;font-size:13px}
+pre{margin:0;padding:10px;background:var(--zone);font:12.5px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto}
+.detail-checks{display:grid;gap:6px;padding-left:20px;margin:12px 0 0;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -91,17 +100,17 @@ footer.band{border-top:3px solid var(--ink);color:var(--mute);font-size:14px}
 
 <header class="band"><div class="in">
 <h1>Bosch 불량 예측 서비스 아키텍처</h1>
-<p class="lead">목표 구성에서 부품은 <b>리플레이 → 예측 API → 재검사 판정 시 불량 위험 알림</b> 순서로 흐릅니다. 예측 API는 시작하거나 모델을 교체할 때 MLflow에서 운영 모델을 불러옵니다. Airflow는 피드 상태와 Evidently의 드리프트 요약을 주기적으로 확인하고, 모델 승격·롤백 후 실제 서빙 버전을 검증합니다. 기본 배포 위치는 황유민 님 PC의 쿠버네티스입니다.</p>
-<p class="meta">팀 분담표(2026-12-14, 기간 12/14~12/18, 발표 12/28) 기준 · 이름·응답 모양은 월요일 회의에서 확정할 예시</p>
+<p class="lead">부품 한 건은 <b>리플레이 → 예측 API → 모델 창고의 champion → 검사 알림</b> 순서로 지나갑니다. Evidently가 공유 볼륨에 드리프트 요약을 쓰면 Airflow가 읽어 재학습하고, champion 표시를 바꾼 뒤 예측 API에 <code>/reload</code>를 시켜 새 모델을 올리거나 이전 버전으로 되돌립니다. 모든 서비스는 황유민 님 PC의 쿠버네티스 네 구역 위에서 돌아갑니다.</p>
+<p class="meta">팀 분담표(R&amp;R·WBS, 2026-12-14) 기준 · 이름·임계값·주기는 회의에서 확정할 제안 포함</p>
 <nav class="scroll" aria-label="섹션">
-<a href="#map">구성도</a><a href="#status">구현 상태</a><a href="#retrain-design">재학습 설계</a><a href="#serving-design">서빙 설계</a><a href="#integration-checks">통합 검증</a><a href="#owners">담당 칸</a><a href="#scenes">시연 네 장면</a><a href="#contracts">연결 약속</a><a href="#waits">막히는 연결</a>
+<a href="#map">구성도</a><a href="#owners">담당 칸</a><a href="#io">구성별 입출력</a><a href="#scenes">시연 네 장면</a><a href="#contracts">연결 약속</a><a href="#waits">막히는 연결</a><a href="#props">제안</a>
 </nav>
 </div></header>
 
 <section class="band" id="map" style="padding-top:8px"><div class="in">
 <figure>
 <div class="scroll">
-<svg class="arch" viewBox="0 0 1240 816" role="img" aria-label="목표 구성. 리플레이가 부품을 예측 API에 보내고 API가 재검사 판정을 불량 위험 채널에 알린다. API는 시작 시와 모델 교체 시 MLflow에서 모델을 불러온다. Airflow가 피드 상태와 Evidently 드리프트 요약을 주기적으로 읽고 모델 승격이나 롤백 이후 서빙 버전을 확인한다. Prometheus가 API 지표를 가져오고 Grafana가 표시한다.">
+<svg class="arch" viewBox="0 0 1240 876" role="img" aria-label="리플레이가 부품을 예측 API로 보내고, 예측 API는 MLflow 모델 창고의 champion 모델로 점수를 매겨 RECHECK와 HOLD를 검사 알림 채널로 보낸다. Evidently는 공유 볼륨의 피드를 읽어 드리프트 요약을 쓰고, Airflow 재학습 DAG가 이를 읽어 후보를 등록하며, 롤백 DAG는 champion을 바꾸고 /reload를 부른다. 감시 DAG의 최종 실패는 운영 실패 채널로 간다.">
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker>
 <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="arr" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -113,7 +122,7 @@ footer.band{border-top:3px solid var(--ink);color:var(--mute);font-size:14px}
 <text class="s" x="30" y="141">results/&lt;이름&gt;_&lt;모델&gt;/</text>
 <text class="s" x="30" y="161">bosch_retrain 분할·특징 코드</text>
 <text class="s" x="30" y="181">serving · DAG · 배포 설정</text>
-<text class="s" x="30" y="201">evidence/ 증빙 기록</text>
+<text class="s" x="30" y="201">커밋 태그 이미지 → 클러스터</text>
 
 <rect class="box" x="16" y="228" width="204" height="96" rx="4"/>
 <text class="h" x="30" y="251">분석 실험</text><text class="o" x="206" y="251" text-anchor="end">설호현</text>
@@ -121,85 +130,95 @@ footer.band{border-top:3px solid var(--ink);color:var(--mute);font-size:14px}
 <text class="s" x="30" y="293">scikit-learn · bosch_analysis</text>
 <text class="s" x="30" y="313">누수 방지 · 데이터 줄이기 점검</text>
 
+<rect class="box" x="16" y="770" width="204" height="64" rx="4"/>
+<text class="h" x="30" y="793">Bosch 원본 CSV</text><text class="o" x="206" y="793" text-anchor="end">설호현</text>
+<text class="s" x="30" y="813">날짜·측정 CSV · Kaggle</text>
+<text class="s" x="30" y="829">build_cache로 건수 검증</text>
+
 <!-- cluster -->
-<rect class="frame" x="240" y="56" width="740" height="744" rx="6"/>
+<rect class="frame" x="240" y="56" width="740" height="804" rx="6"/>
 <text class="h" x="258" y="82" style="font-size:14px">쿠버네티스 클러스터 · 황유민 님 PC 한 대에 통합</text>
 <text class="o" x="964" y="82" text-anchor="end">황유민 · 바닥 공사, 매일 저녁 합치기</text>
 
 <!-- mlops -->
-<rect class="zone" x="260" y="96" width="290" height="366" rx="4"/>
+<rect class="zone" x="260" y="96" width="290" height="382" rx="4"/>
 <text class="n" x="276" y="120">mlops</text><text class="o" x="534" y="120" text-anchor="end">JY</text>
 <rect class="box" x="278" y="136" width="254" height="118" rx="3"/>
 <text class="h" x="292" y="158">MLflow 실험 기록</text>
-<text class="s" x="292" y="182">bosch-l3-validation · 팀원 후보</text>
-<text class="s" x="292" y="204">bosch-l3-final · 최종 평가</text>
-<text class="s" x="292" y="226">bosch-analysis · 분석 실험</text>
-<text class="s" x="292" y="246">빈칸 처리 전후 비교</text>
-<rect class="box" x="278" y="270" width="254" height="112" rx="3"/>
+<text class="s" x="292" y="180">bosch-l3-validation · 팀원 후보</text>
+<text class="s" x="292" y="200">bosch-l3-final · 최종 평가</text>
+<text class="s" x="292" y="220">bosch-analysis · 분석 실험</text>
+<text class="m" x="292" y="242">mlflow.mlops.svc:5000</text>
+<rect class="box" x="278" y="270" width="254" height="124" rx="3"/>
 <text class="h" x="292" y="292">MLflow 모델 창고</text>
 <text class="s" x="292" y="312">bosch-l3-risk · 버전별 보관</text>
-<rect class="chip" x="292" y="323" width="96" height="26" rx="13"/><text class="cw" x="340" y="340" text-anchor="middle">champion</text>
-<rect class="chipo" x="396" y="323" width="96" height="26" rx="13"/><text class="f" x="444" y="340" text-anchor="middle">challenger</text>
-<text class="s" x="292" y="372">승격·보류 심사 결과도 여기에</text>
-<rect class="box" x="278" y="396" width="123" height="50" rx="3"/>
-<text class="h" x="292" y="418">PostgreSQL</text>
-<text class="s" x="292" y="436">실험·모델 메타데이터</text>
-<rect class="box" x="409" y="396" width="123" height="50" rx="3"/>
-<text class="h" x="423" y="418">MinIO (계획)</text>
-<text class="s" x="423" y="436">모델·그림 산출물</text>
+<rect class="chip" x="292" y="322" width="112" height="26" rx="13"/><text class="cw" x="348" y="339" text-anchor="middle">champion v12</text>
+<rect class="chipo" x="412" y="322" width="112" height="26" rx="13"/><text class="f" x="468" y="339" text-anchor="middle">challenger v13</text>
+<text class="s" x="292" y="366">검증 뒤 champion=13 · previous=12</text>
+<text class="s" x="292" y="384">등록 오류 → 기존 champion 유지</text>
+<rect class="box" x="278" y="408" width="254" height="56" rx="3"/>
+<text class="h" x="292" y="430">PostgreSQL · 산출물 저장소</text>
+<text class="s" x="292" y="450">실행·버전 기록 · 모델·스키마·임계값</text>
 
 <!-- serving -->
-<rect class="zone" x="670" y="96" width="290" height="366" rx="4"/>
+<rect class="zone" x="670" y="96" width="290" height="382" rx="4"/>
 <text class="n" x="686" y="120">serving</text><text class="o" x="944" y="120" text-anchor="end">박은서 · 김형준</text>
 <rect class="boxr" x="688" y="136" width="254" height="50" rx="3"/>
 <text class="h" x="702" y="157">리플레이 Job</text><text class="o" x="928" y="157" text-anchor="end">박은서</text>
-<text class="s" x="702" y="176">지난 부품을 시간 순서대로 보냄</text>
-<rect class="box" x="688" y="204" width="254" height="244" rx="3" style="stroke-width:1.6"/>
+<text class="s" x="702" y="176">부품을 시간 순서대로 · 피드 JSONL 기록</text>
+<rect class="box" x="688" y="204" width="254" height="262" rx="3" style="stroke-width:1.6"/>
 <text class="h" x="702" y="224">예측 API (FastAPI)</text>
-<rect class="boxr" x="700" y="236" width="230" height="56" rx="3"/>
-<text class="f" x="712" y="257">predict.py · POST /predict</text>
-<text class="s" x="712" y="278">박은서 · 점수·판정(재검사/통과/HOLD)</text>
-<rect class="boxr" x="700" y="316" width="111" height="50" rx="3"/>
-<text class="f" x="709" y="337" style="font-size:11.5px">model_store.py</text>
-<text class="s" x="709" y="356">김형준 · 모델 읽기</text>
-<rect class="boxr" x="819" y="316" width="111" height="50" rx="3"/>
-<text class="f" x="829" y="337">alerts.py</text>
-<text class="s" x="829" y="356">김형준 · 위험 알림</text>
-<rect class="box" x="700" y="386" width="230" height="48" rx="3"/>
-<text class="f" x="712" y="406">ops.py  /health /model /reload</text>
-<text class="s" x="712" y="425">김형준 · 상태·버전 확인, 다시 불러오기</text>
-
-<!-- airflow -->
-<rect class="zone" x="670" y="490" width="290" height="240" rx="4"/>
-<text class="n" x="686" y="514">airflow</text><text class="o" x="752" y="514">김형준</text>
-<rect class="box" x="688" y="526" width="254" height="56" rx="3"/>
-<text class="h" x="702" y="548">롤백 DAG</text>
-<text class="s" x="702" y="569">대상 버전 고정 → 교체 → 버전·예측 확인</text>
-<rect class="box" x="688" y="592" width="254" height="56" rx="3"/>
-<text class="h" x="702" y="614">감시 DAG</text>
-<text class="s" x="702" y="635">피드 주기 확인 · 재시도 · 실패·복구 기록</text>
-<rect class="box" x="688" y="658" width="254" height="56" rx="3"/>
-<text class="h" x="702" y="680">재학습 DAG</text>
-<text class="s" x="702" y="701">요약 주기 확인 → 기준 초과 시 재학습</text>
+<text class="m" x="702" y="241">bosch-api.serving.svc:8000</text>
+<rect class="boxr" x="700" y="252" width="230" height="56" rx="3"/>
+<text class="f" x="712" y="273">predict.py · POST /predict</text>
+<text class="s" x="712" y="294">박은서 · 0.42 ≥ 0.38 → RECHECK · v13</text>
+<rect class="boxr" x="700" y="332" width="111" height="50" rx="3"/>
+<text class="f" x="709" y="353" style="font-size:11.5px">model_store.py</text>
+<text class="s" x="709" y="372">김형준 · 모델 읽기</text>
+<rect class="boxr" x="819" y="332" width="111" height="50" rx="3"/>
+<text class="f" x="829" y="353">alerts.py</text>
+<text class="s" x="829" y="372">김형준 · 검사 알림</text>
+<rect class="box" x="700" y="402" width="230" height="50" rx="3"/>
+<text class="f" x="712" y="422">ops.py  /health /model /reload</text>
+<text class="s" x="712" y="441">김형준 · 한 버전 로드, 실패 시 직전 유지</text>
 
 <!-- monitoring -->
-<rect class="zone" x="260" y="490" width="290" height="240" rx="4"/>
-<text class="n" x="276" y="514">monitoring</text><text class="o" x="534" y="514" text-anchor="end">황유민</text>
-<rect class="box" x="278" y="526" width="254" height="44" rx="3"/>
-<text class="h" x="292" y="553">Prometheus</text><text class="s" x="518" y="553" text-anchor="end">예측 API /metrics 수집</text>
-<rect class="box" x="278" y="580" width="254" height="44" rx="3"/>
-<text class="h" x="292" y="607">Grafana</text><text class="s" x="518" y="607" text-anchor="end">운영 대시보드</text>
-<line class="ln" x1="405" y1="570" x2="405" y2="579" marker-end="url(#ah)"/>
-<rect class="box" x="278" y="634" width="254" height="80" rx="3"/>
-<text class="h" x="292" y="656">Evidently 드리프트 리포트</text>
-<text class="s" x="292" y="678">스테이션별 분포 차이 점수</text>
-<text class="s" x="292" y="698">빈칸 비율 변화 · 요약 JSON 기록</text>
+<rect class="zone" x="260" y="506" width="290" height="236" rx="4"/>
+<text class="n" x="276" y="530">monitoring</text><text class="o" x="534" y="530" text-anchor="end">황유민</text>
+<rect class="box" x="278" y="542" width="254" height="44" rx="3"/>
+<text class="h" x="292" y="569">Prometheus</text><text class="s" x="518" y="569" text-anchor="end">예측 API /metrics 수집</text>
+<rect class="box" x="278" y="596" width="254" height="44" rx="3"/>
+<text class="h" x="292" y="623">Grafana</text><text class="s" x="518" y="623" text-anchor="end">운영 대시보드</text>
+<rect class="box" x="278" y="650" width="254" height="74" rx="3"/>
+<text class="h" x="292" y="672">Evidently 드리프트 리포트</text>
+<text class="s" x="292" y="692">스테이션별 분포 차이 점수</text>
+<text class="s" x="292" y="710">빈칸 비율 변화 · 조치 기준</text>
 
-<!-- data -->
-<rect class="dash" x="260" y="746" width="700" height="40" rx="4"/>
-<text class="h" x="276" y="771">데이터 보관 공간</text>
-<text class="s" x="398" y="771">원본 CSV·캐시 · 피드 상태·드리프트 요약 공유 · 원본은 git·이미지에서 제외</text>
-<text class="o" x="944" y="771" text-anchor="end">황유민</text>
+<!-- airflow -->
+<rect class="zone" x="670" y="506" width="290" height="236" rx="4"/>
+<text class="n" x="686" y="530">airflow</text><text class="o" x="752" y="530">김형준 · 후보 심사 JY</text>
+<rect class="box" x="688" y="542" width="254" height="56" rx="3"/>
+<text class="h" x="702" y="564">롤백 DAG</text>
+<text class="s" x="702" y="585">v13 → v12 → /reload → /model 확인</text>
+<rect class="box" x="688" y="608" width="254" height="56" rx="3"/>
+<text class="h" x="702" y="630">감시 DAG</text>
+<text class="s" x="702" y="651">피드 장애 → 재시도 → 실패 알림 → 재개</text>
+<rect class="box" x="688" y="674" width="254" height="56" rx="3"/>
+<text class="h" x="702" y="696">재학습 DAG</text>
+<text class="s" x="702" y="717">드리프트 초과 → 학습 → 승격·보류 심사</text>
+
+<!-- shared volume -->
+<rect class="vol" x="260" y="756" width="700" height="90" rx="4"/>
+<text class="h" x="276" y="776">공유 볼륨 /shared</text>
+<text class="o" x="944" y="776" text-anchor="end">황유민</text>
+<rect class="box" x="276" y="786" width="132" height="48" rx="3"/>
+<text class="m" x="286" y="806">/data/raw</text><text class="s" x="286" y="824">원본 · cache.npz</text>
+<rect class="box" x="416" y="786" width="132" height="48" rx="3"/>
+<text class="m" x="426" y="806">/shared/feed</text><text class="s" x="426" y="824">피드 JSONL</text>
+<rect class="box" x="672" y="786" width="132" height="48" rx="3"/>
+<text class="m" x="682" y="806">/shared/drift</text><text class="s" x="682" y="824">드리프트 요약</text>
+<rect class="box" x="812" y="786" width="132" height="48" rx="3"/>
+<text class="m" x="822" y="806">/shared/evidence</text><text class="s" x="822" y="824">시연 증빙</text>
 
 <!-- outside right -->
 <rect class="box" x="1004" y="96" width="220" height="116" rx="4"/>
@@ -208,256 +227,48 @@ footer.band{border-top:3px solid var(--ink);color:var(--mute);font-size:14px}
 <text class="s" x="1018" y="161">팀원과 평가자는 화면만 봄</text>
 <text class="s" x="1018" y="181">숫자는 MLflow로 공유</text>
 <text class="s" x="1018" y="201">코드는 git으로 공유</text>
-<rect class="boxr" x="1004" y="306" width="220" height="70" rx="4"/>
-<text class="h" x="1018" y="330">불량 위험 알림 채널</text><text class="o" x="1210" y="330" text-anchor="end">김형준</text>
-<text class="s" x="1018" y="352">재검사 판정이 나온 부품</text>
-<text class="s" x="1018" y="368">시각·종류·부품·조치</text>
-<rect class="box" x="1004" y="586" width="220" height="70" rx="4"/>
-<text class="h" x="1018" y="610">운영 실패 알림 채널</text><text class="o" x="1210" y="610" text-anchor="end">김형준</text>
-<text class="s" x="1018" y="632">재시도 끝에 실패한 작업</text>
-<text class="s" x="1018" y="648">시각·종류·작업·조치</text>
+<rect class="boxr" x="1004" y="318" width="220" height="80" rx="4"/>
+<text class="h" x="1018" y="342">검사 알림 채널</text><text class="o" x="1210" y="342" text-anchor="end">김형준</text>
+<text class="s" x="1018" y="364">RECHECK → defect_risk</text>
+<text class="s" x="1018" y="384">HOLD → defect_hold · 사람 검사</text>
+<rect class="box" x="1004" y="600" width="220" height="76" rx="4"/>
+<text class="h" x="1018" y="624">운영 실패 알림 채널</text><text class="o" x="1210" y="624" text-anchor="end">김형준</text>
+<text class="s" x="1018" y="646">최종 실패 · 복구 시각</text>
+<text class="s" x="1018" y="664">웹훅 주소는 Secret</text>
 
 <!-- black arrows: records and automation -->
 <line class="ln" x1="220" y1="158" x2="276" y2="158" marker-end="url(#ah)"/>
 <text class="lb" x="249" y="151" text-anchor="middle">후보 기록</text>
 <line class="ln" x1="220" y1="244" x2="276" y2="244" marker-end="url(#ah)"/>
 <text class="lb" x="249" y="237" text-anchor="middle">지점별 기록</text>
-<line class="ln" x1="745" y1="386" x2="745" y2="368" marker-end="url(#ah)"/>
-<line class="ln" x1="860" y1="526" x2="860" y2="436" marker-end="url(#ah)"/>
-<text class="lb" x="868" y="480">모델 교체·검증</text>
-<polyline class="ln" points="688,560 610,560 610,360 534,360" marker-end="url(#ah)"/>
-<text class="lb" x="604" y="478" text-anchor="end">champion 별칭 변경</text>
-<line class="ln" x1="532" y1="341" x2="698" y2="341" marker-end="url(#ah)"/>
-<text class="lb" x="616" y="333" text-anchor="middle">시작·교체 시 모델 로드</text>
-<line class="ln planned" x1="532" y1="686" x2="686" y2="686" marker-end="url(#ah)"/>
-<text class="lb" x="610" y="678" text-anchor="middle">공유 JSON · 주기 확인</text>
-<line class="ln" x1="942" y1="620" x2="1002" y2="620" marker-end="url(#ah)"/>
+<line class="ln" x1="220" y1="810" x2="274" y2="810" marker-end="url(#ah)"/>
+<text class="lb" x="248" y="803" text-anchor="middle">build_cache</text>
+<line class="ln" x1="745" y1="402" x2="745" y2="384" marker-end="url(#ah)"/>
+<line class="ln" x1="860" y1="542" x2="860" y2="454" marker-end="url(#ah)"/>
+<text class="lb" x="868" y="496">/reload 호출</text>
+<polyline class="ln" points="688,576 610,576 610,376 534,376" marker-end="url(#ah)"/>
+<text class="lb" x="604" y="496" text-anchor="end">후보 등록·champion 변경</text>
+<line class="ln" x1="482" y1="786" x2="482" y2="726" marker-end="url(#ah)"/>
+<text class="lb" x="488" y="752">피드 읽기</text>
+<polyline class="ln" points="532,700 600,700 600,810 670,810" marker-end="url(#ah)"/>
+<text class="lb" x="606" y="752">요약 쓰기</text>
+<line class="ln" x1="740" y1="786" x2="740" y2="732" marker-end="url(#ah)"/>
+<text class="lb" x="746" y="752">드리프트 읽기</text>
+<line class="ln" x1="942" y1="636" x2="1002" y2="636" marker-end="url(#ah)"/>
 
 <!-- red arrows: one part, normal flow -->
-<line class="lr" x1="900" y1="186" x2="900" y2="234" marker-end="url(#ahr)"/>
+<line class="lr" x1="900" y1="186" x2="900" y2="250" marker-end="url(#ahr)"/>
 <text class="lbr" x="893" y="199" text-anchor="end">부품 정보</text>
-<line class="lr" x1="745" y1="292" x2="745" y2="314" marker-end="url(#ahr)"/>
-<line class="lr" x1="875" y1="292" x2="875" y2="314" marker-end="url(#ahr)"/>
-<text class="lbr" x="883" y="308">재검사</text>
-<line class="lr" x1="930" y1="341" x2="1002" y2="341" marker-end="url(#ahr)"/>
+<line class="lr" x1="745" y1="308" x2="745" y2="330" marker-end="url(#ahr)"/>
+<line class="lr" x1="875" y1="308" x2="875" y2="330" marker-end="url(#ahr)"/>
+<text class="lbr" x="883" y="324">판정</text>
+<line class="lr" x1="532" y1="357" x2="698" y2="357" marker-end="url(#ahr)"/>
+<text class="lbr" x="616" y="349" text-anchor="middle">champion 읽기</text>
+<line class="lr" x1="930" y1="357" x2="1002" y2="357" marker-end="url(#ahr)"/>
 </svg>
 </div>
-<figcaption><b>빨간 화살표</b>는 예측 요청과 재검사 알림을 보여 줍니다. 검은 화살표는 모델 로드·운영 작업을, 검은 점선 화살표는 추가할 드리프트 자동 연결을 나타냅니다. <code>/predict</code>와 <code>/model</code>은 공통 <code>model_store.py</code>에서 모델과 버전을 읽습니다.</figcaption>
+<figcaption><b>빨간 길</b>은 부품 한 건이 지나가는 정상 흐름(시연 ①)입니다. 검은 화살표는 기록과 자동화입니다. 예측과 버전 응답이 늘 같은 모델을 보도록 모델을 불러오는 코드는 <code>model_store.py</code> 하나뿐이고, <code>app.py</code>는 박은서 님 파일과 김형준 님 파일을 묶기만 합니다. 리플레이는 피드 JSONL을, 모든 시험은 증빙을 공유 볼륨에 남깁니다. 토큰과 웹훅은 Secret으로 넘깁니다.</figcaption>
 </figure>
-</div></section>
-
-<section class="band" id="status"><div class="in">
-<h2>main 구현 상태</h2>
-<p class="note"><a href="https://github.com/Leesannn/Project4_ML/tree/a852467">검토한 main 커밋 a852467</a> 기준</p>
-<table class="stack">
-<thead><tr><th>구성</th><th>코드에 있는 기능</th><th>시연에 필요한 작업</th></tr></thead>
-<tbody>
-<tr><td>서빙·리플레이</td><td><code>/health</code>, <code>/model</code>, <code>/reload</code>, 공통 모델 로더, 알림 함수</td><td><code>/predict</code>, 학습과 동일한 특징 변환·재검사 판정, 시간 순 리플레이 Job 연결</td></tr>
-<tr><td>감시·재학습</td><td>수동 실행 DAG, 피드 파일 검사와 재시도, 드리프트 요약 비교, 모델 승격·롤백 코드</td><td>피드·드리프트 주기 실행, 최종 실패 이후 복구 감지, 실제 학습·심사 명령 연결, 롤백 재실행 검증</td></tr>
-<tr><td>배포·관측</td><td>MLflow 연결과 가짜 모델 시험 코드</td><td>쿠버네티스 배포 설정, MLflow 모델 산출물 저장소, Evidently 요약 생성, API 지표 수집과 대시보드</td></tr>
-</tbody>
-</table>
-</div></section>
-
-<section class="band detail" id="retrain-design"><div class="in">
-<h2>드리프트 감지부터 MLflow 등록·승격까지</h2>
-<p>Airflow가 재학습을 실행하고 판정 순서를 관리합니다. 학습 작업은 MLflow Tracking에 실험 결과와 모델 파일을 기록하고 Registry에서 모델 버전 번호를 받습니다. Airflow는 그 번호를 받아 기존 운영 모델과 비교한 뒤에만 모델 교체를 진행합니다. 아래 시간·수치는 시연 설계 예시입니다.</p>
-
-<h3>1. Evidently가 요약을 발행하고 Airflow가 실행을 결정</h3>
-<p>리플레이가 쌓은 입력을 <code>model_name</code>과 <code>checkpoint</code>별로 집계합니다. Evidently는 현재 구간과 고정 기준 구간에 같은 열·결측 규칙을 적용합니다. <code>drift_share</code>는 비교 가능한 필드 중 드리프트로 판정된 비율이고, <code>missing_rate_change</code>는 감시 필드별 결측률 차이의 절댓값 중 최대값입니다. 요약에는 측정 시각·관측 건수·구간 ID를 넣고, 완성된 파일만 읽히도록 임시 파일에 쓴 뒤 최종 이름으로 교체합니다.</p>
-<div class="example-grid">
-<figure><figcaption>Evidently 요약 JSON 예시</figcaption>
-<pre><code class="language-json">{
-  "window_id": "replay-03-w0042",
-  "model_name": "bosch-l3-risk",
-  "checkpoint": "l3_entry",
-  "reference_id": "val-fold2-reference",
-  "observed_from": "2026-12-17T10:00:00+09:00",
-  "observed_to": "2026-12-17T10:05:00+09:00",
-  "published_at": "2026-12-17T10:05:10+09:00",
-  "n_parts": 2000,
-  "drift_share": 0.42,
-  "missing_rate_change": 0.021
-}</code></pre></figure>
-<figure><figcaption>Airflow 설정 예시</figcaption>
-<pre><code class="language-text"># DAG 설정안
-schedule = "*/5 * * * *"
-catchup = false
-max_active_runs = 1
-
-# 작업 환경 변수
-DRIFT_SUMMARY=/shared/drift/latest_summary.json
-DRIFT_THRESHOLDS={"drift_share":0.30,"missing_rate_change":0.05}
-PROMOTE_METRIC=val_recall_at_5
-PROMOTE_MARGIN=0.007</code></pre></figure>
-</div>
-<p>예시에서는 <code>0.42 &gt; 0.30</code>이므로 재학습합니다. 두 값이 모두 기준 이하면 건너뜁니다. 시연안은 발행 후 15분 이내이면서 관측 부품 1,000건 이상인 요약을 사용합니다. 오래된 요약·표본 부족은 사유를 남겨 건너뛰고, 필수 필드 누락·잘못된 형식은 운영 오류로 기록합니다. 주기 실행을 붙일 때는 구간별 파일도 보관하고, 아직 판정하지 않은 구간을 시각 순서대로 확인합니다. <code>latest_summary.json</code>은 현재 DAG의 단건 연결 시험에 사용합니다.</p>
-
-<h3>2. DAG 작업별 입력·출력</h3>
-<table class="stack">
-<thead><tr><th>작업</th><th>받는 값</th><th>남기는 값과 다음 동작</th></tr></thead>
-<tbody>
-<tr><td><code>check_drift</code></td><td>요약 JSON, 대상 모델, 드리프트 기준, 처리 이력</td><td><code>window_id</code>, 초과 지표, 비교 시작 시점의 <code>champion_version</code>. 처리 이력에는 모델명과 구간 ID를 함께 기록합니다.</td></tr>
-<tr><td><code>train_and_register</code></td><td>구간 ID, 고정한 시간 분할·데이터 해시, 선정한 하이퍼파라미터, git 커밋</td><td>학습 이미지가 MLflow run, 모델 산출물, Registry 버전을 생성합니다. DAG에는 <code>model_name</code>, <code>version</code>, <code>run_id</code>만 전달합니다. 원본·캐시는 학습용 볼륨에서 읽습니다.</td></tr>
-<tr><td><code>judge_candidate</code></td><td>고정한 운영 버전, 후보 버전, 검증 구간·재검사 예산·최소 개선 폭</td><td>동일 검증 집합의 재현율·검증 집합 해시·승격/보류 사유를 MLflow에 기록합니다. 보류는 정상 종료입니다.</td></tr>
-<tr><td><code>activate_and_verify</code></td><td>승격 판정, 고정한 기존 버전과 목표 버전, 대표 요청·기대 결과</td><td>Registry 별칭과 실제 API 버전을 맞추고 대표 예측을 확인합니다. 검증 성공까지 교체는 진행 중으로 기록합니다.</td></tr>
-</tbody>
-</table>
-<p>시연 통합안은 Airflow가 <code>KubernetesPodOperator</code>로 커밋 태그가 붙은 학습 이미지 <code>bosch-train:&lt;git-commit&gt;</code>를 실행하는 방식입니다. 학습 파드는 원본·캐시를 읽기 전용으로 받습니다. 오케스트레이션 작업이 넘기는 설정은 모델명·구간 ID·학습/검증 구간·설정 파일 위치·결과 파일 위치입니다. 학습 파드는 Registry 등록 확인 후 결과 JSON을 실행별 공유 경로에 저장하고 종료합니다. Airflow는 작업 종료 상태와 결과 JSON을 함께 확인한 뒤 심사 작업으로 넘깁니다.</p>
-<p>학습·검증 구간은 시간 순서로 분리하고, 학습 시점까지 공정이 끝나 정답을 알 수 있는 부품만 학습에 포함합니다. 재학습 트리거의 관측 구간과 학습 데이터 범위는 따로 기록합니다. 최종 평가 구간은 재학습과 승격 판정에서 제외합니다. 시연용 작은 학습 구간도 이 규칙을 따릅니다.</p>
-
-<h3>3. 학습 작업이 MLflow에 넘기는 내용</h3>
-<p>제안 실험명은 <code>bosch-retrain</code>입니다. MLflow Tracking은 학습 실행, 지표, 산출물을 보관하고 Registry는 결과 모델의 버전과 별칭을 관리합니다. Airflow 작업 간에는 작은 JSON만 넘기고, 모델 파일과 특징 정의는 MLflow를 통해 불러옵니다.</p>
-<table class="stack">
-<thead><tr><th>저장 위치</th><th>필수 필드</th><th>사용하는 곳</th></tr></thead>
-<tbody>
-<tr><td>MLflow run 태그·설정</td><td><code>airflow_run_id</code>, <code>window_id</code>, <code>git_commit</code>, <code>data_hash</code>, <code>validation_id</code>, <code>checkpoint</code>, <code>champion_before</code>, 시간 분할·하이퍼파라미터</td><td>시연 증빙에서 어떤 데이터·코드·설정으로 만든 버전인지 추적</td></tr>
-<tr><td>MLflow 지표</td><td><code>champion_recall_at_5</code>, <code>val_recall_at_5</code>(후보), <code>n_val_parts</code>, <code>n_val_defects</code>, 비교에 사용한 검증 구간</td><td>동일 검증 데이터에서 승격 비교. 검증 불량이 0건이면 심사를 보류</td></tr>
-<tr><td>모델과 산출물</td><td>서빙 로더와 호환되는 sklearn 모델, 입력 시그니처, 특징 이름·순서·결측 처리 버전, 검증 점수로 정한 판정 임계값과 산출 근거</td><td><code>model_store.py</code>가 고정한 버전에서 모델과 판정 설정을 함께 읽음</td></tr>
-<tr><td>Registry 버전</td><td><code>model_name</code>, <code>version</code>, <code>run_id</code>, <code>window_id</code>, <code>validation_id</code>, <code>val_recall_at_5</code> 버전 태그</td><td>모델 등록 확인 후 <code>challenger</code> 부여. 승격 이후에만 <code>champion</code> 변경</td></tr>
-</tbody>
-</table>
-<div class="example-grid">
-<figure><figcaption>현재 코드에서 연결을 시험하는 가짜 모델 명령</figcaption>
-<pre><code class="language-sh"># 시험용 Registry에 가짜 버전 두 개 등록
-python -m pipelines.fake_models setup
-
-# Airflow 작업 환경에서 사용하는 명령
-RETRAIN_CMD="python -m pipelines.fake_models retrain 0.09"
-
-# 명령이 stdout 마지막 줄에 출력하는 예시
-{"version": 3}</code></pre></figure>
-<figure><figcaption>실제 학습 작업 연동 시 전달할 결과 예시</figcaption>
-<pre><code class="language-json">{
-  "model_name": "bosch-l3-risk",
-  "version": 13,
-  "run_id": "9d77124ad17b441abdeb263a48b87d2b",
-  "window_id": "replay-03-w0042"
-}</code></pre></figure>
-</div>
-<p>현재 <code>RETRAIN_CMD</code> 연동은 마지막 줄의 <code>version</code>을 읽는 방식입니다. 실제 연동에서는 Registry의 모델명·버전·run ID가 결과와 일치하고 산출물을 로드할 수 있는지 확인합니다. 기존 <code>bosch_retrain.train_forest</code>는 후보 비교표와 선택 설정을 남깁니다. 선정 설정으로 최종 학습하고 모델 파일을 등록하는 학습 진입점은 구현이 필요합니다.</p>
-<details>
-<summary>학습 작업에서 MLflow로 등록하는 코드 예시</summary>
-<p>학습과 검증을 끝낸 뒤의 등록 단계 예시입니다. <code>candidate</code>는 학습이 끝난 sklearn 모델이고, <code>run_tags</code>·<code>feature_manifest</code>·<code>validation_metrics</code>는 위 표의 값으로 채웁니다. 실행 시 <code>MLFLOW_TRACKING_URI</code>는 Airflow가 학습 작업에 주입합니다.</p>
-<pre><code class="language-python">import json
-
-import mlflow
-from mlflow import MlflowClient
-
-mlflow.set_experiment("bosch-retrain")
-with mlflow.start_run(tags=run_tags) as run:
-    mlflow.log_params(selected_params)
-    mlflow.log_metrics(validation_metrics)
-    mlflow.log_dict(feature_manifest, "serving/schema.json")
-    mlflow.log_dict(decision_config, "serving/decision.json")
-    info = mlflow.sklearn.log_model(
-        candidate, name="model", signature=signature,
-        registered_model_name=model_name,
-    )
-
-version = str(info.registered_model_version)
-registry = MlflowClient()
-for key in ("window_id", "validation_id"):
-    registry.set_model_version_tag(model_name, version, key, str(run_tags[key]))
-registry.set_model_version_tag(
-    model_name, version, "val_recall_at_5",
-    str(validation_metrics["val_recall_at_5"]),
-)
-print(json.dumps({
-    "model_name": model_name,
-    "version": int(version),
-    "run_id": run.info.run_id,
-    "window_id": run_tags["window_id"],
-}))</code></pre>
-<p>서빙은 등록 버전의 <code>run_id</code>로 <code>serving/schema.json</code>과 <code>serving/decision.json</code>을 찾습니다. 위 단계는 모델 버전까지만 등록합니다. Airflow가 검증·승격 이후 별칭을 갱신합니다.</p>
-</details>
-
-<h3>4. 승격·보류와 실패 복구</h3>
-<p>기존 운영 모델과 후보가 동일한 검증 부품을 채점한 뒤, 공통 평가 함수로 상위 5%를 선택합니다. <code>후보 재현율 − 운영 모델 재현율 &gt; 0.007</code>을 시연용 승격 기준으로 사용합니다. 운영 버전이 비교 시작 이후 바뀌면 기존 판정은 보류하고 현재 운영 버전으로 다시 비교합니다.</p>
-<table class="stack">
-<thead><tr><th>예시</th><th>검증 결과</th><th>기대 동작</th></tr></thead>
-<tbody>
-<tr><td>승격</td><td>운영 v12 재현율 8.0%, 후보 v13 9.2% (차이 +1.2%p)</td><td>v13으로 교체. 서빙 검증이 끝나면 <code>champion=13</code>, <code>previous=12</code> 상태를 확정</td></tr>
-<tr><td>보류</td><td>운영 v12 재현율 8.0%, 후보 v13 8.4% (차이 +0.4%p)</td><td>후보와 보류 이유를 기록하고 <code>champion=12</code>로 계속 서빙</td></tr>
-<tr><td>교체 실패</td><td>v13 재로딩 실패 또는 일부 파드가 v12를 계속 보고</td><td>교체 성공을 기록하지 않고 운영 알림. 교체 전 별칭·배포 설정과 v12 서빙을 복구한 뒤 확인</td></tr>
-</tbody>
-</table>
-<ul>
-<li>모델명·구간 ID별로 처리 상태와 등록 버전을 영속 저장합니다. 같은 구간을 다시 받으면 완료한 단계의 결과를 재사용합니다. Registry 응답이 끊겼다면 기존 MLflow run과 등록 모델을 대조한 뒤 재개해 무조건 재등록하는 일을 피합니다.</li>
-<li>같은 모델의 승격과 롤백은 동시에 실행하지 않습니다. 작업 시작 시 출발·목표 버전과 기존 별칭을 기록하고, 재시도는 기록된 목표 버전을 사용합니다. <code>previous</code>는 교체 검증을 성공한 뒤 갱신합니다.</li>
-<li>단일 파드·단일 워커는 <code>POST /reload</code>로 교체합니다. 여러 파드는 고정한 버전으로 롤링 배포하고 각 파드의 <code>/model</code>과 대표 입력을 확인합니다. 실패 시에도 Registry와 서빙 양쪽의 실제 버전을 확인하고 복구 결과를 기록합니다.</li>
-</ul>
-</div></section>
-
-<section class="band detail" id="serving-design"><div class="in">
-<h2>리플레이·예측 API·피드 감시 설계</h2>
-<p><a href="../analysis/d1_handoff.md#합의-내용-2026-12-14-박은서-님-답변">지점별 리플레이 협의</a>에 따라 <code>part_id</code>, <code>checkpoint</code>, <code>cutoff</code>, <code>records</code>를 사용합니다. 이 규격은 <code>/predict</code>와 피드 JSONL에서 공유합니다. 현재 감시 코드가 검사하는 <code>Id</code>, <code>l3_entry_time</code>, <code>stations</code>도 함께 바꿔야 정상 요청을 장애로 오인하지 않습니다.</p>
-
-<h3>요청과 응답 예시</h3>
-<div class="example-grid">
-<figure><figcaption>POST /predict · 가상 부품</figcaption>
-<pre><code class="language-json">{
-  "part_id": 42,
-  "checkpoint": "l3_entry",
-  "cutoff": 1200.15,
-  "records": {
-    "L0_S0_D1": 1200.10,
-    "L0_S0_F0": 0.18
-  }
-}</code></pre></figure>
-<figure><figcaption>HTTP 200 · 재검사 판정 응답안</figcaption>
-<pre><code class="language-json">{
-  "part_id": 42,
-  "checkpoint": "l3_entry",
-  "risk_score": 0.42,
-  "decision": "REINSPECT",
-  "reason": "score_at_or_above_threshold",
-  "model_name": "bosch-l3-risk",
-  "model_version": 13
-}</code></pre></figure>
-</div>
-<table class="stack">
-<thead><tr><th>조건</th><th>응답·동작</th><th>남기는 기록</th></tr></thead>
-<tbody>
-<tr><td>유효 요청</td><td>HTTP 200. 모델·판정 임계값을 한 버전으로 읽습니다. 점수가 임계값 이상이면 <code>REINSPECT</code>, 그 미만이면 <code>PASS</code>입니다. 정상 공정 결측은 학습과 같은 방식으로 처리합니다.</td><td>모델명·버전·점수·판정. 재검사는 같은 리플레이 실행·부품·지점에 알림 한 건</td></tr>
-<tr><td>잘못된 요청</td><td>필수 필드 누락, 형식 오류, 알 수 없는 지점, <code>cutoff</code>와 같거나 이후인 날짜 기록은 HTTP 422로 거절합니다.</td><td>거절 사유와 오류 수</td></tr>
-<tr><td>유효 요청, 피드 이상 확인</td><td>HTTP 200, <code>decision=HOLD</code>, <code>risk_score=null</code>. 검사 이관을 기록합니다. 예시 사유는 <code>feed_stale</code>입니다.</td><td>장애 사유·처리 시각·검사 이관 기록</td></tr>
-<tr><td>송신 중단</td><td>감시 DAG가 최신 파일의 갱신 중단을 감지합니다. 재시도 소진 시 운영 실패를 알리고, 다음 정상 확인에서 복구 상태를 기록합니다.</td><td>이전 장애 상태, 실패·복구 시각, 재시도 횟수</td></tr>
-</tbody>
-</table>
-
-<h3>지점별 모델과 리플레이 증빙</h3>
-<ul>
-<li><code>prior_line_end</code>와 <code>l3_entry</code>는 <code>bosch-l3-risk</code>를 사용합니다. <code>l3_mid</code>의 <code>bosch-l3-mid-risk</code>는 팀 확인이 필요한 제안입니다. 채택 시 각 모델의 Registry 버전·특징 스키마·판정 임계값·롤백을 별도로 관리합니다.</li>
-<li>리플레이는 <code>bosch_analysis.checkpoints</code>의 지점 정의를 적용합니다. API는 <code>cutoff</code>보다 앞선 날짜만 받고, 학습 규칙에 맞춰 사용 가능한 스테이션 측정값을 특징으로 변환합니다. <code>cutoff</code>는 Bosch 원본 시간 단위이며, 피드 지연이나 작업 실행 시각에는 별도의 실제 시계를 씁니다.</li>
-<li>리플레이 증빙에는 <code>part_id</code>, <code>checkpoint</code>, <code>cutoff</code>, <code>alert_time</code>, <code>remaining_time</code>, <code>remaining_stations</code>, <code>reached</code>, <code>alert</code>를 남깁니다. 공정 종료 시각과 정답은 리플레이의 사후 평가에서 사용합니다.</li>
-<li>로컬에서 <code>python -m bosch_analysis.sample_requests --data-dir &lt;원본 폴더&gt;</code>로 검증 부품 9개에서 지점별 요청 27개와 cutoff 경계 거절 요청 1개를 생성합니다. <code>expected.json</code>의 지점·잔여 시간과 리플레이 기록을 비교합니다. 팀원은 각자의 원본에서 생성합니다.</li>
-</ul>
-</div></section>
-
-<section class="band detail" id="integration-checks"><div class="in">
-<h2>배포 연결과 통합 완료 기준</h2>
-<table class="stack">
-<thead><tr><th>연결</th><th>배포에 필요한 값</th><th>연결 확인</th></tr></thead>
-<tbody>
-<tr><td>Airflow·서빙 → MLflow</td><td>같은 <code>MLFLOW_TRACKING_URI</code>; MLflow는 PostgreSQL에 메타데이터, 산출물 저장소에 모델·그림 저장</td><td>학습 컨테이너가 등록한 버전을 서빙이 Registry를 통해 로드하고 <code>/model</code>에서 run ID 확인</td></tr>
-<tr><td>Evidently·리플레이 → Airflow</td><td>공유 저장 위치를 쓴다면 각 워크로드에 같은 요약·피드 경로를 마운트. <code>DRIFT_SUMMARY</code>, <code>FEED_DIR</code>, 증빙 저장 위치를 배포 설정에 명시</td><td>생성 컨테이너와 Airflow 작업에서 같은 구간 ID와 최신 파일을 읽음. Airflow를 쿠버네티스 밖에서 시연할 때도 주소·마운트 확인</td></tr>
-<tr><td>Airflow → 서빙</td><td>서빙 Service를 가리키는 <code>API_URL</code>, <code>/reload</code> 호출용 토큰은 Secret으로 주입</td><td>교체 전후 버전 조회, 준비 상태 확인, 대표 요청의 점수·판정 비교</td></tr>
-<tr><td>서빙·감시 → 대시보드·알림</td><td><code>/metrics</code>의 요청 수·응답 지연·재검사 및 HOLD 건수 수집. 위험과 운영 알림용 웹훅 주소는 Secret으로 주입</td><td>Grafana에서 재검사율·HOLD율을 확인하고, 대표 알림이 각각의 채널에 실제로 전달됐는지 확인</td></tr>
-</tbody>
-</table>
-
-<h3>시연에서 확인할 입력과 기대 결과</h3>
-<table class="stack">
-<thead><tr><th>시험</th><th>입력·조작</th><th>통과 조건</th></tr></thead>
-<tbody>
-<tr><td>정상 예측·누수 방지</td><td>검증 부품 요청과 cutoff 시각에 해당하는 기록이 섞인 요청</td><td>정상 예측의 모델명·버전 일치. 경계 시각 요청은 422. 리플레이 증빙의 지점과 잔여 시간이 기대값과 일치</td></tr>
-<tr><td>피드 장애 후 복구</td><td>피드 갱신을 재시도 소진까지 멈춘 후 재개</td><td>운영 실패 알림 1건, 재개 후 복구 기록 1건, 다시 정상 예측 응답</td></tr>
-<tr><td>재학습 승격·보류</td><td>기준 미달 요약, 기준 초과 요약, 같은 구간 재입력, 개선 폭이 다른 후보 두 종류</td><td>기준 미달은 건너뛰고 같은 구간은 후보 버전 하나만 등록. MLflow에서 후보 run·버전·검증 결과를 찾을 수 있고, 승격 시에만 서빙 버전 변경</td></tr>
-<tr><td>롤백 실패·재실행</td><td>v13에서 v12로 복구 중 첫 교체만 실패시키고 같은 작업을 재시도</td><td>실패가 운영 기록에 남고 재시도 대상은 계속 v12. 모든 파드와 Registry가 v12를 보고 대표 판정·점수가 저장된 결과와 일치</td></tr>
-</tbody>
-</table>
-<p>장면별 증빙에는 기대·실제 결과와 함께 <code>airflow_run_id</code>, <code>window_id</code>, <code>mlflow_run_id</code>, 교체 전후 버전을 가능한 범위에서 남깁니다. 발표에서 보여 줄 증빙에는 가상 입력이나 집계 지표를 사용하고, 로컬 검증 부품의 원본 측정값은 각 PC에 둡니다.</p>
 </div></section>
 
 <section class="band" id="owners"><div class="in">
@@ -469,14 +280,23 @@ print(json.dumps({
 <p class="note">점수는 팀 전체가 함께 받습니다. 배점은 일의 양과 서로 이어지는 부분을 기준으로 나눴습니다.</p>
 </div></section>
 
+<section class="band" id="io"><div class="in">
+<h2>구성별 입력·출력·실패·완료</h2>
+<table class="stack">
+<thead><tr><th>구성</th><th>입력</th><th>출력</th><th>실패</th><th>완료</th></tr></thead>
+<tbody id="ioRows"></tbody>
+</table>
+<p class="note">“예시 보기”를 누르면 실제 요청·응답 JSON과 확인할 점이 열립니다.</p>
+</div></section>
+
 <section class="band" id="scenes"><div class="in">
 <h2>시연 네 장면이 그림 위를 지나가는 길</h2>
 <div class="grid4" id="sceneCards"></div>
-<p class="note">장면마다 <code>evidence/&lt;시나리오&gt;/&lt;시각&gt;.json</code>에 입력, 기대 결과, 실제 결과, 실행 시각, MLflow 실행 번호를 남깁니다. 시연용 재학습은 메모리 부족을 피하려고 최근 구간의 작은 데이터로만 돌립니다.</p>
+<p class="note">장면마다 <code>/shared/evidence/&lt;시나리오&gt;/&lt;시각&gt;.json</code>에 입력, 기대 결과, 실제 결과, 실행 시각, MLflow 실행 번호를 남깁니다. 시연용 재학습은 메모리 부족을 피하려고 최근 구간의 작은 데이터로만 돌립니다.</p>
 </div></section>
 
 <section class="band" id="contracts"><div class="in">
-<h2>연결마다 월요일에 정할 약속</h2>
+<h2>연결마다 정할 약속</h2>
 <table class="stack">
 <thead><tr><th>연결(화살표)</th><th>정하는 내용과 예시</th><th>지키는 사람</th></tr></thead>
 <tbody id="contractRows"></tbody>
@@ -489,53 +309,250 @@ print(json.dumps({
 <p class="note">가짜 모델로 먼저 만들어 두고 진짜로 갈아 끼우는 순서로 갑니다.</p>
 </div></section>
 
-<footer class="band"><div class="in">설계 근거는 팀 분담표(R&amp;R·WBS, 2026-12-14), <a href="integration_mlops_plan.md">통합 계획</a>, <a href="../analysis/d1_handoff.md">지점별 리플레이 협의</a>입니다. 상세 설계의 설정값과 응답 예시는 팀 검토용입니다.</div></footer>
+<section class="band" id="props"><div class="in">
+<h2>팀 합의가 필요한 제안</h2>
+<ul class="props" id="propList"></ul>
+</div></section>
+
+<footer class="band"><div class="in">설계 근거 · 팀 분담표(R&amp;R·WBS) · <a href="integration_mlops_plan.md">통합 계획</a> · <a href="../analysis/d1_handoff.md">지점별 리플레이 협의</a> · <a href="https://github.com/Leesannn/Project4_ML/tree/85e8db3">구현 기준 main 85e8db3</a></div></footer>
+
+<dialog id="details" aria-labelledby="detail-title">
+ <div class="mh"><h2 id="detail-title">입출력 예시</h2><form method="dialog"><button class="close" type="submit">닫기</button></form></div>
+ <div id="detail-body"></div>
+</dialog>
+
+<template id="example-data">
+  <ol class="subflow"><li>원본 CSV</li><li>시간 분할·건수 검증</li><li>학습 캐시·열 목록</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 원본 경로</figcaption><pre>python -m bosch_retrain.build_cache --data-dir /data/raw</pre></figure>
+    <figure><figcaption>출력 · 요약 일부</figcaption><pre>{
+  "count_check": {
+    "fold2": {
+      "eval_parts": 180745,
+      "eval_defects": 577
+    },
+    "all_ok": true
+  }
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>분할.</strong> 검증 2회차는 Bosch 시각 <code>[1086.56, 1356.08)</code>에 시작한 부품입니다. 그 회차의 학습에는 <code>1086.56</code> 전에 끝난 부품만 씁니다.</li>
+    <li><strong>제안.</strong> 검증을 통과한 캐시만 배포하고 원본 식별값·분할·피처 정의로 <code>data_hash</code>를 기록합니다. 최초 모델 선정에 쓸 구간과 최종 평가 시점을 합의합니다.</li>
+  </ul>
+</template>
+
+<template id="example-replay">
+  <ol class="subflow"><li>원본 기록</li><li>지점별 cutoff 적용</li><li>예측 요청</li><li>공정 종료 후 평가</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 지점별 요청 일부</figcaption><pre>{
+  "part_id": 42,
+  "checkpoint": "l3_entry",
+  "cutoff": 1200.15,
+  "records": {"L0_S0_D1": 1200.10}
+}</pre></figure>
+    <figure><figcaption>출력 · 경보와 남은 공정</figcaption><pre>{
+  "part_id": 42,
+  "checkpoint": "l3_entry",
+  "alert_time": 1200.15,
+  "remaining_time": 0.03,
+  "remaining_stations": 6,
+  "reached": true,
+  "alert": true
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>누수 확인.</strong> 날짜 <code>1200.15</code>와 이후 기록은 요청에서 제외합니다. 공정 종료 시각과 정답은 사후 평가에서만 사용합니다.</li>
+    <li><strong>시연.</strong> <code>bosch_analysis.sample_requests</code>로 시험 요청을 생성하고 <code>expected.json</code>과 지점·잔여 시간을 대조합니다.</li>
+    <li><strong>제안.</strong> 동시 이벤트 순서와 연결 오류 재시도 횟수를 고정하고, 실행 ID·부품·지점으로 중복 요청을 식별합니다.</li>
+  </ul>
+</template>
+
+<template id="example-serving">
+  <ol class="subflow"><li>입력 검증</li><li>공통 특징 변환</li><li>버전별 점수·임계값</li><li>판정·검사 알림</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · POST /predict</figcaption><pre>{
+  "part_id": 42,
+  "checkpoint": "l3_entry",
+  "cutoff": 1200.15,
+  "records": {"L0_S0_D1": 1200.10}
+}</pre></figure>
+    <figure><figcaption>출력 · 공통 응답 일부</figcaption><pre>{
+  "part_id": "42",
+  "checkpoint": "l3_entry",
+  "score": 0.42,
+  "threshold": 0.38,
+  "decision": "RECHECK",
+  "model_version": 13
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>실패 구분.</strong> 시각·필수값이 잘못된 요청은 <code>4xx</code>, 유효 요청에서 피드 이상이 확인되면 <code>HOLD</code>와 사람 검사 이관입니다. 일상적인 공정 결측은 학습 규칙대로 처리합니다.</li>
+    <li><strong>모델 운영.</strong> 시작과 교체 시 모델·스키마·임계값을 한 버전으로 로드합니다. 교체 실패에는 로드된 직전 모델을 유지합니다.</li>
+    <li><strong>제안.</strong> 경계 입력은 <code>422</code>, 버전별 초기 임계값은 검증 점수의 95번째 백분위로 정합니다. L3 중간의 별도 모델명과 응답의 <code>model_name</code> 추가를 검토합니다.</li>
+  </ul>
+</template>
+
+<template id="example-monitoring">
+  <ol class="subflow"><li>API·피드·피처 관측</li><li>대시보드 / 피드 감시 / 드리프트 비교</li><li>채널 알림 또는 재학습 조건 전달</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 관측값 예시</figcaption><pre>/metrics
+predictions = 100
+recheck = 5
+hold = 2
+
+feed: 가장 최근 JSONL 갱신 시각
+drift: 기준 / 현재 지점별 피처</pre></figure>
+    <figure><figcaption>출력 · 재학습 요약 일부</figcaption><pre>{
+  "window_id": "replay-03-w0042",
+  "model_name": "bosch-l3-risk",
+  "checkpoint": "l3_entry",
+  "n_parts": 2000,
+  "drift_share": 0.42,
+  "missing_rate_change": 0.021
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>검사 채널.</strong> <code>RECHECK</code>는 <code>defect_risk</code>, <code>HOLD</code>는 <code>defect_hold</code>로 전달합니다.</li>
+    <li><strong>운영 채널.</strong> 피드가 끊기면 재시도 횟수·최종 실패를 남긴 뒤 이후 정상 실행에서 복구 시각을 기록합니다. 수집 장애는 0건과 구분합니다.</li>
+    <li><strong>제안.</strong> 기준 구간·집계 분모·감시 주기·중복 알림 단위를 합의합니다.</li>
+  </ul>
+</template>
+
+<template id="example-mlflow">
+  <ol class="subflow"><li>학습 산출물</li><li>Tracking 실행·지표</li><li>Registry 후보 버전</li><li>확인 후 운영 별칭</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 학습 작업이 기록할 값</figcaption><pre>{
+  "model_name": "bosch-l3-risk",
+  "window_id": "replay-03-w0042",
+  "data_hash": "demo-cache-v1",
+  "validation_id": "demo-validation-v1",
+  "val_recall_at_5": 0.092
+}</pre></figure>
+    <figure><figcaption>출력 · 등록 결과</figcaption><pre>{
+  "model_name": "bosch-l3-risk",
+  "version": 13,
+  "run_id": "9d77124ad17b441abdeb263a48b87d2b",
+  "alias_after_registration": "challenger"
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>저장.</strong> PostgreSQL에 실행·버전 메타데이터를, 산출물 저장소에 모델·특징 스키마·임계값을 저장합니다.</li>
+    <li><strong>버전.</strong> v13 등록 직후에는 v12가 운영 모델입니다. 서빙 검증을 마친 뒤 <code>champion=13</code>과 <code>previous=12</code>를 확정합니다.</li>
+    <li><strong>제안.</strong> <code>bosch-retrain</code> 실험, <code>serving/schema.json</code>·<code>serving/decision.json</code> 경로, MinIO 사용 여부를 합의합니다.</li>
+  </ul>
+</template>
+
+<template id="example-airflow">
+  <ol class="subflow"><li>드리프트 초과</li><li>학습·후보 등록</li><li>동일 검증 구간 비교</li><li>승격·보류</li><li>실제 서빙 검증</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 요약과 비교 기준 예시</figcaption><pre>window_id  = replay-03-w0042
+drift_share  0.42 &gt; 0.30 → 학습 실행
+
+운영 v12  8.0%
+후보 v13  9.2%
+차이     +1.2%p &gt; +0.7%p</pre></figure>
+    <figure><figcaption>출력 · 등록·교체 기록 예시</figcaption><pre>{
+  "window_id": "replay-03-w0042",
+  "champion_before": 12,
+  "candidate_version": 13,
+  "decision": "promote",
+  "verified_serving_version": 13
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>현재 연결 시험.</strong> 별도 시험 Registry에서 <code>python -m pipelines.fake_models setup</code> 후 <code>RETRAIN_CMD</code>에 <code>python -m pipelines.fake_models retrain 0.09</code>를 사용하면 마지막 출력으로 후보 버전을 받습니다.</li>
+    <li><strong>보류와 롤백.</strong> 개선 폭이 작으면 v12로 계속 서빙합니다. 교체 실패 후 재실행은 기록한 목표 버전에서 재개합니다.</li>
+    <li><strong>제안.</strong> 5분 주기, 요약 유효기간 15분, 최소 1,000건, 승격 개선 폭 0.7%p를 검토합니다. 모델명·구간 ID별로 처리 상태와 후보 버전을 저장합니다.</li>
+  </ul>
+</template>
+
+<template id="example-deployment">
+  <ol class="subflow"><li>커밋 태그 이미지</li><li>Service · 볼륨 · Secret</li><li>준비 검사</li><li>대표 예측·버전 검증</li></ol>
+  <div class="examples">
+    <figure><figcaption>입력 · 환경 변수 예시</figcaption><pre>MLFLOW_TRACKING_URI=http://mlflow.mlops.svc:5000
+API_URL=http://bosch-api.serving.svc:8000
+DRIFT_SUMMARY=/shared/drift/latest_summary.json
+FEED_DIR=/shared/feed
+EVIDENCE_DIR=/shared/evidence</pre></figure>
+    <figure><figcaption>출력 · /model 일부</figcaption><pre>{
+  "model": "bosch-l3-risk",
+  "alias": "champion",
+  "version": 13,
+  "run_id": "9d77124ad17b441abdeb263a48b87d2b"
+}</pre></figure>
+  </div>
+  <ul class="detail-checks">
+    <li><strong>배포 확인.</strong> 학습과 서빙이 같은 MLflow를 사용하고, 생산 작업과 감시 작업이 같은 피드·요약 위치를 봅니다. 토큰과 웹훅은 Secret으로 넘깁니다.</li>
+    <li><strong>완료 증빙.</strong> 서비스 재시작 뒤 모델·실험·시연 기록을 조회하고, 롤백 후 대표 예측 결과를 비교합니다.</li>
+    <li><strong>제안.</strong> 단일 API 파드·워커로 기본 시연을 잡습니다. 다중 파드에서는 모든 파드가 복구 대상 버전을 사용하는지 확인합니다.</li>
+  </ul>
+</template>
 
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=(id,html)=>{document.getElementById(id).innerHTML=html};
+
 const owners=[
- ['설호현','바깥 왼쪽 “분석 실험”: 어느 공정 지점에서 예측하면 불량을 얼마나 잡고 무엇을 아끼는지, 누수 방지 근거','scikit-learn, MLflow 실험 기록','30점'],
+ ['설호현','바깥 왼쪽 “분석 실험”과 원본 데이터 준비: 예측 지점별 잡은 불량과 아끼는 비용, 누수 방지 근거','scikit-learn, MLflow 실험 기록','30점'],
  ['JY','mlops 구역 전체: 팀원 후보 기록, 최종 모델 등록, 승격·보류 심사, 빈칸 처리 전후 비교, 사례 분석 지원','MLflow Tracking·Registry, PostgreSQL','20점'],
- ['박은서','serving 구역의 리플레이 Job과 predict.py: 점수·판정, 입력 검증, 피드 오류는 HOLD와 검사 이관','FastAPI, Docker, ONNX(선택)','20점'],
- ['김형준','serving 구역의 ops.py·model_store.py·alerts.py, airflow 구역의 세 작업 순서표, 알림 채널 두 개','FastAPI, Airflow, 알림 채널','20점'],
- ['황유민','클러스터 바닥과 네 구역, monitoring 구역, 데이터 보관 공간, Airflow 설치 지원, 매일 저녁 합치기','Kubernetes, Helm, Docker, Prometheus, Grafana, Evidently, Terraform(선택)','10점 + 매일 통합']
+ ['박은서','serving 구역의 리플레이 Job과 predict.py: 점수·판정, 입력 검증, 피드 이상은 HOLD와 검사 이관','FastAPI, Docker, ONNX(선택)','20점'],
+ ['김형준','serving 구역의 ops.py·model_store.py·alerts.py, airflow 구역의 세 DAG, 알림 채널 두 개','FastAPI, Airflow, 알림 채널','20점'],
+ ['황유민','클러스터 바닥과 네 구역, monitoring 구역, 공유 볼륨, Airflow 설치 지원, 매일 저녁 합치기','Kubernetes, Helm, Docker, Prometheus, Grafana, Evidently, Terraform(선택)','10점 + 매일 통합']
 ];
-document.getElementById('ownerRows').innerHTML=owners.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="pts">${esc(r[3])}</td></tr>`).join('');
+rows('ownerRows',owners.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="pts">${esc(r[3])}</td></tr>`).join(''));
+
+const info={
+ data:['데이터 준비','설호현 · 저장소 황유민',['Bosch 날짜·측정 CSV','리플레이 원본 · cache.npz','ID·건수 오류 → 학습 중단','all_ok=true · 경계 부품 제외'],'데이터 해시 · 최초 선정 구간'],
+ replay:['리플레이','박은서 · 지점 계산 설호현',['부품 42 · 지점 · cutoff=1200.15','/predict 요청 · 피드 JSONL','연결 재시도 · 4xx 거절 기록','정상 요청 27건 · 경계 거절 1건'],'재생 순서 · 재시도 · 재개 위치'],
+ serving:['예측 API','박은서 · 모델 로더/운영 김형준',['부품·지점·cutoff·기록 + 모델','0.42 ≥ 0.38 → RECHECK · v13','4xx 거절 · 피드 이상 HOLD','학습과 점수 일치 · /model 버전 확인'],'95백분위 임계값 · L3 중간 모델'],
+ monitoring:['모니터링·알림','황유민 · 감시/알림 김형준',['Prometheus 지표 · 피드 · 피처','대시보드 · 드리프트 JSON · 알림','피드 끊김 → 재시도 · 복구 기록','지표·복구·불량/운영 채널 확인'],'기준 구간 · 감시 주기 · 중복 알림 정책'],
+ mlflow:['MLflow','JY · 평가/특징 설호현',['모델 · 스키마 · 임계값 · 지표','v13 · run_id · challenger','등록 오류 → 기존 champion 유지','버전에서 실행·산출물 조회'],'bosch-retrain · MinIO · 산출물 경로'],
+ airflow:['Airflow','김형준 · 후보 심사 JY',['드리프트 JSON · 학습 캐시 · 지표','학습 → 승격·보류 → 버전 검증','전환 실패 → 직전 버전 복구','후보 1개/구간 · 롤백 확인'],'5분 주기 · 승격 최소 +0.7%p'],
+ deployment:['쿠버네티스 배포','황유민 · 구성별 담당자와 통합 검증',['커밋 태그 이미지 · Service 주소 · 공유 볼륨 · Secret','API/Registry 접근 · 원본·요약·증빙 경로 · /model v13','준비·로드 실패 → 배포 중단 또는 직전 설정과 모델 복구','재시작 후 버전 확인 · 다른 팀원이 README로 대표 시연 재현'],'단일 파드 시연 · 다중 파드 전환 · 저장소/메모리 설정']
+};
+rows('ioRows',Object.entries(info).map(([k,[n,o,f]])=>`<tr><td>${esc(n)}<div class="note" style="margin:2px 0 0;font-weight:400">${esc(o)}</div><button class="ex" type="button" data-k="${k}">예시 보기 ↗</button></td><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="fail">${esc(f[2])}</td><td>${esc(f[3])}</td></tr>`).join(''));
+rows('propList',Object.values(info).map(([n,,,p])=>`<li><b>${esc(n)}</b>${esc(p)}</li>`).join(''));
 
 const scenes=[
- ['① 정상 흐름','수요일 대표 입력 · 목요일 시간 순 리플레이',['리플레이가 판정 시점까지 받은 기록을 POST /predict에 보냄','학습과 같은 특징 변환을 적용하고, 불러 둔 모델과 해당 버전의 임계값으로 점수·판정을 계산','재검사 판정이면 불량 위험 채널로 알림','경보 지점과 최종 검사까지 남은 시간을 리플레이 결과에 기록'],'응답의 모델 버전, /model 버전, MLflow champion 버전이 같고 재검사 알림이 도착함'],
- ['② 피드 장애와 재시도','목요일',['필수 필드 누락·형식 오류가 있는 요청은 4xx로 응답','유효한 요청에서 피드 장애가 확인되면 HOLD와 사람 검사 이관을 기록. 정상 공정 결측은 학습 방식대로 처리','피드 송신이 끊기면 감시 DAG가 갱신 중단을 감지해 재시도하고, 모두 실패하면 운영 실패 알림을 보냄','이후 주기 실행에서 정상 피드를 확인하면 복구 시각을 기록하고 예측을 재개'],'오류 응답·HOLD·운영 실패 알림·최종 실패 이후 복구 기록을 각각 확인'],
- ['③ 드리프트와 재학습','목요일',['Evidently가 기준·현재 구간을 비교해 공유 위치에 요약 JSON 기록','Airflow가 주기적으로 새 요약을 읽고 조건을 넘은 구간만 재학습','같은 검증 구간과 지표로 challenger를 심사해 결과를 MLflow에 기록','승격이면 모델을 교체하고 서빙 버전을 확인. 보류면 기존 버전으로 계속 예측'],'자동 시작, 승격 후 서빙 버전 변경, 보류 시 기존 버전 유지가 기록에 보임'],
- ['④ 롤백','목요일',['롤백 시작 전에 복구할 모델 버전을 고정하고 champion 별칭을 변경','단일 파드·단일 워커에서는 POST /reload 호출. 여러 파드에서는 대상 버전으로 전체 배포를 갱신','실패 후 재실행에도 최초 복구 대상 버전을 사용','GET /model과 대표 입력의 점수·판정을 저장해 둔 이전 결과와 대조'],'MLflow champion과 서빙 전체가 복구 대상 버전을 쓰고 대표 예측이 이전과 일치함']
+ ['① 정상 판정','수요일 관문',['리플레이가 부품을 시간 순서대로 POST /predict에 보냄','model_store.py가 읽은 champion 모델로 점수 계산: 0.42 ≥ 0.38','RECHECK면 alerts.py가 defect_risk 채널로 알림','부품마다 경보 지점과 남은 공정·시간을 기록'],'GET /model 버전이 모델 창고의 champion 버전과 같음'],
+ ['② 피드 장애와 재시도','목요일',['/shared/feed 갱신이 끊기거나 형식이 깨짐','예측 API는 HOLD로 답하고 defect_hold로 사람 검사 이관','감시 DAG가 정해진 횟수만큼 재시도','끝내 실패하면 운영 실패 채널, 다음 정상 실행에서 복구 시각 기록'],'Airflow 기록에 재시도 횟수와 재개 시각이 보이고, 수집 장애가 0건과 구분됨'],
+ ['③ 드리프트와 재학습','목요일',['Evidently가 피드를 읽어 /shared/drift에 요약을 씀','재학습 DAG가 요약을 읽고 기준을 넘으면 학습','후보 v13을 challenger로 등록, 같은 구간에서 v12와 비교','개선 폭이 기준을 넘으면 승격, 아니면 보류'],'재학습 실행 기록과 심사 결과가 MLflow에 남음'],
+ ['④ 롤백','목요일',['롤백 DAG가 champion 표시를 v13에서 v12로 바꿈','POST /reload로 예측 API가 champion을 다시 읽음','GET /model로 버전 확인'],'/model 버전과 대표 예측이 v12와 같음']
 ];
-document.getElementById('sceneCards').innerHTML=scenes.map(s=>`<div class="scene"><h3>${esc(s[0])}</h3><p class="when">${esc(s[1])}</p><ol>${s[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="gate">${esc(s[3])}</p></div>`).join('');
+rows('sceneCards',scenes.map(s=>`<div class="scene"><h3>${esc(s[0])}</h3><p class="when">${esc(s[1])}</p><ol>${s[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="gate">${esc(s[3])}</p></div>`).join(''));
 
 const contracts=[
  ['GitHub·분석 실험 → MLflow 실험 기록','실험 이름: 팀원 후보 bosch-l3-validation, 최종 평가 bosch-l3-final, 분석 bosch-analysis','전원'],
- ['모델 창고 → model_store.py','운영 모델 bosch-l3-risk, L3 중간 모델 bosch-l3-mid-risk(확인 필요). 모델별 champion·challenger·previous 별칭을 두고 시작·교체 시 모델과 판정 설정을 함께 불러옴','JY, 박은서, 김형준'],
- ['리플레이 → POST /predict (질문)','part_id, checkpoint, cutoff, records. cutoff 이전 기록만 넘기고 학습과 같은 특징 순서와 결측 처리 사용','박은서, 설호현'],
- ['POST /predict (답)','위험 점수, 판정(재검사 / 통과 / HOLD), 이유, 모델 이름·버전. 상세 응답 형식은 시연안','박은서, 김형준'],
- ['위험 점수 → 재검사 판정','시연 기본안은 검증 구간 점수의 95번째 백분위를 모델 버전별 초기 임계값으로 저장하고, 점수가 임계값 이상이면 재검사. 실제 재검사 비율을 대시보드에서 확인. 임계값을 갱신할 경우 현재 요청보다 앞선 점수만 사용','JY, 박은서, 설호현'],
- ['리플레이·피드 → 감시 DAG','감시 DAG가 FEED_DIR의 최신 JSONL 갱신 시각과 형식을 주기적으로 확인. 피드 생성 쪽과 파일 위치·갱신 간격·최대 허용 지연을 합의하고, 실행 간 장애 상태를 저장해 최종 실패 이후 복구도 기록','박은서, 김형준, 황유민'],
- ['GET /health · GET /model','/health는 모델 준비 여부를 HTTP 200 또는 503으로 응답. /model은 실제 로드된 모델 이름·버전·MLflow 실행 번호 제공','김형준, JY'],
- ['Airflow → 모델 교체 확인','재시도 전에 원래 버전과 목표 버전을 기록. 단일 파드·단일 워커는 /reload 후 /model 확인. 여러 파드는 지정 버전으로 롤링 배포 후 모든 파드의 /model 확인. 확인이 실패하면 운영 실패를 기록하고 같은 목표 버전으로 재시도','김형준, JY, 황유민'],
- ['alerts.py·감시 DAG → 알림 채널','불량 위험 채널과 운영 실패 채널, 메시지에 시각·종류·부품 또는 작업·조치','김형준'],
- ['Evidently → 재학습 DAG','Evidently가 공용 볼륨에 요약 JSON을 기록하고 Airflow가 DRIFT_SUMMARY 경로에서 주기적으로 읽음. 관측 구간 ID, drift_share(드리프트 항목 비율), missing_rate_change(결측률 변화 폭)를 합의. DRIFT_THRESHOLDS를 넘은 새 구간당 한 번 실행','황유민, 김형준'],
- ['FastAPI → Prometheus → Grafana','/metrics에서 요청 수·지연·재검사/HOLD 비율 수집. Evidently 요약으로 기준·현재 구간의 분포 및 결측률 비교','박은서, 황유민'],
- ['GitHub → 클러스터','도커 이미지 태그는 git 커밋 번호, 통합 PC에서 만들어 클러스터에 올림','전원'],
- ['모든 시험 → evidence/','evidence/<시나리오>/<시각>.json: 입력, 기대 결과, 실제 결과, 실행 시각, MLflow 실행 번호','전원']
+ ['모델 창고 → model_store.py','모델 이름 bosch-l3-risk, 표시 champion(운영 중)·challenger(도전자)·previous(직전)','JY, 박은서, 김형준'],
+ ['리플레이 → POST /predict (질문)','{"part_id": 42, "checkpoint": "l3_entry", "cutoff": 1200.15, "records": {…}}','박은서, 설호현'],
+ ['POST /predict (답)','score, threshold, decision(RECHECK / PASS / HOLD), model_version','박은서, 김형준'],
+ ['GET /model (답)','{"model": "bosch-l3-risk", "alias": "champion", "version": 13, "run_id": "…"}','김형준, JY'],
+ ['alerts.py·감시 DAG → 알림 채널','defect_risk, defect_hold, 운영 실패 채널 · 메시지에 시각·종류·부품 또는 작업·조치','김형준'],
+ ['Evidently → /shared/drift → 재학습 DAG','window_id, model_name, checkpoint, n_parts, drift_share, missing_rate_change','황유민, 김형준'],
+ ['서비스 주소','MLFLOW_TRACKING_URI=http://mlflow.mlops.svc:5000 · API_URL=http://bosch-api.serving.svc:8000','전원'],
+ ['GitHub → 클러스터','도커 이미지 태그는 git 커밋 번호, 통합 PC에서 만들어 클러스터에 올림','전원']
 ];
-document.getElementById('contractRows').innerHTML=contracts.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+rows('contractRows',contracts.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join(''));
 
 const waits=[
  ['champion 등록 (JY, 수)','/reload, 롤백 DAG (김형준)','월·화에 가짜 모델 두 버전으로 /health·/model과 롤백을 먼저 완성'],
  ['model_store.py (김형준, 수)','쿠버네티스 배포 (박은서)','화요일에 모델 불러오기 함수 이름과 반환 모양을 먼저 합의'],
- ['드리프트 요약 (황유민, 목)','재학습 자동 실행 (김형준)','화요일에 JSON 경로·필드와 확인 주기를 정하고, 가짜 요약으로 시작·건너뛰기·중복 방지를 시험'],
- ['피드 파일·갱신 주기 (박은서, 김형준)','피드 실패·복구 시연','같은 파일 위치에서 피드 중단, 재시도 소진, 다음 실행 때 복구 기록을 시험'],
+ ['드리프트 기준 (황유민, 목)','재학습 조건 (김형준)','화요일에 기준 값 이름만 먼저 정하고, 값은 목요일에 채움'],
  ['Airflow 설치 (김형준·황유민, 화)','감시·재학습·롤백 DAG 전부','화요일 저녁까지 안 되면 Airflow만 쿠버네티스 밖(도커)에서 돌림']
 ];
-document.getElementById('waitRows').innerHTML=waits.map(r=>`<div class="wait"><div><b>${esc(r[0])}</b></div><div class="to" aria-hidden="true">→</div><div>${esc(r[1])}</div><div class="fix">${esc(r[2])}</div></div>`).join('');
+rows('waitRows',waits.map(r=>`<div class="wait"><div><b>${esc(r[0])}</b></div><div class="to" aria-hidden="true">→</div><div>${esc(r[1])}</div><div class="fix">${esc(r[2])}</div></div>`).join(''));
+
+const dlg=document.getElementById('details'),ttl=document.getElementById('detail-title'),body=document.getElementById('detail-body');
+for(const b of document.querySelectorAll('[data-k]')){
+ b.addEventListener('click',()=>{
+  const [n,,,p]=info[b.dataset.k];
+  ttl.textContent=n+' · 입출력 예시';
+  body.innerHTML=`<p class="mprop">제안: ${esc(p)}</p>`;
+  body.append(document.getElementById('example-'+b.dataset.k).content.cloneNode(true));
+  dlg.showModal();
+ });
+}
 }
 </script>
 </body>
