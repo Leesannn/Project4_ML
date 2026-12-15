@@ -1,0 +1,15 @@
+# 박은서 RandomForest 재학습 설정 (팀 재학습 안내서 2026-12-11 기준)
+model: random_forest
+owner: 박은서
+features: L3 진입 직전 810열 (공정 기록·상대 시각 87 + 상류 측정 723) + 관측여부 표시 열, 빈칸은 0
+split_boundaries_start_time: {fold1: [875.70, 1086.56], fold2: [1086.56, 1356.08], final: [1356.08, null]}
+selection_metric: 상위 5% 재검사 재현율, 검증 1·2회차 평균 (동점이면 AP)
+fixed: {max_features: sqrt, bootstrap: true, class_weight: null, random_state: 42}
+search_space:
+  n_estimators: [64, 300]
+  max_depth: [8, 14, null]
+  min_samples_leaf: [1, 10, 30, 100]
+candidates_planned: 24
+candidates_run: 20
+skipped: "n_estimators=300 & max_depth=null 4개 (rf_20~23): 1개당 1시간 이상 걸리고, 64그루에서 깊이 제한 없음이 상위가 아니어서 제외"
+environment: {scikit_learn: 1.10.0, seed: 42}
