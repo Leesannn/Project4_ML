@@ -42,3 +42,16 @@ mlflow.sklearn.log_model(model, name="model", registered_model_name="bosch-l3-ri
 client.set_model_version_tag("bosch-l3-risk", version, "recheck_threshold", "<검증 구간 상위 5% 점수>")
 ```
 열 목록이 없는 모델(가짜 모델)은 간이 입력으로 점수를 내고, 이유 칸에 그렇게 적습니다.
+
+## 리플레이 (S5)
+지난 부품을 경보를 낼 수 있는 시각 순서대로 `/predict`에 보내고, 부품·지점마다 `d1_handoff.md` 3절의 8개 필드(부품 번호, 지점, 지점 시각, 경보 시각, 남은 시간, 남은 스테이션, 도착 여부, 경보 여부)와 판정·점수·모델 버전·정답을 남깁니다.
+```bash
+# 설호현 님 시험 부품 27개 + 거절 시험 1개
+python -m bosch_analysis.sample_requests --data-dir <원본 CSV 폴더>
+python -m tools.replay --requests-dir data/analysis/sample_requests
+# 원본에서 구간을 골라 여러 부품 (기본: 1356.08부터 200개, 시연용 숫자)
+python -m tools.replay --data-dir <원본 CSV 폴더> --parts 200 --pause 0.2
+# 마지막 확인용: Kaggle test 파일 (정답 없음 → 요약은 판정 개수와 남은 시간만)
+python -m tools.replay --data-dir <원본 CSV 폴더> --split test --start 0 --parts 1000
+```
+결과는 `evidence/replay/<시각>/replay.jsonl`, `summary.json`(지점별 경보 수, HOLD 수, 잡은 불량, 경보 뒤 남은 시간 중앙값). 시험: `python -m pytest tests/test_replay.py -q`
