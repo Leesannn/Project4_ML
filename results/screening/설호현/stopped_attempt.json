@@ -1,0 +1,12 @@
+{
+  "id": 1,
+  "phase": "wide",
+  "params": {
+    "max_depth": 7,
+    "min_samples_leaf": 24,
+    "max_features": null,
+    "class_weight": null
+  },
+  "failure": "TimeLimit: 전체 특성을 검색하는 후보를 434초 경과 시 실행 시간 예산 때문에 종료",
+  "seconds": 433.994
+}

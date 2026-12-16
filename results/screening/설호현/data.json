@@ -1,0 +1,51 @@
+{
+  "source": {
+    "numeric": {
+      "file": "C:\\Users\\Playdata\\Downloads\\bosch-production-line-performance\\train_numeric.csv\\train_numeric.csv",
+      "bytes": 2139901506,
+      "mtime_ns": 1796863417399227900
+    },
+    "date": {
+      "file": "C:\\Users\\Playdata\\Downloads\\bosch-production-line-performance\\train_date.csv\\train_date.csv",
+      "bytes": 2893367134,
+      "mtime_ns": 1796863431405863800
+    }
+  },
+  "original_rows": 1183747,
+  "excluded_rows": 582,
+  "excluded_defects": 2,
+  "feature_count": 968,
+  "splits": {
+    "Train": {
+      "start": 0,
+      "stop": 709899,
+      "rows": 709899,
+      "defects": 5187,
+      "first_time": 0.46,
+      "last_time": 1010.7,
+      "first_id": 251456,
+      "last_id": 1634353
+    },
+    "Validation": {
+      "start": 709899,
+      "stop": 946532,
+      "rows": 236633,
+      "defects": 722,
+      "first_time": 1010.7,
+      "last_time": 1360.97,
+      "first_id": 1641261,
+      "last_id": 2210150
+    },
+    "Test": {
+      "start": 946532,
+      "stop": 1183165,
+      "rows": 236633,
+      "defects": 968,
+      "first_time": 1360.97,
+      "last_time": 1718.48,
+      "first_id": 2213570,
+      "last_id": 2358922
+    }
+  },
+  "seconds": 118.385
+}

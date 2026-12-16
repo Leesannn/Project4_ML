@@ -1,0 +1,2164 @@
+{
+  "data": {
+    "source": {
+      "numeric": {
+        "file": "C:\\Users\\Playdata\\Downloads\\bosch-production-line-performance\\train_numeric.csv\\train_numeric.csv",
+        "bytes": 2139901506,
+        "mtime_ns": 1796863417399227900
+      },
+      "date": {
+        "file": "C:\\Users\\Playdata\\Downloads\\bosch-production-line-performance\\train_date.csv\\train_date.csv",
+        "bytes": 2893367134,
+        "mtime_ns": 1796863431405863800
+      }
+    },
+    "original_rows": 1183747,
+    "excluded_rows": 582,
+    "excluded_defects": 2,
+    "feature_count": 968,
+    "splits": {
+      "Train": {
+        "start": 0,
+        "stop": 709899,
+        "rows": 709899,
+        "defects": 5187,
+        "first_time": 0.46,
+        "last_time": 1010.7,
+        "first_id": 251456,
+        "last_id": 1634353
+      },
+      "Validation": {
+        "start": 709899,
+        "stop": 946532,
+        "rows": 236633,
+        "defects": 722,
+        "first_time": 1010.7,
+        "last_time": 1360.97,
+        "first_id": 1641261,
+        "last_id": 2210150
+      },
+      "Test": {
+        "start": 946532,
+        "stop": 1183165,
+        "rows": 236633,
+        "defects": 968,
+        "first_time": 1360.97,
+        "last_time": 1718.48,
+        "first_id": 2213570,
+        "last_id": 2358922
+      }
+    },
+    "seconds": 118.385
+  },
+  "models": [
+    {
+      "model": "RandomForestClassifier",
+      "id": 7,
+      "phase": "local",
+      "params": {
+        "n_jobs": 6,
+        "bootstrap": true,
+        "n_estimators": 36,
+        "max_depth": 14,
+        "min_samples_leaf": 7,
+        "max_features": 48,
+        "max_samples": 0.4,
+        "class_weight": {
+          "0": 1,
+          "1": 25
+        }
+      },
+      "validation": {
+        "tp": 130,
+        "fn": 592,
+        "fp": 783,
+        "tn": 235128,
+        "f1": 0.15902140672782875,
+        "recall": 0.18005540166204986,
+        "precision": 0.14238773274917854,
+        "fpr": 0.003319048285158386,
+        "missing": {}
+      },
+      "actual_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 25
+        },
+        "criterion": "gini",
+        "max_depth": 14,
+        "max_features": 48,
+        "max_leaf_nodes": null,
+        "max_samples": 0.4,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 7,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 36,
+        "n_jobs": 6,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "warnings": [],
+      "seconds": 58.737,
+      "rank": 1,
+      "test": {
+        "tp": 89,
+        "fn": 879,
+        "fp": 882,
+        "tn": 234783,
+        "f1": 0.09179989685404848,
+        "recall": 0.09194214876033058,
+        "precision": 0.09165808444902163,
+        "fpr": 0.003742600725606263,
+        "missing": {}
+      }
+    },
+    {
+      "model": "HistGradientBoostingClassifier",
+      "id": 2,
+      "phase": "wide",
+      "params": {
+        "max_bins": 63,
+        "early_stopping": false,
+        "max_iter": 50,
+        "learning_rate": 0.14,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 48,
+        "l2_regularization": 0.5,
+        "max_features": 0.3,
+        "class_weight": {
+          "0": 1,
+          "1": 8
+        }
+      },
+      "validation": {
+        "tp": 87,
+        "fn": 635,
+        "fp": 574,
+        "tn": 235337,
+        "f1": 0.12581344902386118,
+        "recall": 0.12049861495844875,
+        "precision": 0.13161875945537066,
+        "fpr": 0.0024331209651097235,
+        "missing": {}
+      },
+      "actual_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 8
+        },
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.5,
+        "learning_rate": 0.14,
+        "loss": "log_loss",
+        "max_bins": 63,
+        "max_depth": null,
+        "max_features": 0.3,
+        "max_iter": 50,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 48,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "warnings": [],
+      "actual_iterations": 50,
+      "seconds": 49.931,
+      "rank": 2,
+      "test": {
+        "tp": 68,
+        "fn": 900,
+        "fp": 743,
+        "tn": 234922,
+        "f1": 0.07644744238336144,
+        "recall": 0.07024793388429752,
+        "precision": 0.08384710234278668,
+        "fpr": 0.0031527804298474528,
+        "missing": {}
+      }
+    },
+    {
+      "model": "DecisionTreeClassifier",
+      "id": 3,
+      "phase": "wide",
+      "params": {
+        "max_depth": 10,
+        "min_samples_leaf": 24,
+        "max_features": 64,
+        "class_weight": {
+          "0": 1,
+          "1": 8
+        }
+      },
+      "validation": {
+        "tp": 129,
+        "fn": 593,
+        "fp": 1485,
+        "tn": 234426,
+        "f1": 0.11044520547945205,
+        "recall": 0.1786703601108033,
+        "precision": 0.07992565055762081,
+        "fpr": 0.00629474674771418,
+        "missing": {}
+      },
+      "actual_params": {
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 8
+        },
+        "criterion": "gini",
+        "max_depth": 10,
+        "max_features": 64,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 24,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": null,
+        "splitter": "best"
+      },
+      "warnings": [],
+      "seconds": 11.062,
+      "rank": 3
+    },
+    {
+      "model": "ExtraTreesClassifier",
+      "id": 6,
+      "phase": "local",
+      "params": {
+        "n_jobs": 6,
+        "n_estimators": 28,
+        "max_depth": 15,
+        "min_samples_leaf": 7,
+        "max_features": 48,
+        "bootstrap": true,
+        "max_samples": 0.5,
+        "class_weight": {
+          "0": 1,
+          "1": 35
+        }
+      },
+      "validation": {
+        "tp": 6,
+        "fn": 716,
+        "fp": 7,
+        "tn": 235904,
+        "f1": 0.0163265306122449,
+        "recall": 0.008310249307479225,
+        "precision": 0.46153846153846156,
+        "fpr": 2.9672206891581995e-05,
+        "missing": {}
+      },
+      "actual_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 35
+        },
+        "criterion": "gini",
+        "max_depth": 15,
+        "max_features": 48,
+        "max_leaf_nodes": null,
+        "max_samples": 0.5,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 7,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 28,
+        "n_jobs": 6,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "warnings": [],
+      "seconds": 71.215,
+      "rank": 4
+    },
+    {
+      "model": "LogisticRegression",
+      "id": 5,
+      "phase": "local",
+      "params": {
+        "solver": "lbfgs",
+        "l1_ratio": 0.0,
+        "max_iter": 200,
+        "tol": 0.001,
+        "C": 0.03,
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        }
+      },
+      "validation": {
+        "tp": 41,
+        "fn": 681,
+        "fp": 6675,
+        "tn": 229236,
+        "f1": 0.011024468943264318,
+        "recall": 0.05678670360110803,
+        "precision": 0.006104824300178678,
+        "fpr": 0.02829456871447283,
+        "missing": {}
+      },
+      "actual_params": {
+        "C": 0.03,
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 200,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "warnings": [],
+      "actual_iterations": [
+        31
+      ],
+      "seconds": 6.635,
+      "rank": 5
+    }
+  ],
+  "candidates": {
+    "DecisionTreeClassifier": [
+      {
+        "id": 1,
+        "phase": "wide",
+        "params": {
+          "max_depth": 7,
+          "min_samples_leaf": 24,
+          "max_features": null,
+          "class_weight": null
+        },
+        "failure": "TimeLimit: 전체 특성을 검색하는 후보를 434초 경과 시 실행 시간 예산 때문에 종료",
+        "seconds": 433.994
+      },
+      {
+        "id": 2,
+        "phase": "wide",
+        "params": {
+          "max_depth": 9,
+          "min_samples_leaf": 20,
+          "max_features": 128,
+          "class_weight": null
+        },
+        "validation": {
+          "tp": 7,
+          "fn": 715,
+          "fp": 33,
+          "tn": 235878,
+          "f1": 0.01837270341207349,
+          "recall": 0.009695290858725761,
+          "precision": 0.175,
+          "fpr": 0.00013988326106031512,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": 9,
+          "max_features": 128,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 20,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 13.332
+      },
+      {
+        "id": 3,
+        "phase": "wide",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 24,
+          "max_features": 64,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 129,
+          "fn": 593,
+          "fp": 1485,
+          "tn": 234426,
+          "f1": 0.11044520547945205,
+          "recall": 0.1786703601108033,
+          "precision": 0.07992565055762081,
+          "fpr": 0.00629474674771418,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "criterion": "gini",
+          "max_depth": 10,
+          "max_features": 64,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 24,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 11.062
+      },
+      {
+        "id": 4,
+        "phase": "wide",
+        "params": {
+          "max_depth": 13,
+          "min_samples_leaf": 12,
+          "max_features": 96,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 136,
+          "fn": 586,
+          "fp": 2165,
+          "tn": 233746,
+          "f1": 0.08997684419450877,
+          "recall": 0.1883656509695291,
+          "precision": 0.05910473707083876,
+          "fpr": 0.00917718970289643,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "criterion": "gini",
+          "max_depth": 13,
+          "max_features": 96,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 12,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 26.444
+      },
+      {
+        "id": 5,
+        "phase": "wide",
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 64,
+          "max_features": 48,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          }
+        },
+        "validation": {
+          "tp": 57,
+          "fn": 665,
+          "fp": 2325,
+          "tn": 233586,
+          "f1": 0.03672680412371134,
+          "recall": 0.07894736842105263,
+          "precision": 0.02392947103274559,
+          "fpr": 0.00985541157470402,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          },
+          "criterion": "gini",
+          "max_depth": 8,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 64,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 6.453
+      },
+      {
+        "id": 6,
+        "phase": "local",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 24,
+          "max_features": 64,
+          "class_weight": {
+            "0": 1,
+            "1": 5
+          }
+        },
+        "validation": {
+          "tp": 12,
+          "fn": 710,
+          "fp": 738,
+          "tn": 235173,
+          "f1": 0.016304347826086956,
+          "recall": 0.01662049861495845,
+          "precision": 0.016,
+          "fpr": 0.0031282983837125017,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 5
+          },
+          "criterion": "gini",
+          "max_depth": 10,
+          "max_features": 64,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 24,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 10.855
+      },
+      {
+        "id": 7,
+        "phase": "local",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 24,
+          "max_features": 64,
+          "class_weight": {
+            "0": 1,
+            "1": 12
+          }
+        },
+        "validation": {
+          "tp": 9,
+          "fn": 713,
+          "fp": 728,
+          "tn": 235183,
+          "f1": 0.01233721727210418,
+          "recall": 0.012465373961218837,
+          "precision": 0.012211668928086838,
+          "fpr": 0.0030859095167245273,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 12
+          },
+          "criterion": "gini",
+          "max_depth": 10,
+          "max_features": 64,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 24,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 10.313
+      },
+      {
+        "id": 8,
+        "phase": "local",
+        "params": {
+          "max_depth": 11,
+          "min_samples_leaf": 24,
+          "max_features": 64,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 72,
+          "fn": 650,
+          "fp": 2467,
+          "tn": 233444,
+          "f1": 0.04415823367065318,
+          "recall": 0.0997229916897507,
+          "precision": 0.028357621110673494,
+          "fpr": 0.010457333485933255,
+          "missing": {}
+        },
+        "actual_params": {
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "criterion": "gini",
+          "max_depth": 11,
+          "max_features": 64,
+          "max_leaf_nodes": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 24,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "random_state": null,
+          "splitter": "best"
+        },
+        "warnings": [],
+        "seconds": 10.889
+      }
+    ],
+    "RandomForestClassifier": [
+      {
+        "id": 1,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 24,
+          "max_depth": 12,
+          "min_samples_leaf": 12,
+          "max_features": "sqrt",
+          "max_samples": 0.5,
+          "class_weight": null
+        },
+        "validation": {
+          "tp": 0,
+          "fn": 722,
+          "fp": 0,
+          "tn": 235911,
+          "f1": 0.0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "fpr": 0.0,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": 12,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": 0.5,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 12,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 24,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 18.724
+      },
+      {
+        "id": 2,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 28,
+          "max_depth": 12,
+          "min_samples_leaf": 10,
+          "max_features": 42,
+          "max_samples": 0.45,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 8,
+          "fn": 714,
+          "fp": 14,
+          "tn": 235897,
+          "f1": 0.021505376344086023,
+          "recall": 0.0110803324099723,
+          "precision": 0.36363636363636365,
+          "fpr": 5.934441378316399e-05,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "criterion": "gini",
+          "max_depth": 12,
+          "max_features": 42,
+          "max_leaf_nodes": null,
+          "max_samples": 0.45,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 10,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 33.235
+      },
+      {
+        "id": 3,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 28,
+          "max_depth": 14,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "max_samples": 0.4,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 125,
+          "fn": 597,
+          "fp": 746,
+          "tn": 235165,
+          "f1": 0.15693659761456372,
+          "recall": 0.1731301939058172,
+          "precision": 0.14351320321469574,
+          "fpr": 0.0031622094773028813,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "criterion": "gini",
+          "max_depth": 14,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.4,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 61.015
+      },
+      {
+        "id": 4,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 24,
+          "max_depth": 9,
+          "min_samples_leaf": 28,
+          "max_features": 24,
+          "max_samples": 0.35,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          }
+        },
+        "validation": {
+          "tp": 8,
+          "fn": 714,
+          "fp": 39,
+          "tn": 235872,
+          "f1": 0.02080624187256177,
+          "recall": 0.0110803324099723,
+          "precision": 0.1702127659574468,
+          "fpr": 0.00016531658125309968,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          },
+          "criterion": "gini",
+          "max_depth": 9,
+          "max_features": 24,
+          "max_leaf_nodes": null,
+          "max_samples": 0.35,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 28,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 24,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 13.478
+      },
+      {
+        "id": 5,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 28,
+          "max_depth": 14,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "max_samples": 0.4,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          }
+        },
+        "validation": {
+          "tp": 96,
+          "fn": 626,
+          "fp": 576,
+          "tn": 235335,
+          "f1": 0.13773314203730272,
+          "recall": 0.1329639889196676,
+          "precision": 0.14285714285714285,
+          "fpr": 0.0024415987385073184,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          },
+          "criterion": "gini",
+          "max_depth": 14,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.4,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 56.076
+      },
+      {
+        "id": 6,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 28,
+          "max_depth": 14,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "max_samples": 0.4,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          }
+        },
+        "validation": {
+          "tp": 117,
+          "fn": 605,
+          "fp": 761,
+          "tn": 235150,
+          "f1": 0.14625,
+          "recall": 0.16204986149584488,
+          "precision": 0.13325740318906606,
+          "fpr": 0.0032257927777848425,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          },
+          "criterion": "gini",
+          "max_depth": 14,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.4,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 73.424
+      },
+      {
+        "id": 7,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "bootstrap": true,
+          "n_estimators": 36,
+          "max_depth": 14,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "max_samples": 0.4,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 130,
+          "fn": 592,
+          "fp": 783,
+          "tn": 235128,
+          "f1": 0.15902140672782875,
+          "recall": 0.18005540166204986,
+          "precision": 0.14238773274917854,
+          "fpr": 0.003319048285158386,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "criterion": "gini",
+          "max_depth": 14,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.4,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 36,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 58.737
+      }
+    ],
+    "LogisticRegression": [
+      {
+        "id": 1,
+        "phase": "wide",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 1.0,
+          "class_weight": null
+        },
+        "validation": {
+          "tp": 453,
+          "fn": 269,
+          "fp": 142509,
+          "tn": 93402,
+          "f1": 0.006305503744327831,
+          "recall": 0.6274238227146814,
+          "precision": 0.0031686741931422338,
+          "fpr": 0.6040795045589227,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 1.0,
+          "class_weight": null,
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          17
+        ],
+        "seconds": 3.697
+      },
+      {
+        "id": 2,
+        "phase": "wide",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.1,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 55,
+          "fn": 667,
+          "fp": 11236,
+          "tn": 224675,
+          "f1": 0.009156746857570964,
+          "recall": 0.07617728531855955,
+          "precision": 0.004871136303250376,
+          "fpr": 0.0476281309476879,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.1,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          26
+        ],
+        "seconds": 5.139
+      },
+      {
+        "id": 3,
+        "phase": "wide",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 63,
+          "fn": 659,
+          "fp": 12757,
+          "tn": 223154,
+          "f1": 0.00930438635356668,
+          "recall": 0.08725761772853186,
+          "precision": 0.004914196567862714,
+          "fpr": 0.05407547761655879,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          30
+        ],
+        "seconds": 6.009
+      },
+      {
+        "id": 4,
+        "phase": "wide",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.01,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          }
+        },
+        "validation": {
+          "tp": 78,
+          "fn": 644,
+          "fp": 18550,
+          "tn": 217361,
+          "f1": 0.00806201550387597,
+          "recall": 0.10803324099722991,
+          "precision": 0.004187245007515568,
+          "fpr": 0.07863134826269229,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.01,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          35
+        ],
+        "seconds": 6.968
+      },
+      {
+        "id": 5,
+        "phase": "local",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          }
+        },
+        "validation": {
+          "tp": 41,
+          "fn": 681,
+          "fp": 6675,
+          "tn": 229236,
+          "f1": 0.011024468943264318,
+          "recall": 0.05678670360110803,
+          "precision": 0.006104824300178678,
+          "fpr": 0.02829456871447283,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          31
+        ],
+        "seconds": 6.635
+      },
+      {
+        "id": 6,
+        "phase": "local",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          }
+        },
+        "validation": {
+          "tp": 59,
+          "fn": 663,
+          "fp": 11141,
+          "tn": 224770,
+          "f1": 0.009897668176480457,
+          "recall": 0.0817174515235457,
+          "precision": 0.005267857142857143,
+          "fpr": 0.047225436711302145,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.03,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          34
+        ],
+        "seconds": 7.3
+      },
+      {
+        "id": 7,
+        "phase": "local",
+        "params": {
+          "solver": "lbfgs",
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "tol": 0.001,
+          "C": 0.1,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 63,
+          "fn": 659,
+          "fp": 12827,
+          "tn": 223084,
+          "f1": 0.009256538348516015,
+          "recall": 0.08725761772853186,
+          "precision": 0.004887509697439876,
+          "fpr": 0.054372199685474604,
+          "missing": {}
+        },
+        "actual_params": {
+          "C": 0.1,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "dual": false,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "l1_ratio": 0.0,
+          "max_iter": 200,
+          "n_jobs": null,
+          "penalty": "deprecated",
+          "random_state": null,
+          "solver": "lbfgs",
+          "tol": 0.001,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": [
+          30
+        ],
+        "seconds": 6.323
+      }
+    ],
+    "HistGradientBoostingClassifier": [
+      {
+        "id": 1,
+        "phase": "wide",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 55,
+          "learning_rate": 0.12,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 28,
+          "l2_regularization": 0.0,
+          "max_features": 0.26,
+          "class_weight": null
+        },
+        "validation": {
+          "tp": 11,
+          "fn": 711,
+          "fp": 38,
+          "tn": 235873,
+          "f1": 0.028534370946822308,
+          "recall": 0.015235457063711912,
+          "precision": 0.22448979591836735,
+          "fpr": 0.00016107769455430226,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": null,
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 0.0,
+          "learning_rate": 0.12,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.26,
+          "max_iter": 55,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 28,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 55,
+        "seconds": 51.84
+      },
+      {
+        "id": 2,
+        "phase": "wide",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 50,
+          "learning_rate": 0.14,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "l2_regularization": 0.5,
+          "max_features": 0.3,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 87,
+          "fn": 635,
+          "fp": 574,
+          "tn": 235337,
+          "f1": 0.12581344902386118,
+          "recall": 0.12049861495844875,
+          "precision": 0.13161875945537066,
+          "fpr": 0.0024331209651097235,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 0.5,
+          "learning_rate": 0.14,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.3,
+          "max_iter": 50,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 50,
+        "seconds": 49.931
+      },
+      {
+        "id": 3,
+        "phase": "wide",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 55,
+          "learning_rate": 0.12,
+          "max_leaf_nodes": 23,
+          "min_samples_leaf": 64,
+          "l2_regularization": 1.0,
+          "max_features": 0.25,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 130,
+          "fn": 592,
+          "fp": 1438,
+          "tn": 234473,
+          "f1": 0.11353711790393013,
+          "recall": 0.18005540166204986,
+          "precision": 0.08290816326530612,
+          "fpr": 0.006095519072870701,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 1.0,
+          "learning_rate": 0.12,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.25,
+          "max_iter": 55,
+          "max_leaf_nodes": 23,
+          "min_samples_leaf": 64,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 55,
+        "seconds": 52.014
+      },
+      {
+        "id": 4,
+        "phase": "wide",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 38,
+          "learning_rate": 0.15,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 96,
+          "l2_regularization": 2.0,
+          "max_features": 0.23,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          }
+        },
+        "validation": {
+          "tp": 148,
+          "fn": 574,
+          "fp": 1640,
+          "tn": 234271,
+          "f1": 0.11792828685258964,
+          "recall": 0.20498614958448755,
+          "precision": 0.08277404921700224,
+          "fpr": 0.006951774186027782,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 2.0,
+          "learning_rate": 0.15,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.23,
+          "max_iter": 38,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 96,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 38,
+        "seconds": 41.251
+      },
+      {
+        "id": 5,
+        "phase": "local",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 50,
+          "learning_rate": 0.14,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "l2_regularization": 0.5,
+          "max_features": 0.3,
+          "class_weight": {
+            "0": 1,
+            "1": 5
+          }
+        },
+        "validation": {
+          "tp": 47,
+          "fn": 675,
+          "fp": 231,
+          "tn": 235680,
+          "f1": 0.094,
+          "recall": 0.06509695290858726,
+          "precision": 0.16906474820143885,
+          "fpr": 0.000979182827422206,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 5
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 0.5,
+          "learning_rate": 0.14,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.3,
+          "max_iter": 50,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 50,
+        "seconds": 51.132
+      },
+      {
+        "id": 6,
+        "phase": "local",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 50,
+          "learning_rate": 0.14,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "l2_regularization": 0.5,
+          "max_features": 0.3,
+          "class_weight": {
+            "0": 1,
+            "1": 12
+          }
+        },
+        "validation": {
+          "tp": 75,
+          "fn": 647,
+          "fp": 564,
+          "tn": 235347,
+          "f1": 0.11021307861866275,
+          "recall": 0.1038781163434903,
+          "precision": 0.11737089201877934,
+          "fpr": 0.0023907320981217495,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 12
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 0.5,
+          "learning_rate": 0.14,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.3,
+          "max_iter": 50,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 50,
+        "seconds": 57.961
+      },
+      {
+        "id": 7,
+        "phase": "local",
+        "params": {
+          "max_bins": 63,
+          "early_stopping": false,
+          "max_iter": 55,
+          "learning_rate": 0.14,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "l2_regularization": 0.5,
+          "max_features": 0.3,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 75,
+          "fn": 647,
+          "fp": 446,
+          "tn": 235465,
+          "f1": 0.12067578439259855,
+          "recall": 0.1038781163434903,
+          "precision": 0.14395393474088292,
+          "fpr": 0.0018905434676636528,
+          "missing": {}
+        },
+        "actual_params": {
+          "categorical_features": "from_dtype",
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "early_stopping": false,
+          "interaction_cst": null,
+          "l2_regularization": 0.5,
+          "learning_rate": 0.14,
+          "loss": "log_loss",
+          "max_bins": 63,
+          "max_depth": null,
+          "max_features": 0.3,
+          "max_iter": 55,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 48,
+          "monotonic_cst": null,
+          "n_iter_no_change": 10,
+          "random_state": null,
+          "scoring": "loss",
+          "tol": 1e-07,
+          "validation_fraction": 0.1,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "actual_iterations": 55,
+        "seconds": 59.226
+      }
+    ],
+    "ExtraTreesClassifier": [
+      {
+        "id": 1,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 20,
+          "max_depth": 11,
+          "min_samples_leaf": 16,
+          "max_features": "sqrt",
+          "bootstrap": false,
+          "max_samples": null,
+          "class_weight": null
+        },
+        "validation": {
+          "tp": 0,
+          "fn": 722,
+          "fp": 0,
+          "tn": 235911,
+          "f1": 0.0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "fpr": 0.0,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": 11,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 16,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 20,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 8.558
+      },
+      {
+        "id": 2,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 24,
+          "max_depth": 13,
+          "min_samples_leaf": 12,
+          "max_features": 40,
+          "bootstrap": true,
+          "max_samples": 0.55,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          }
+        },
+        "validation": {
+          "tp": 1,
+          "fn": 721,
+          "fp": 1,
+          "tn": 235910,
+          "f1": 0.0027624309392265192,
+          "recall": 0.0013850415512465374,
+          "precision": 0.5,
+          "fpr": 4.238886698797428e-06,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 8
+          },
+          "criterion": "gini",
+          "max_depth": 13,
+          "max_features": 40,
+          "max_leaf_nodes": null,
+          "max_samples": 0.55,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 12,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 24,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 19.561
+      },
+      {
+        "id": 3,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 28,
+          "max_depth": 15,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "bootstrap": true,
+          "max_samples": 0.5,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 3,
+          "fn": 719,
+          "fp": 4,
+          "tn": 235907,
+          "f1": 0.00823045267489712,
+          "recall": 0.004155124653739612,
+          "precision": 0.42857142857142855,
+          "fpr": 1.6955546795189713e-05,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "criterion": "gini",
+          "max_depth": 15,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.5,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 62.83
+      },
+      {
+        "id": 4,
+        "phase": "wide",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 20,
+          "max_depth": 9,
+          "min_samples_leaf": 36,
+          "max_features": 28,
+          "bootstrap": true,
+          "max_samples": 0.4,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          }
+        },
+        "validation": {
+          "tp": 0,
+          "fn": 722,
+          "fp": 0,
+          "tn": 235911,
+          "f1": 0.0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "fpr": 0.0,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 50
+          },
+          "criterion": "gini",
+          "max_depth": 9,
+          "max_features": 28,
+          "max_leaf_nodes": null,
+          "max_samples": 0.4,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 36,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 20,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 10.334
+      },
+      {
+        "id": 5,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 28,
+          "max_depth": 15,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "bootstrap": true,
+          "max_samples": 0.5,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          }
+        },
+        "validation": {
+          "tp": 3,
+          "fn": 719,
+          "fp": 3,
+          "tn": 235908,
+          "f1": 0.008241758241758242,
+          "recall": 0.004155124653739612,
+          "precision": 0.5,
+          "fpr": 1.2716660096392284e-05,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 18
+          },
+          "criterion": "gini",
+          "max_depth": 15,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.5,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 70.147
+      },
+      {
+        "id": 6,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 28,
+          "max_depth": 15,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "bootstrap": true,
+          "max_samples": 0.5,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          }
+        },
+        "validation": {
+          "tp": 6,
+          "fn": 716,
+          "fp": 7,
+          "tn": 235904,
+          "f1": 0.0163265306122449,
+          "recall": 0.008310249307479225,
+          "precision": 0.46153846153846156,
+          "fpr": 2.9672206891581995e-05,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 35
+          },
+          "criterion": "gini",
+          "max_depth": 15,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.5,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 71.215
+      },
+      {
+        "id": 7,
+        "phase": "local",
+        "params": {
+          "n_jobs": 6,
+          "n_estimators": 28,
+          "max_depth": 17,
+          "min_samples_leaf": 7,
+          "max_features": 48,
+          "bootstrap": true,
+          "max_samples": 0.5,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          }
+        },
+        "validation": {
+          "tp": 6,
+          "fn": 716,
+          "fp": 7,
+          "tn": 235904,
+          "f1": 0.0163265306122449,
+          "recall": 0.008310249307479225,
+          "precision": 0.46153846153846156,
+          "fpr": 2.9672206891581995e-05,
+          "missing": {}
+        },
+        "actual_params": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "class_weight": {
+            "0": 1,
+            "1": 25
+          },
+          "criterion": "gini",
+          "max_depth": 17,
+          "max_features": 48,
+          "max_leaf_nodes": null,
+          "max_samples": 0.5,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 7,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 28,
+          "n_jobs": 6,
+          "oob_score": false,
+          "random_state": null,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "warnings": [],
+        "seconds": 84.871
+      }
+    ]
+  },
+  "sklearn_version": "1.9.1",
+  "threshold": 0.5,
+  "seconds": 1601.263
+}

@@ -1,0 +1,77 @@
+START DecisionTreeClassifier 1 wide {'max_depth': 7, 'min_samples_leaf': 24, 'max_features': None, 'class_weight': None}
+First DecisionTreeClassifier attempt logged as failed: TimeLimit: ��ü Ư���� �˻��ϴ� �ĺ��� 434�� ��� �� ���� �ð� ���� ������ ����
+Preparing zero-imputed sparse matrices for tree estimators
+START DecisionTreeClassifier 2 wide {'max_depth': 9, 'min_samples_leaf': 20, 'max_features': 128, 'class_weight': None}
+DONE DecisionTreeClassifier 2 13.33s F1=0.01837270341207349 recall=0.009695290858725761 TP=7 FP=33
+START DecisionTreeClassifier 3 wide {'max_depth': 10, 'min_samples_leaf': 24, 'max_features': 64, 'class_weight': {0: 1, 1: 8}}
+DONE DecisionTreeClassifier 3 11.06s F1=0.11044520547945205 recall=0.1786703601108033 TP=129 FP=1485
+START DecisionTreeClassifier 4 wide {'max_depth': 13, 'min_samples_leaf': 12, 'max_features': 96, 'class_weight': {0: 1, 1: 25}}
+DONE DecisionTreeClassifier 4 26.44s F1=0.08997684419450877 recall=0.1883656509695291 TP=136 FP=2165
+START DecisionTreeClassifier 5 wide {'max_depth': 8, 'min_samples_leaf': 64, 'max_features': 48, 'class_weight': {0: 1, 1: 50}}
+DONE DecisionTreeClassifier 5 6.45s F1=0.03672680412371134 recall=0.07894736842105263 TP=57 FP=2325
+START DecisionTreeClassifier 6 local {'max_depth': 10, 'min_samples_leaf': 24, 'max_features': 64, 'class_weight': {0: 1, 1: 5}}
+DONE DecisionTreeClassifier 6 10.86s F1=0.016304347826086956 recall=0.01662049861495845 TP=12 FP=738
+START DecisionTreeClassifier 7 local {'max_depth': 10, 'min_samples_leaf': 24, 'max_features': 64, 'class_weight': {0: 1, 1: 12}}
+DONE DecisionTreeClassifier 7 10.31s F1=0.01233721727210418 recall=0.012465373961218837 TP=9 FP=728
+START DecisionTreeClassifier 8 local {'max_depth': 11, 'min_samples_leaf': 24, 'max_features': 64, 'class_weight': {0: 1, 1: 8}}
+DONE DecisionTreeClassifier 8 10.89s F1=0.04415823367065318 recall=0.0997229916897507 TP=72 FP=2467
+START RandomForestClassifier 1 wide {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 24, 'max_depth': 12, 'min_samples_leaf': 12, 'max_features': 'sqrt', 'max_samples': 0.5, 'class_weight': None}
+DONE RandomForestClassifier 1 18.72s F1=0.0 recall=0.0 TP=0 FP=0
+START RandomForestClassifier 2 wide {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 28, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 42, 'max_samples': 0.45, 'class_weight': {0: 1, 1: 8}}
+DONE RandomForestClassifier 2 33.23s F1=0.021505376344086023 recall=0.0110803324099723 TP=8 FP=14
+START RandomForestClassifier 3 wide {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 28, 'max_depth': 14, 'min_samples_leaf': 7, 'max_features': 48, 'max_samples': 0.4, 'class_weight': {0: 1, 1: 25}}
+DONE RandomForestClassifier 3 61.02s F1=0.15693659761456372 recall=0.1731301939058172 TP=125 FP=746
+START RandomForestClassifier 4 wide {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 24, 'max_depth': 9, 'min_samples_leaf': 28, 'max_features': 24, 'max_samples': 0.35, 'class_weight': {0: 1, 1: 50}}
+DONE RandomForestClassifier 4 13.48s F1=0.02080624187256177 recall=0.0110803324099723 TP=8 FP=39
+START RandomForestClassifier 5 local {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 28, 'max_depth': 14, 'min_samples_leaf': 7, 'max_features': 48, 'max_samples': 0.4, 'class_weight': {0: 1, 1: 18}}
+DONE RandomForestClassifier 5 56.08s F1=0.13773314203730272 recall=0.1329639889196676 TP=96 FP=576
+START RandomForestClassifier 6 local {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 28, 'max_depth': 14, 'min_samples_leaf': 7, 'max_features': 48, 'max_samples': 0.4, 'class_weight': {0: 1, 1: 35}}
+DONE RandomForestClassifier 6 73.42s F1=0.14625 recall=0.16204986149584488 TP=117 FP=761
+START RandomForestClassifier 7 local {'n_jobs': 6, 'bootstrap': True, 'n_estimators': 36, 'max_depth': 14, 'min_samples_leaf': 7, 'max_features': 48, 'max_samples': 0.4, 'class_weight': {0: 1, 1: 25}}
+DONE RandomForestClassifier 7 58.74s F1=0.15902140672782875 recall=0.18005540166204986 TP=130 FP=783
+Preparing sparse logistic matrices and Train-only scale
+START LogisticRegression 1 wide {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 1.0, 'class_weight': None}
+DONE LogisticRegression 1 3.70s F1=0.006305503744327831 recall=0.6274238227146814 TP=453 FP=142509
+START LogisticRegression 2 wide {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.1, 'class_weight': {0: 1, 1: 8}}
+DONE LogisticRegression 2 5.14s F1=0.009156746857570964 recall=0.07617728531855955 TP=55 FP=11236
+START LogisticRegression 3 wide {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.03, 'class_weight': {0: 1, 1: 25}}
+DONE LogisticRegression 3 6.01s F1=0.00930438635356668 recall=0.08725761772853186 TP=63 FP=12757
+START LogisticRegression 4 wide {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.01, 'class_weight': {0: 1, 1: 50}}
+DONE LogisticRegression 4 6.97s F1=0.00806201550387597 recall=0.10803324099722991 TP=78 FP=18550
+START LogisticRegression 5 local {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.03, 'class_weight': {0: 1, 1: 18}}
+DONE LogisticRegression 5 6.63s F1=0.011024468943264318 recall=0.05678670360110803 TP=41 FP=6675
+START LogisticRegression 6 local {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.03, 'class_weight': {0: 1, 1: 35}}
+DONE LogisticRegression 6 7.30s F1=0.009897668176480457 recall=0.0817174515235457 TP=59 FP=11141
+START LogisticRegression 7 local {'solver': 'lbfgs', 'l1_ratio': 0.0, 'max_iter': 200, 'tol': 0.001, 'C': 0.1, 'class_weight': {0: 1, 1: 25}}
+DONE LogisticRegression 7 6.32s F1=0.009256538348516015 recall=0.08725761772853186 TP=63 FP=12827
+START HistGradientBoostingClassifier 1 wide {'max_bins': 63, 'early_stopping': False, 'max_iter': 55, 'learning_rate': 0.12, 'max_leaf_nodes': 31, 'min_samples_leaf': 28, 'l2_regularization': 0.0, 'max_features': 0.26, 'class_weight': None}
+DONE HistGradientBoostingClassifier 1 51.84s F1=0.028534370946822308 recall=0.015235457063711912 TP=11 FP=38
+START HistGradientBoostingClassifier 2 wide {'max_bins': 63, 'early_stopping': False, 'max_iter': 50, 'learning_rate': 0.14, 'max_leaf_nodes': 31, 'min_samples_leaf': 48, 'l2_regularization': 0.5, 'max_features': 0.3, 'class_weight': {0: 1, 1: 8}}
+DONE HistGradientBoostingClassifier 2 49.93s F1=0.12581344902386118 recall=0.12049861495844875 TP=87 FP=574
+START HistGradientBoostingClassifier 3 wide {'max_bins': 63, 'early_stopping': False, 'max_iter': 55, 'learning_rate': 0.12, 'max_leaf_nodes': 23, 'min_samples_leaf': 64, 'l2_regularization': 1.0, 'max_features': 0.25, 'class_weight': {0: 1, 1: 25}}
+DONE HistGradientBoostingClassifier 3 52.01s F1=0.11353711790393013 recall=0.18005540166204986 TP=130 FP=1438
+START HistGradientBoostingClassifier 4 wide {'max_bins': 63, 'early_stopping': False, 'max_iter': 38, 'learning_rate': 0.15, 'max_leaf_nodes': 15, 'min_samples_leaf': 96, 'l2_regularization': 2.0, 'max_features': 0.23, 'class_weight': {0: 1, 1: 50}}
+DONE HistGradientBoostingClassifier 4 41.25s F1=0.11792828685258964 recall=0.20498614958448755 TP=148 FP=1640
+START HistGradientBoostingClassifier 5 local {'max_bins': 63, 'early_stopping': False, 'max_iter': 50, 'learning_rate': 0.14, 'max_leaf_nodes': 31, 'min_samples_leaf': 48, 'l2_regularization': 0.5, 'max_features': 0.3, 'class_weight': {0: 1, 1: 5}}
+DONE HistGradientBoostingClassifier 5 51.13s F1=0.094 recall=0.06509695290858726 TP=47 FP=231
+START HistGradientBoostingClassifier 6 local {'max_bins': 63, 'early_stopping': False, 'max_iter': 50, 'learning_rate': 0.14, 'max_leaf_nodes': 31, 'min_samples_leaf': 48, 'l2_regularization': 0.5, 'max_features': 0.3, 'class_weight': {0: 1, 1: 12}}
+DONE HistGradientBoostingClassifier 6 57.96s F1=0.11021307861866275 recall=0.1038781163434903 TP=75 FP=564
+START HistGradientBoostingClassifier 7 local {'max_bins': 63, 'early_stopping': False, 'max_iter': 55, 'learning_rate': 0.14, 'max_leaf_nodes': 31, 'min_samples_leaf': 48, 'l2_regularization': 0.5, 'max_features': 0.3, 'class_weight': {0: 1, 1: 8}}
+DONE HistGradientBoostingClassifier 7 59.23s F1=0.12067578439259855 recall=0.1038781163434903 TP=75 FP=446
+START ExtraTreesClassifier 1 wide {'n_jobs': 6, 'n_estimators': 20, 'max_depth': 11, 'min_samples_leaf': 16, 'max_features': 'sqrt', 'bootstrap': False, 'max_samples': None, 'class_weight': None}
+DONE ExtraTreesClassifier 1 8.56s F1=0.0 recall=0.0 TP=0 FP=0
+START ExtraTreesClassifier 2 wide {'n_jobs': 6, 'n_estimators': 24, 'max_depth': 13, 'min_samples_leaf': 12, 'max_features': 40, 'bootstrap': True, 'max_samples': 0.55, 'class_weight': {0: 1, 1: 8}}
+DONE ExtraTreesClassifier 2 19.56s F1=0.0027624309392265192 recall=0.0013850415512465374 TP=1 FP=1
+START ExtraTreesClassifier 3 wide {'n_jobs': 6, 'n_estimators': 28, 'max_depth': 15, 'min_samples_leaf': 7, 'max_features': 48, 'bootstrap': True, 'max_samples': 0.5, 'class_weight': {0: 1, 1: 25}}
+DONE ExtraTreesClassifier 3 62.83s F1=0.00823045267489712 recall=0.004155124653739612 TP=3 FP=4
+START ExtraTreesClassifier 4 wide {'n_jobs': 6, 'n_estimators': 20, 'max_depth': 9, 'min_samples_leaf': 36, 'max_features': 28, 'bootstrap': True, 'max_samples': 0.4, 'class_weight': {0: 1, 1: 50}}
+DONE ExtraTreesClassifier 4 10.33s F1=0.0 recall=0.0 TP=0 FP=0
+START ExtraTreesClassifier 5 local {'n_jobs': 6, 'n_estimators': 28, 'max_depth': 15, 'min_samples_leaf': 7, 'max_features': 48, 'bootstrap': True, 'max_samples': 0.5, 'class_weight': {0: 1, 1: 18}}
+DONE ExtraTreesClassifier 5 70.15s F1=0.008241758241758242 recall=0.004155124653739612 TP=3 FP=3
+START ExtraTreesClassifier 6 local {'n_jobs': 6, 'n_estimators': 28, 'max_depth': 15, 'min_samples_leaf': 7, 'max_features': 48, 'bootstrap': True, 'max_samples': 0.5, 'class_weight': {0: 1, 1: 35}}
+DONE ExtraTreesClassifier 6 71.22s F1=0.0163265306122449 recall=0.008310249307479225 TP=6 FP=7
+START ExtraTreesClassifier 7 local {'n_jobs': 6, 'n_estimators': 28, 'max_depth': 17, 'min_samples_leaf': 7, 'max_features': 48, 'bootstrap': True, 'max_samples': 0.5, 'class_weight': {0: 1, 1: 25}}
+DONE ExtraTreesClassifier 7 84.87s F1=0.0163265306122449 recall=0.008310249307479225 TP=6 FP=7
+Validation rankings finalized [(1, 'RandomForestClassifier'), (2, 'HistGradientBoostingClassifier'), (3, 'DecisionTreeClassifier'), (4, 'ExtraTreesClassifier'), (5, 'LogisticRegression')]
+TEST RandomForestClassifier {'tp': 89, 'fn': 879, 'fp': 882, 'tn': 234783, 'f1': 0.09179989685404848, 'recall': 0.09194214876033058, 'precision': 0.09165808444902163, 'fpr': 0.003742600725606263, 'missing': {}}
+TEST HistGradientBoostingClassifier {'tp': 68, 'fn': 900, 'fp': 743, 'tn': 234922, 'f1': 0.07644744238336144, 'recall': 0.07024793388429752, 'precision': 0.08384710234278668, 'fpr': 0.0031527804298474528, 'missing': {}}
