@@ -13,7 +13,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 ROOT = Path(__file__).resolve().parents[3]          # 레포 최상위
 OUT = ROOT / "results/screening/김형준"
-PDF = ROOT / "reports/제조데이터_재현율_모델비교(김형준).pdf"
+PDF = ROOT / "reports/김형준/제조데이터_재현율_모델비교(김형준).pdf"
 spec = importlib.util.spec_from_file_location("tune", Path(__file__).resolve().parent / "26_f1_tune_five_models.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
