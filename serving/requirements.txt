@@ -1,6 +1,0 @@
-# 예측 API 이미지에 들어가는 것만 (Airflow 제외). 버전은 requirements-ops.txt 와 같게.
-mlflow==3.18.1
-scikit-learn==1.10.0
-fastapi
-uvicorn
-httpx
