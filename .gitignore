@@ -1,0 +1,9 @@
+# 원본 데이터(Kaggle train CSV)는 data/raw/ 에 직접 둔다
+/data/
+# 실행 중 생기는 큰 파일: 분할 행렬, 학습된 모델, 전처리 통계
+/results/f1_model_compare/*.npy
+/results/f1_model_compare/*.npz
+/results/f1_model_compare/*.joblib
+/results/f1_model_compare/tune_stdout.log
+__pycache__/
+.venv/

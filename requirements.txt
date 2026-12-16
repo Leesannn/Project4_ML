@@ -1,0 +1,6 @@
+# Python 3.12
+numpy==2.5.5
+scikit-learn==1.9.1
+pyarrow==26.0.1
+joblib==1.6.0
+reportlab==5.1.3
