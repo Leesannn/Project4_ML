@@ -11,10 +11,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "results/f1_model_compare"
-PDF = ROOT / "제조데이터_재현율_모델비교.pdf"
-spec = importlib.util.spec_from_file_location("tune", ROOT / "scripts/26_f1_tune_five_models.py")
+ROOT = Path(__file__).resolve().parents[3]          # 레포 최상위
+OUT = ROOT / "results/screening/김형준"
+PDF = ROOT / "reports/제조데이터_재현율_모델비교(김형준).pdf"
+spec = importlib.util.spec_from_file_location("tune", Path(__file__).resolve().parent / "26_f1_tune_five_models.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
 NAMES = {"dt": "결정나무 (DecisionTreeClassifier)", "rf": "랜덤포레스트 (RandomForestClassifier)",

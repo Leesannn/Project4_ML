@@ -17,8 +17,8 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier, ExtraTreesClassifier
 from sklearn.linear_model import LogisticRegression
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "results/f1_model_compare"
+ROOT = Path(__file__).resolve().parents[3]          # 레포 최상위
+OUT = ROOT / "results/screening/김형준"
 THRESHOLD = 0.5
 CW = [1, 2, 3, 5, 10, 20, "balanced"]          # 1 = 가중치 없음(None)
 

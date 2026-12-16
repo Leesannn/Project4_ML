@@ -1,0 +1,27 @@
+# 공통 평가 기준 (팀 요청서 기준)
+data:
+  inputs: [train_numeric.csv, train_date.csv]   # Id 로 연결
+  target: Response                              # 1 = 불량
+  features: train_numeric.csv 의 수치 특성 (Id, Response 제외)
+  time_reference: 날짜 열 중 결측이 아닌 가장 늦은 값
+  drop_rows_without_time: true
+split:
+  order: [기준 시각, Id]                         # 둘 다 오름차순
+  ratios: {train: 0.6, validation: 0.2, test: 0.2}
+preprocessing:
+  fit_on: train                                 # 대체값·스케일링 통계는 Train 에서만 계산
+model:
+  random_state: null                            # 난수 시드 설정하지 않음
+threshold: 0.5                                  # P(Response=1) >= 0.5 이면 불량
+selection:
+  primary: validation_defect_f1                 # 반올림 전 값으로 비교
+  tie_break: [validation_defect_recall, 먼저 실행한 후보]
+ranking:
+  order: [validation_defect_f1 desc, validation_defect_recall desc]
+  ties: 공동 순위, 다음 순위 = 앞선 모델 수 + 1
+final_test: 순위 1·2위(공동 포함) 모델만, Train 학습 모델 그대로 평가
+metrics:
+  f1: 2TP / (2TP + FP + FN)
+  recall: TP / (TP + FN)
+  precision: TP / (TP + FP)        # 실제 불량이 있는데 불량 예측 0건이면 정밀도·F1 = 0
+  fpr: FP / (FP + TN)

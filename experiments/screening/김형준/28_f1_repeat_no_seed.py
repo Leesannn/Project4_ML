@@ -6,9 +6,9 @@ import importlib.util, json, sys, time
 from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "results/f1_model_compare"
-spec = importlib.util.spec_from_file_location("tune", ROOT / "scripts/26_f1_tune_five_models.py")
+ROOT = Path(__file__).resolve().parents[3]          # 레포 최상위
+OUT = ROOT / "results/screening/김형준"
+spec = importlib.util.spec_from_file_location("tune", Path(__file__).resolve().parent / "26_f1_tune_five_models.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 

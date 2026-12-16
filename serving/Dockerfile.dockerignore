@@ -1,0 +1,5 @@
+# serving/Dockerfile 전용: 이미지에 필요한 것만 보낸다 (data/ 같은 큰 폴더 제외)
+*
+!serving/
+!bosch_retrain/common.py
+serving/__pycache__

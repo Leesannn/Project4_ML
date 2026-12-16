@@ -10,9 +10,9 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.csv as pacsv
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]          # 레포 최상위
 RAW = ROOT / "data/raw"
-OUT = ROOT / "results/f1_model_compare"
+OUT = ROOT / "results/screening/김형준"
 OUT.mkdir(parents=True, exist_ok=True)
 BLOCK = 64 << 20
 
