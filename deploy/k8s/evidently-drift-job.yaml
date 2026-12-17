@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: bosch-evidently-drift-
+  namespace: monitoring
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: evidently
+          image: bosch-evidently-drift:local
+          imagePullPolicy: Never
+          env:
+            - name: BOSCH_DRIFT_RUN_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['batch.kubernetes.io/controller-uid']
+          args:
+            - --feed
+            - /shared/feed/requests.jsonl
+            - --reference
+            - /shared/drift/reference/l3_entry.parquet
+            - --output
+            - /shared/drift
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: feed
+              mountPath: /shared/feed
+              readOnly: true
+            - name: drift
+              mountPath: /shared/drift
+      volumes:
+        - name: feed
+          persistentVolumeClaim:
+            claimName: evidently-feed
+        - name: drift
+          persistentVolumeClaim:
+            claimName: evidently-drift

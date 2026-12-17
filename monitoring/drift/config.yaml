@@ -1,0 +1,8 @@
+checkpoint: l3_entry
+model_name: bosch-l3-risk
+reference_parts: 2000
+window_size: 1000
+min_observed_per_column: 100
+psi_threshold: 0.10
+drift_share_threshold: 0.30
+missing_increase_threshold_pp: 5.0

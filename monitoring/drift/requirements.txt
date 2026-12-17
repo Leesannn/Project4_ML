@@ -1,0 +1,5 @@
+evidently==0.7.23
+filelock==4.6.1
+pandas==2.2.3
+pyarrow==19.0.1
+PyYAML==6.0.2
