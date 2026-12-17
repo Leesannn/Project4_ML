@@ -1,0 +1,40 @@
+{
+  "source_rows": 1183747,
+  "source_positives": 6879,
+  "numeric_columns": 968,
+  "date_columns": 1156,
+  "excluded_rows": 582,
+  "excluded_positives": 2,
+  "sources": [
+    {
+      "file": "train_numeric.csv",
+      "bytes": 2139901506,
+      "rows": 1183747
+    },
+    {
+      "file": "train_date.csv",
+      "bytes": 2893367134,
+      "rows": 1183747
+    }
+  ],
+  "splits": {
+    "train": {
+      "rows": 709899,
+      "positives": 5187,
+      "start": 0.46,
+      "end": 1010.7
+    },
+    "validation": {
+      "rows": 236633,
+      "positives": 722,
+      "start": 1010.7,
+      "end": 1360.97
+    },
+    "test": {
+      "rows": 236633,
+      "positives": 968,
+      "start": 1360.97,
+      "end": 1718.48
+    }
+  }
+}

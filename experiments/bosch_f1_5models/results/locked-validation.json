@@ -1,0 +1,949 @@
+{
+  "data": {
+    "source_rows": 1183747,
+    "source_positives": 6879,
+    "numeric_columns": 968,
+    "date_columns": 1156,
+    "excluded_rows": 582,
+    "excluded_positives": 2,
+    "sources": [
+      {
+        "file": "train_numeric.csv",
+        "bytes": 2139901506,
+        "rows": 1183747
+      },
+      {
+        "file": "train_date.csv",
+        "bytes": 2893367134,
+        "rows": 1183747
+      }
+    ],
+    "splits": {
+      "train": {
+        "rows": 709899,
+        "positives": 5187,
+        "start": 0.46,
+        "end": 1010.7
+      },
+      "validation": {
+        "rows": 236633,
+        "positives": 722,
+        "start": 1010.7,
+        "end": 1360.97
+      },
+      "test": {
+        "rows": 236633,
+        "positives": 968,
+        "start": 1360.97,
+        "end": 1718.48
+      }
+    }
+  },
+  "validation_order": [
+    "rf",
+    "hist",
+    "extra",
+    "lr",
+    "dt"
+  ],
+  "models": {
+    "dt": {
+      "model": "DecisionTreeClassifier",
+      "preprocess": "Sparse float32; constant-fill NaN with -2, then subtract -2 from each column, so missing becomes zero.",
+      "fixed": {},
+      "version": "1.9.1",
+      "threshold": 0.5,
+      "trials": [
+        {
+          "attempt": 1,
+          "stage": "wide",
+          "params": {
+            "max_depth": 12,
+            "min_samples_leaf": 15,
+            "max_features": null,
+            "class_weight": null
+          },
+          "metrics": {
+            "tp": 14,
+            "fn": 708,
+            "fp": 71,
+            "tn": 235840,
+            "undefined": {},
+            "f1": 0.03469640644361834,
+            "recall": 0.019390581717451522,
+            "precision": 0.16470588235294117,
+            "fpr": 0.0003009609556146174
+          },
+          "warnings": [],
+          "seconds": 171.13420540001243
+        },
+        {
+          "attempt": 2,
+          "stage": "wide",
+          "params": {
+            "max_depth": 16,
+            "min_samples_leaf": 35,
+            "max_features": 0.35,
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "tp": 220,
+            "fn": 502,
+            "fp": 41832,
+            "tn": 194079,
+            "undefined": {},
+            "f1": 0.010286622714733249,
+            "recall": 0.3047091412742382,
+            "precision": 0.0052316179967659086,
+            "fpr": 0.177321108384094
+          },
+          "warnings": [],
+          "seconds": 204.34699499997078
+        },
+        {
+          "attempt": 3,
+          "stage": "wide",
+          "params": {
+            "max_depth": 19,
+            "min_samples_leaf": 15,
+            "max_features": 0.55,
+            "class_weight": {
+              "0": 1,
+              "1": 28
+            }
+          },
+          "metrics": {
+            "tp": 157,
+            "fn": 565,
+            "fp": 8354,
+            "tn": 227557,
+            "undefined": {},
+            "f1": 0.03400844795841005,
+            "recall": 0.21745152354570638,
+            "precision": 0.018446716014569382,
+            "fpr": 0.03541165948175371
+          },
+          "warnings": [],
+          "seconds": 246.55053920001956
+        },
+        {
+          "attempt": 4,
+          "stage": "local",
+          "params": {
+            "max_depth": 15,
+            "min_samples_leaf": 15,
+            "max_features": null,
+            "class_weight": {
+              "0": 1,
+              "1": 6
+            }
+          },
+          "metrics": {
+            "tp": 94,
+            "fn": 628,
+            "fp": 896,
+            "tn": 235015,
+            "undefined": {},
+            "f1": 0.10981308411214953,
+            "recall": 0.13019390581717452,
+            "precision": 0.09494949494949495,
+            "fpr": 0.0037980424821224953
+          },
+          "warnings": [],
+          "seconds": 203.67134520004038
+        },
+        {
+          "attempt": 5,
+          "stage": "local",
+          "params": {
+            "max_depth": 13,
+            "min_samples_leaf": 8,
+            "max_features": null,
+            "class_weight": {
+              "0": 1,
+              "1": 4
+            }
+          },
+          "metrics": {
+            "tp": 73,
+            "fn": 649,
+            "fp": 732,
+            "tn": 235179,
+            "undefined": {},
+            "f1": 0.09561231172233137,
+            "recall": 0.10110803324099724,
+            "precision": 0.0906832298136646,
+            "fpr": 0.003102865063519717
+          },
+          "warnings": [],
+          "seconds": 163.72468679997837
+        }
+      ],
+      "best_attempt": 4,
+      "best_params": {
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 6
+        },
+        "criterion": "gini",
+        "max_depth": 15,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 15,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": null,
+        "splitter": "best"
+      },
+      "complete": true,
+      "seconds": 991.1317595000146,
+      "rank": 5,
+      "validation": {
+        "tp": 94,
+        "fn": 628,
+        "fp": 896,
+        "tn": 235015,
+        "undefined": {},
+        "f1": 0.10981308411214953,
+        "recall": 0.13019390581717452,
+        "precision": 0.09494949494949495,
+        "fpr": 0.0037980424821224953
+      }
+    },
+    "rf": {
+      "model": "RandomForestClassifier",
+      "preprocess": "Sparse float32; constant-fill NaN with -2, then subtract -2 from each column, so missing becomes zero.",
+      "fixed": {
+        "n_jobs": 4,
+        "bootstrap": true
+      },
+      "version": "1.9.1",
+      "threshold": 0.5,
+      "trials": [
+        {
+          "attempt": 1,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 18,
+            "max_depth": 16,
+            "min_samples_leaf": 3,
+            "max_features": "sqrt",
+            "max_samples": 0.55,
+            "class_weight": null
+          },
+          "metrics": {
+            "tp": 1,
+            "fn": 721,
+            "fp": 2,
+            "tn": 235909,
+            "undefined": {},
+            "f1": 0.002758620689655172,
+            "recall": 0.0013850415512465374,
+            "precision": 0.3333333333333333,
+            "fpr": 8.477773397594856e-06
+          },
+          "warnings": [],
+          "seconds": 48.28524300002027
+        },
+        {
+          "attempt": 2,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 20,
+            "max_depth": 19,
+            "min_samples_leaf": 10,
+            "max_features": 0.055,
+            "max_samples": 0.45,
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "tp": 145,
+            "fn": 577,
+            "fp": 996,
+            "tn": 234915,
+            "undefined": {},
+            "f1": 0.1556629092860977,
+            "recall": 0.20083102493074792,
+            "precision": 0.1270815074496056,
+            "fpr": 0.004221931152002238
+          },
+          "warnings": [],
+          "seconds": 159.8387182999868
+        },
+        {
+          "attempt": 3,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 24,
+            "max_depth": 20,
+            "min_samples_leaf": 5,
+            "max_features": 0.08,
+            "max_samples": 0.45,
+            "class_weight": {
+              "0": 1,
+              "1": 32
+            }
+          },
+          "metrics": {
+            "tp": 126,
+            "fn": 596,
+            "fp": 672,
+            "tn": 235239,
+            "undefined": {},
+            "f1": 0.16578947368421051,
+            "recall": 0.1745152354570637,
+            "precision": 0.15789473684210525,
+            "fpr": 0.0028485318615918717
+          },
+          "warnings": [],
+          "seconds": 376.0613505000365
+        },
+        {
+          "attempt": 4,
+          "stage": "local",
+          "params": {
+            "n_estimators": 24,
+            "max_depth": 23,
+            "min_samples_leaf": 5,
+            "max_features": 0.08,
+            "max_samples": 0.45,
+            "class_weight": {
+              "0": 1,
+              "1": 50
+            }
+          },
+          "metrics": {
+            "tp": 125,
+            "fn": 597,
+            "fp": 647,
+            "tn": 235264,
+            "undefined": {},
+            "f1": 0.16733601070950468,
+            "recall": 0.1731301939058172,
+            "precision": 0.16191709844559585,
+            "fpr": 0.002742559694121936
+          },
+          "warnings": [],
+          "seconds": 437.8010847999831
+        },
+        {
+          "attempt": 5,
+          "stage": "local",
+          "params": {
+            "n_estimators": 24,
+            "max_depth": 21,
+            "min_samples_leaf": 3,
+            "max_features": 0.08,
+            "max_samples": 0.45,
+            "class_weight": {
+              "0": 1,
+              "1": 34
+            }
+          },
+          "metrics": {
+            "tp": 125,
+            "fn": 597,
+            "fp": 646,
+            "tn": 235265,
+            "undefined": {},
+            "f1": 0.16744809109176156,
+            "recall": 0.1731301939058172,
+            "precision": 0.1621271076523995,
+            "fpr": 0.0027383208074231386
+          },
+          "warnings": [],
+          "seconds": 453.45607149996795
+        }
+      ],
+      "best_attempt": 5,
+      "best_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 34
+        },
+        "criterion": "gini",
+        "max_depth": 21,
+        "max_features": 0.08,
+        "max_leaf_nodes": null,
+        "max_samples": 0.45,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 3,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 24,
+        "n_jobs": 4,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "complete": true,
+      "seconds": 1477.1863185000257,
+      "rank": 1,
+      "validation": {
+        "tp": 125,
+        "fn": 597,
+        "fp": 646,
+        "tn": 235265,
+        "undefined": {},
+        "f1": 0.16744809109176156,
+        "recall": 0.1731301939058172,
+        "precision": 0.1621271076523995,
+        "fpr": 0.0027383208074231386
+      }
+    },
+    "lr": {
+      "model": "LogisticRegression",
+      "preprocess": "Sparse float32; constant-fill NaN with -2, then subtract -2 from each column, so missing becomes zero. StandardScaler(with_mean=False) fitted on Train.",
+      "fixed": {
+        "solver": "lbfgs",
+        "max_iter": 180,
+        "tol": 0.0001
+      },
+      "version": "1.9.1",
+      "threshold": 0.5,
+      "trials": [
+        {
+          "attempt": 1,
+          "stage": "wide",
+          "params": {
+            "C": 1.0,
+            "class_weight": null
+          },
+          "metrics": {
+            "tp": 8,
+            "fn": 714,
+            "fp": 32,
+            "tn": 235879,
+            "undefined": {},
+            "f1": 0.02099737532808399,
+            "recall": 0.0110803324099723,
+            "precision": 0.2,
+            "fpr": 0.0001356443743615177
+          },
+          "warnings": [
+            "ConvergenceWarning: lbfgs failed to converge after 180 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=180).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+          ],
+          "seconds": 100.77600730000995
+        },
+        {
+          "attempt": 2,
+          "stage": "wide",
+          "params": {
+            "C": 0.03,
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "tp": 214,
+            "fn": 508,
+            "fp": 23176,
+            "tn": 212735,
+            "undefined": {},
+            "f1": 0.017750497677504976,
+            "recall": 0.296398891966759,
+            "precision": 0.009149209063702438,
+            "fpr": 0.09824043813132918
+          },
+          "warnings": [
+            "ConvergenceWarning: lbfgs failed to converge after 180 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=180).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+          ],
+          "seconds": 94.93874569999753
+        },
+        {
+          "attempt": 3,
+          "stage": "wide",
+          "params": {
+            "C": 0.15,
+            "class_weight": {
+              "0": 1,
+              "1": 32
+            }
+          },
+          "metrics": {
+            "tp": 144,
+            "fn": 578,
+            "fp": 1491,
+            "tn": 234420,
+            "undefined": {},
+            "f1": 0.12218922358930845,
+            "recall": 0.1994459833795014,
+            "precision": 0.08807339449541285,
+            "fpr": 0.006320180067906965
+          },
+          "warnings": [
+            "ConvergenceWarning: lbfgs failed to converge after 180 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=180).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+          ],
+          "seconds": 97.68394209997496
+        },
+        {
+          "attempt": 4,
+          "stage": "local",
+          "params": {
+            "C": 0.375,
+            "class_weight": {
+              "0": 1,
+              "1": 50
+            }
+          },
+          "metrics": {
+            "tp": 152,
+            "fn": 570,
+            "fp": 2153,
+            "tn": 233758,
+            "undefined": {},
+            "f1": 0.10042946812025107,
+            "recall": 0.21052631578947367,
+            "precision": 0.06594360086767896,
+            "fpr": 0.009126323062510861
+          },
+          "warnings": [
+            "ConvergenceWarning: lbfgs failed to converge after 180 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=180).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+          ],
+          "seconds": 102.54372600000352
+        },
+        {
+          "attempt": 5,
+          "stage": "local",
+          "params": {
+            "C": 0.06,
+            "class_weight": {
+              "0": 1,
+              "1": 22
+            }
+          },
+          "metrics": {
+            "tp": 138,
+            "fn": 584,
+            "fp": 992,
+            "tn": 234919,
+            "undefined": {},
+            "f1": 0.1490280777537797,
+            "recall": 0.19113573407202217,
+            "precision": 0.12212389380530973,
+            "fpr": 0.004204975605207048
+          },
+          "warnings": [
+            "ConvergenceWarning: lbfgs failed to converge after 180 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=180).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+          ],
+          "seconds": 91.07311769999797
+        }
+      ],
+      "best_attempt": 5,
+      "best_params": {
+        "C": 0.06,
+        "class_weight": {
+          "0": 1,
+          "1": 22
+        },
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 180,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "complete": true,
+      "seconds": 492.80200490000425,
+      "rank": 4,
+      "validation": {
+        "tp": 138,
+        "fn": 584,
+        "fp": 992,
+        "tn": 234919,
+        "undefined": {},
+        "f1": 0.1490280777537797,
+        "recall": 0.19113573407202217,
+        "precision": 0.12212389380530973,
+        "fpr": 0.004204975605207048
+      }
+    },
+    "hist": {
+      "model": "HistGradientBoostingClassifier",
+      "preprocess": "Dense float32; preserve NaN for native missing routing. Histograms and split rules fitted on Train. No scaling.",
+      "fixed": {
+        "early_stopping": false
+      },
+      "version": "1.9.1",
+      "threshold": 0.5,
+      "trials": [
+        {
+          "attempt": 1,
+          "stage": "wide",
+          "params": {
+            "max_iter": 38,
+            "max_leaf_nodes": 31,
+            "learning_rate": 0.1,
+            "min_samples_leaf": 25,
+            "max_bins": 63,
+            "max_features": 0.75,
+            "l2_regularization": 0.0,
+            "class_weight": null
+          },
+          "metrics": {
+            "tp": 28,
+            "fn": 694,
+            "fp": 92,
+            "tn": 235819,
+            "undefined": {},
+            "f1": 0.0665083135391924,
+            "recall": 0.038781163434903045,
+            "precision": 0.23333333333333334,
+            "fpr": 0.00038997757628936335
+          },
+          "warnings": [],
+          "seconds": 71.13472339999862
+        },
+        {
+          "attempt": 2,
+          "stage": "wide",
+          "params": {
+            "max_iter": 38,
+            "max_leaf_nodes": 23,
+            "learning_rate": 0.12,
+            "min_samples_leaf": 50,
+            "max_bins": 31,
+            "max_features": 0.65,
+            "l2_regularization": 0.5,
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "tp": 171,
+            "fn": 551,
+            "fp": 9481,
+            "tn": 226430,
+            "undefined": {},
+            "f1": 0.03296703296703297,
+            "recall": 0.23684210526315788,
+            "precision": 0.017716535433070866,
+            "fpr": 0.04018888479129842
+          },
+          "warnings": [],
+          "seconds": 81.168815299985
+        },
+        {
+          "attempt": 3,
+          "stage": "wide",
+          "params": {
+            "max_iter": 46,
+            "max_leaf_nodes": 31,
+            "learning_rate": 0.13,
+            "min_samples_leaf": 35,
+            "max_bins": 63,
+            "max_features": 0.75,
+            "l2_regularization": 1.0,
+            "class_weight": {
+              "0": 1,
+              "1": 32
+            }
+          },
+          "metrics": {
+            "tp": 147,
+            "fn": 575,
+            "fp": 999,
+            "tn": 234912,
+            "undefined": {},
+            "f1": 0.15738758029978586,
+            "recall": 0.203601108033241,
+            "precision": 0.12827225130890052,
+            "fpr": 0.004234647812098631
+          },
+          "warnings": [],
+          "seconds": 82.96928439999465
+        },
+        {
+          "attempt": 4,
+          "stage": "local",
+          "params": {
+            "max_iter": 58,
+            "max_leaf_nodes": 31,
+            "learning_rate": 0.13,
+            "min_samples_leaf": 35,
+            "max_bins": 63,
+            "max_features": 0.75,
+            "l2_regularization": 1.0,
+            "class_weight": {
+              "0": 1,
+              "1": 50
+            }
+          },
+          "metrics": {
+            "tp": 156,
+            "fn": 566,
+            "fp": 1444,
+            "tn": 234467,
+            "undefined": {},
+            "f1": 0.1343669250645995,
+            "recall": 0.21606648199445982,
+            "precision": 0.0975,
+            "fpr": 0.006120952393063486
+          },
+          "warnings": [],
+          "seconds": 105.49326920002932
+        },
+        {
+          "attempt": 5,
+          "stage": "local",
+          "params": {
+            "max_iter": 46,
+            "max_leaf_nodes": 27,
+            "learning_rate": 0.13,
+            "min_samples_leaf": 45,
+            "max_bins": 63,
+            "max_features": 0.75,
+            "l2_regularization": 1.0,
+            "class_weight": {
+              "0": 1,
+              "1": 22
+            }
+          },
+          "metrics": {
+            "tp": 145,
+            "fn": 577,
+            "fp": 914,
+            "tn": 234997,
+            "undefined": {},
+            "f1": 0.16282987085906794,
+            "recall": 0.20083102493074792,
+            "precision": 0.1369216241737488,
+            "fpr": 0.003874342442700849
+          },
+          "warnings": [],
+          "seconds": 92.26983430003747
+        }
+      ],
+      "best_attempt": 5,
+      "best_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 22
+        },
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 1.0,
+        "learning_rate": 0.13,
+        "loss": "log_loss",
+        "max_bins": 63,
+        "max_depth": null,
+        "max_features": 0.75,
+        "max_iter": 46,
+        "max_leaf_nodes": 27,
+        "min_samples_leaf": 45,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "complete": true,
+      "seconds": 433.6378605000209,
+      "rank": 2,
+      "validation": {
+        "tp": 145,
+        "fn": 577,
+        "fp": 914,
+        "tn": 234997,
+        "undefined": {},
+        "f1": 0.16282987085906794,
+        "recall": 0.20083102493074792,
+        "precision": 0.1369216241737488,
+        "fpr": 0.003874342442700849
+      }
+    },
+    "extra": {
+      "model": "ExtraTreesClassifier",
+      "preprocess": "Sparse float32; constant-fill NaN with -2, then subtract -2 from each column, so missing becomes zero.",
+      "fixed": {
+        "n_jobs": 4,
+        "bootstrap": false
+      },
+      "version": "1.9.1",
+      "threshold": 0.5,
+      "trials": [
+        {
+          "attempt": 1,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 18,
+            "max_depth": 16,
+            "min_samples_leaf": 3,
+            "max_features": "sqrt",
+            "class_weight": null
+          },
+          "metrics": {
+            "tp": 5,
+            "fn": 717,
+            "fp": 12,
+            "tn": 235899,
+            "undefined": {},
+            "f1": 0.013531799729364006,
+            "recall": 0.006925207756232687,
+            "precision": 0.29411764705882354,
+            "fpr": 5.0866640385569135e-05
+          },
+          "warnings": [],
+          "seconds": 93.64709019998554
+        },
+        {
+          "attempt": 2,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 22,
+            "max_depth": 20,
+            "min_samples_leaf": 10,
+            "max_features": 0.07,
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "tp": 135,
+            "fn": 587,
+            "fp": 853,
+            "tn": 235058,
+            "undefined": {},
+            "f1": 0.15789473684210525,
+            "recall": 0.18698060941828254,
+            "precision": 0.13663967611336034,
+            "fpr": 0.003615770354074206
+          },
+          "warnings": [],
+          "seconds": 478.3358575000311
+        },
+        {
+          "attempt": 3,
+          "stage": "wide",
+          "params": {
+            "n_estimators": 24,
+            "max_depth": 22,
+            "min_samples_leaf": 5,
+            "max_features": 0.1,
+            "class_weight": {
+              "0": 1,
+              "1": 32
+            }
+          },
+          "metrics": {
+            "tp": 83,
+            "fn": 639,
+            "fp": 339,
+            "tn": 235572,
+            "undefined": {},
+            "f1": 0.1451048951048951,
+            "recall": 0.1149584487534626,
+            "precision": 0.1966824644549763,
+            "fpr": 0.001436982590892328
+          },
+          "warnings": [],
+          "seconds": 781.3959043999785
+        },
+        {
+          "attempt": 4,
+          "stage": "local",
+          "params": {
+            "n_estimators": 22,
+            "max_depth": 23,
+            "min_samples_leaf": 10,
+            "max_features": 0.07,
+            "class_weight": {
+              "0": 1,
+              "1": 211
+            }
+          },
+          "metrics": {
+            "tp": 132,
+            "fn": 590,
+            "fp": 843,
+            "tn": 235068,
+            "undefined": {},
+            "f1": 0.15556865055981142,
+            "recall": 0.18282548476454294,
+            "precision": 0.13538461538461538,
+            "fpr": 0.0035733814870862316
+          },
+          "warnings": [],
+          "seconds": 314.4891889000428
+        },
+        {
+          "attempt": 5,
+          "stage": "local",
+          "params": {
+            "n_estimators": 22,
+            "max_depth": 18,
+            "min_samples_leaf": 5,
+            "max_features": 0.07,
+            "class_weight": {
+              "0": 1,
+              "1": 92
+            }
+          },
+          "metrics": {
+            "tp": 116,
+            "fn": 606,
+            "fp": 609,
+            "tn": 235302,
+            "undefined": {},
+            "f1": 0.1603317208016586,
+            "recall": 0.16066481994459833,
+            "precision": 0.16,
+            "fpr": 0.0025814819995676336
+          },
+          "warnings": [],
+          "seconds": 147.11850019998383
+        }
+      ],
+      "best_attempt": 5,
+      "best_params": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 92
+        },
+        "criterion": "gini",
+        "max_depth": 18,
+        "max_features": 0.07,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 22,
+        "n_jobs": 4,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "complete": true,
+      "seconds": 1816.7018007999868,
+      "rank": 3,
+      "validation": {
+        "tp": 116,
+        "fn": 606,
+        "fp": 609,
+        "tn": 235302,
+        "undefined": {},
+        "f1": 0.1603317208016586,
+        "recall": 0.16066481994459833,
+        "precision": 0.16,
+        "fpr": 0.0025814819995676336
+      }
+    }
+  }
+}
