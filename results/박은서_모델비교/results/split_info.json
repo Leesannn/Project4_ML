@@ -1,0 +1,34 @@
+{
+ "date_rows": 1183747,
+ "numeric_rows": 1183747,
+ "id_unmatched": 0,
+ "n_features": 968,
+ "total_defects": 6879,
+ "excluded_rows": 582,
+ "excluded_defects": 2,
+ "used_rows": 1183165,
+ "splits": {
+  "train": {
+   "rows": 709899,
+   "defects": 5187,
+   "rate": 0.007306673202807723,
+   "t_min": 0.46,
+   "t_max": 1010.7
+  },
+  "val": {
+   "rows": 236633,
+   "defects": 722,
+   "rate": 0.003051138260513115,
+   "t_min": 1010.7,
+   "t_max": 1360.97
+  },
+  "test": {
+   "rows": 236633,
+   "defects": 968,
+   "rate": 0.004090722764787667,
+   "t_min": 1360.97,
+   "t_max": 1718.48
+  }
+ },
+ "missing_rate": 0.8108561297806616
+}

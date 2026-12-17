@@ -1,0 +1,6 @@
+﻿모델,코드,시도한_후보수,최고_후보번호,F1,재현율,정밀도,TP,FP,FN,학습시간_초,하이퍼파라미터
+HistGradientBoosting,HGB,5,2,0.17,0.2105,0.1426,152,914,570,108.4,"{""learning_rate"": 0.1, ""max_iter"": 100, ""max_leaf_nodes"": 31, ""min_samples_leaf"": 50, ""l2_regularization"": 1.0, ""class_weight"": 20}"
+랜덤포레스트,RF,5,4,0.1675,0.2008,0.1437,145,864,577,208.9,"{""n_estimators"": 100, ""max_depth"": 16, ""min_samples_leaf"": 10, ""max_features"": ""sqrt"", ""class_weight"": 80}"
+엑스트라 트리,ET,6,2,0.1602,0.1981,0.1345,143,920,579,458.8,"{""n_estimators"": 100, ""max_depth"": 12, ""min_samples_leaf"": 20, ""max_features"": 0.06, ""class_weight"": 40}"
+의사결정나무,DT,5,3,0.1257,0.1884,0.0943,136,1306,586,19.3,"{""max_depth"": 7, ""min_samples_leaf"": 50, ""class_weight"": 40, ""criterion"": ""entropy""}"
+로지스틱회귀,LR,6,1,0.0424,0.0263,0.1092,19,155,703,6.3,"{""C"": 1.0, ""class_weight"": null}"
