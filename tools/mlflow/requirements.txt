@@ -1,0 +1,3 @@
+-r ../../results/top_two/histgb-10-rf-09-handoff/training/requirements.txt
+mlflow==3.18.1
+skops==0.16.0

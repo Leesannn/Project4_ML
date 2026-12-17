@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, mkdtemp
 
 from airflow.sdk import Param, dag, get_current_context, task
+from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HANDOFF = REPO_ROOT / "results" / "top_two" / "histgb-10-rf-09-handoff"
@@ -31,7 +32,7 @@ def csv_header(value: str) -> tuple[Path, list[str]]:
 
 @dag(
     dag_id="bosch_model_training",
-    description="Check Bosch CSV inputs, retrain the selected models, and verify the artifacts.",
+    description="Retrain Bosch models, verify the artifacts, and register a HistGB candidate in MLflow.",
     schedule=None,
     catchup=False,
     max_active_runs=1,
@@ -124,8 +125,38 @@ def bosch_model_training():
         LOG.info("Verified %s; manifest saved at %s", ", ".join(manifest["files"]), manifest_path)
         return str(manifest_path)
 
+    @task(retries=1, retry_delay=timedelta(seconds=30), multiple_outputs=False)
+    def register_mlflow_candidate(manifest_path: str) -> dict:
+        manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+        if "histgb" not in manifest["models"]:
+            raise AirflowSkipException("The candidate registrar supports HistGB. This run trained random_forest only.")
+
+        run_id = get_current_context()["ti"].run_id
+        if manifest["run_id"] != run_id:
+            raise AirflowFailException("The verified manifest belongs to a different Airflow run.")
+
+        default_python = Path.home() / ".venvs" / "bosch-mlflow" / "bin" / "python"
+        mlflow_python = Path(os.environ.get("BOSCH_MLFLOW_PYTHON", default_python)).expanduser()
+        if not mlflow_python.is_absolute() or not mlflow_python.is_file() or not os.access(mlflow_python, os.X_OK):
+            raise AirflowFailException(f"MLflow Python is not executable: {mlflow_python}")
+
+        tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
+        command = [
+            str(mlflow_python), "-m", "tools.mlflow.register_candidate",
+            "--manifest", manifest_path, "--tracking-uri", tracking_uri,
+        ]
+        result = subprocess.run(command, cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
+        if result.returncode != 0:
+            raise RuntimeError(f"MLflow candidate registration failed for {run_id}:\n{result.stderr.strip()}")
+
+        registration = json.loads(result.stdout)
+        if registration["airflow_run_id"] != run_id:
+            raise AirflowFailException("MLflow returned a candidate linked to a different Airflow run.")
+        LOG.info("MLflow candidate registration %s", json.dumps(registration, sort_keys=True))
+        return registration
+
     inputs = check_inputs()
-    verify_artifacts(inputs, retrain(inputs))
+    register_mlflow_candidate(verify_artifacts(inputs, retrain(inputs)))
 
 
 training_dag = bosch_model_training()
