@@ -1,0 +1,131 @@
+"""Run the selected Bosch training configurations in local Airflow."""
+
+import csv
+import hashlib
+import json
+import logging
+import os
+import subprocess
+from datetime import timedelta
+from pathlib import Path
+from tempfile import NamedTemporaryFile, mkdtemp
+
+from airflow.sdk import Param, dag, get_current_context, task
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+HANDOFF = REPO_ROOT / "results" / "top_two" / "histgb-10-rf-09-handoff"
+TRAIN_SCRIPT = HANDOFF / "training" / "retrain_selected.py"
+FEATURE_SCHEMA = HANDOFF / "schema" / "feature_columns.json"
+VERIFY_SCRIPT = REPO_ROOT / "pipelines" / "verify_training_artifacts.py"
+MODEL_NAMES = ("histgb", "random_forest")
+LOG = logging.getLogger(__name__)
+
+
+def csv_header(value: str) -> tuple[Path, list[str]]:
+    path = Path(value).expanduser()
+    if not path.is_absolute() or not path.is_file():
+        raise ValueError(f"Expected an absolute path to a CSV file: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return path.resolve(), next(csv.reader(stream), [])
+
+
+@dag(
+    dag_id="bosch_model_training",
+    description="Check Bosch CSV inputs, retrain the selected models, and verify the artifacts.",
+    schedule=None,
+    catchup=False,
+    max_active_runs=1,
+    tags=["bosch", "training"],
+    params={
+        "numeric_csv": Param(type="string", minLength=1, description="Absolute path to train_numeric.csv."),
+        "date_csv": Param(type="string", minLength=1, description="Absolute path to train_date.csv."),
+        "model": Param("histgb", enum=[*MODEL_NAMES, "both"], description="Model configuration to retrain."),
+    },
+)
+def bosch_model_training():
+    @task(retries=0, multiple_outputs=False)
+    def check_inputs() -> dict:
+        params = get_current_context()["params"]
+        numeric_path, numeric_columns = csv_header(params["numeric_csv"])
+        date_path, date_columns = csv_header(params["date_csv"])
+        features = json.loads(FEATURE_SCHEMA.read_text(encoding="utf-8"))["columns"]
+        if numeric_path == date_path or numeric_columns != ["Id", *features, "Response"]:
+            raise ValueError("The numeric CSV must match the saved feature order and be separate from the date CSV.")
+        if len(date_columns) < 2 or date_columns[0] != "Id":
+            raise ValueError("The date CSV must start with Id and include at least one date column.")
+
+        default_python = Path.home() / ".venvs" / "bosch-training" / "bin" / "python"
+        training_python = Path(os.environ.get("BOSCH_TRAINING_PYTHON", default_python)).expanduser()
+        if not training_python.is_absolute() or not training_python.is_file() or not os.access(training_python, os.X_OK):
+            raise ValueError(f"Training Python is not executable: {training_python}")
+
+        LOG.info("Checked two CSV headers and the training interpreter (%d features)", len(features))
+        return {
+            "numeric_csv": str(numeric_path),
+            "date_csv": str(date_path),
+            "model": params["model"],
+            "feature_count": len(features),
+            "training_python": str(training_python),
+        }
+
+    @task(retries=1, retry_delay=timedelta(seconds=30), multiple_outputs=False)
+    def retrain(inputs: dict) -> dict:
+        ti = get_current_context()["ti"]
+        airflow_home = Path(os.environ.get("AIRFLOW_HOME", Path.home() / "airflow")).expanduser().resolve()
+        run_key = hashlib.sha256(ti.run_id.encode("utf-8")).hexdigest()[:20]
+        run_dir = airflow_home / "bosch-training" / run_key
+        run_dir.mkdir(parents=True, exist_ok=True)
+        attempt_dir = Path(mkdtemp(prefix=f"try-{ti.try_number:02d}-", dir=run_dir))
+        artifacts_dir = attempt_dir / "artifacts"
+        log_path = attempt_dir / "training.log"
+        command = [
+            inputs["training_python"], str(TRAIN_SCRIPT),
+            "--numeric", inputs["numeric_csv"],
+            "--dates", inputs["date_csv"],
+            "--model", inputs["model"],
+            "--output-dir", str(artifacts_dir),
+        ]
+
+        LOG.info("Training %s, attempt %d, output %s", ti.run_id, ti.try_number, artifacts_dir)
+        with log_path.open("x", encoding="utf-8") as log:
+            result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False)
+        if result.returncode != 0:
+            raise RuntimeError(f"Retraining exited with status {result.returncode}. See {log_path}")
+
+        return {"output_dir": str(artifacts_dir), "try_number": ti.try_number, "training_log": str(log_path)}
+
+    @task(retries=0)
+    def verify_artifacts(inputs: dict, trained: dict) -> str:
+        models = MODEL_NAMES if inputs["model"] == "both" else (inputs["model"],)
+        output_dir = Path(trained["output_dir"])
+        command = [
+            inputs["training_python"], str(VERIFY_SCRIPT), str(output_dir), str(inputs["feature_count"]), *models,
+        ]
+        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=False)
+        if result.returncode != 0:
+            raise RuntimeError(f"Artifact verification failed in {output_dir}:\n{result.stderr.strip()}")
+
+        manifest = {
+            "run_id": get_current_context()["ti"].run_id,
+            "training_try_number": trained["try_number"],
+            "training_log": trained["training_log"],
+            "numeric_csv": inputs["numeric_csv"],
+            "date_csv": inputs["date_csv"],
+            "models": list(models),
+            "feature_count": inputs["feature_count"],
+            **json.loads(result.stdout),
+        }
+        manifest_path = output_dir / "manifest.json"
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output_dir, delete_on_close=False) as staged:
+            json.dump(manifest, staged, ensure_ascii=False, indent=2)
+            staged.write("\n")
+            staged.close()
+            Path(staged.name).replace(manifest_path)
+        LOG.info("Verified %s; manifest saved at %s", ", ".join(manifest["files"]), manifest_path)
+        return str(manifest_path)
+
+    inputs = check_inputs()
+    verify_artifacts(inputs, retrain(inputs))
+
+
+training_dag = bosch_model_training()
