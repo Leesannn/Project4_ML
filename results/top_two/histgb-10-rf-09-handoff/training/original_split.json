@@ -1,0 +1,37 @@
+{
+  "input_rows": 1183747,
+  "valid_time_rows": 1183165,
+  "feature_count": 968,
+  "missing_time_rows": 582,
+  "missing_time_positive": 2,
+  "missing_train_columns": 0,
+  "splits": {
+    "Train": {
+      "start": 0,
+      "stop": 709899,
+      "count": 709899,
+      "positive": 5187,
+      "first": 0.46,
+      "last": 1010.7,
+      "ids_sha256": "a337237f1b230ba46d7ca63e127abba014afeb38e6959ff5d2da1ca1926e3948"
+    },
+    "Validation": {
+      "start": 709899,
+      "stop": 946532,
+      "count": 236633,
+      "positive": 722,
+      "first": 1010.7,
+      "last": 1360.97,
+      "ids_sha256": "02e30e346819e17fc0b054d3d548f1b3d583bff631248784777f706f79eadc7f"
+    },
+    "Test": {
+      "start": 946532,
+      "stop": 1183165,
+      "count": 236633,
+      "positive": 968,
+      "first": 1360.97,
+      "last": 1718.48,
+      "ids_sha256": "1f2a9311b68748d54c7f305fb91b025287ad7ba159f5589738189c3320097b79"
+    }
+  }
+}
