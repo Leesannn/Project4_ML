@@ -1,0 +1,121 @@
+{
+  "threshold": 0.5,
+  "positive_label": 1,
+  "split_ratio": [
+    60,
+    20,
+    20
+  ],
+  "selection": "Validation defect F1, then defect recall",
+  "models": {
+    "histgb": {
+      "candidate": 10,
+      "estimator": "HistGradientBoostingClassifier",
+      "artifact": "models/hist-10.joblib",
+      "sha256": "2dfca2486884219d330e79c371e5e46d4268a4b6e645131506e7de104919687a",
+      "planned_mlflow_alias": "champion",
+      "estimator_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.3,
+        "learning_rate": 0.09,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 180,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "validation": {
+        "tp": 141,
+        "fn": 581,
+        "fp": 733,
+        "tn": 235178,
+        "f1": 0.17669172932330826,
+        "recall": 0.19529085872576177,
+        "precision": 0.16132723112128147,
+        "fpr": 0.0031071039502185145,
+        "undefined": {}
+      },
+      "test": {
+        "tp": 81,
+        "fn": 887,
+        "fp": 864,
+        "tn": 234801,
+        "f1": 0.08468374281233665,
+        "recall": 0.08367768595041322,
+        "precision": 0.08571428571428572,
+        "fpr": 0.0036662211189612375,
+        "undefined": {}
+      },
+      "fitted_iterations": 85
+    },
+    "random_forest": {
+      "candidate": 9,
+      "estimator": "RandomForestClassifier",
+      "artifact": "models/forest-9.joblib",
+      "sha256": "e0bd44b49e845ca616f4acf25b340c48da1ece65d4ab5bc7a90b0c657b2402a7",
+      "planned_mlflow_alias": "challenger",
+      "estimator_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "criterion": "gini",
+        "max_depth": 13,
+        "max_features": 40,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 17,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 80,
+        "n_jobs": 8,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "validation": {
+        "tp": 131,
+        "fn": 591,
+        "fp": 654,
+        "tn": 235257,
+        "f1": 0.1738553417385534,
+        "recall": 0.1814404432132964,
+        "precision": 0.16687898089171974,
+        "fpr": 0.0027722319010135177,
+        "undefined": {}
+      },
+      "test": {
+        "tp": 76,
+        "fn": 892,
+        "fp": 779,
+        "tn": 234886,
+        "f1": 0.08337904552934723,
+        "recall": 0.07851239669421488,
+        "precision": 0.08888888888888889,
+        "fpr": 0.0033055396431375043,
+        "undefined": {}
+      }
+    }
+  }
+}
