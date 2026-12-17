@@ -1,0 +1,2317 @@
+{
+  "families": [
+    {
+      "key": "hist",
+      "model": "히스토그램 그래디언트 부스팅",
+      "estimator": "HistGradientBoostingClassifier",
+      "state": "complete",
+      "attempts": [
+        {
+          "id": 1,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "기준",
+          "artifact": "hist-1.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 58,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 35,
+            "tn": 235874,
+            "f1": 0.026041666666666668,
+            "recall": 0.013831258644536652,
+            "precision": 0.2222222222222222,
+            "fpr": 0.00014836229223980432,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 412.53
+        },
+        {
+          "id": 2,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 7
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 72,
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 25,
+            "tn": 235884,
+            "f1": 0.021164021164021163,
+            "recall": 0.011065006915629323,
+            "precision": 0.24242424242424243,
+            "fpr": 0.00010597306588557453,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 616.44
+        },
+        {
+          "id": 3,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 93,
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 41,
+            "tn": 235868,
+            "f1": 0.02328589909443726,
+            "recall": 0.012448132780082987,
+            "precision": 0.18,
+            "fpr": 0.00017379582805234222,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 309.24
+        },
+        {
+          "id": 4,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 24,
+            "min_samples_leaf": 120,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "artifact": "hist-4.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 24,
+            "min_samples_leaf": 120,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 48,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 30,
+            "tn": 235879,
+            "f1": 0.02621231979030144,
+            "recall": 0.013831258644536652,
+            "precision": 0.25,
+            "fpr": 0.00012716767906268943,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 61.45
+        },
+        {
+          "id": 5,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "artifact": "hist-5.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 56,
+          "validation": {
+            "tp": 12,
+            "fn": 711,
+            "fp": 32,
+            "tn": 235877,
+            "f1": 0.03129074315514994,
+            "recall": 0.016597510373443983,
+            "precision": 0.2727272727272727,
+            "fpr": 0.00013564552433353538,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 93.98
+        },
+        {
+          "id": 6,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.075,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.6,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 64,
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 29,
+            "tn": 235880,
+            "f1": 0.021052631578947368,
+            "recall": 0.011065006915629323,
+            "precision": 0.21621621621621623,
+            "fpr": 0.00012292875642726646,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 80.64
+        },
+        {
+          "id": 7,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 13
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 55,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 27,
+            "tn": 235882,
+            "f1": 0.02631578947368421,
+            "recall": 0.013831258644536652,
+            "precision": 0.2702702702702703,
+            "fpr": 0.00011445091115642049,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 67.5
+        },
+        {
+          "id": 8,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 8
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 38,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 29,
+            "tn": 235880,
+            "f1": 0.026246719160104987,
+            "recall": 0.013831258644536652,
+            "precision": 0.2564102564102564,
+            "fpr": 0.00012292875642726646,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 50.11
+        },
+        {
+          "id": 9,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 41,
+            "min_samples_leaf": 70,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 63,
+          "validation": {
+            "tp": 11,
+            "fn": 712,
+            "fp": 84,
+            "tn": 235825,
+            "f1": 0.02689486552567237,
+            "recall": 0.015214384508990318,
+            "precision": 0.11578947368421053,
+            "fpr": 0.0003560695013755304,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 84.72
+        },
+        {
+          "id": 10,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 160
+          },
+          "phase": "주변",
+          "fitted_iterations": 58,
+          "validation": {
+            "tp": 12,
+            "fn": 711,
+            "fp": 43,
+            "tn": 235866,
+            "f1": 0.030848329048843187,
+            "recall": 0.016597510373443983,
+            "precision": 0.21818181818181817,
+            "fpr": 0.0001822736733231882,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 69.37
+        }
+      ],
+      "refinement": {
+        "anchor": 5,
+        "candidates": [
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 13
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 8
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 41,
+            "min_samples_leaf": 70,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 160
+          }
+        ]
+      },
+      "ranking": [
+        {
+          "id": 5,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "artifact": "hist-5.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 56,
+          "validation": {
+            "tp": 12,
+            "fn": 711,
+            "fp": 32,
+            "tn": 235877,
+            "f1": 0.03129074315514994,
+            "recall": 0.016597510373443983,
+            "precision": 0.2727272727272727,
+            "fpr": 0.00013564552433353538,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 93.98,
+          "rank": 1
+        },
+        {
+          "id": 10,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 160
+          },
+          "phase": "주변",
+          "fitted_iterations": 58,
+          "validation": {
+            "tp": 12,
+            "fn": 711,
+            "fp": 43,
+            "tn": 235866,
+            "f1": 0.030848329048843187,
+            "recall": 0.016597510373443983,
+            "precision": 0.21818181818181817,
+            "fpr": 0.0001822736733231882,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 69.37,
+          "rank": 2
+        },
+        {
+          "id": 9,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 41,
+            "min_samples_leaf": 70,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 63,
+          "validation": {
+            "tp": 11,
+            "fn": 712,
+            "fp": 84,
+            "tn": 235825,
+            "f1": 0.02689486552567237,
+            "recall": 0.015214384508990318,
+            "precision": 0.11578947368421053,
+            "fpr": 0.0003560695013755304,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 84.72,
+          "rank": 3
+        },
+        {
+          "id": 7,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 13
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 55,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 27,
+            "tn": 235882,
+            "f1": 0.02631578947368421,
+            "recall": 0.013831258644536652,
+            "precision": 0.2702702702702703,
+            "fpr": 0.00011445091115642049,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 67.5,
+          "rank": 4
+        },
+        {
+          "id": 8,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 8
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 38,
+            "min_samples_leaf": 80,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "주변",
+          "fitted_iterations": 38,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 29,
+            "tn": 235880,
+            "f1": 0.026246719160104987,
+            "recall": 0.013831258644536652,
+            "precision": 0.2564102564102564,
+            "fpr": 0.00012292875642726646,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 50.11,
+          "rank": 5
+        },
+        {
+          "id": 4,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 24,
+            "min_samples_leaf": 120,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "artifact": "hist-4.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 24,
+            "min_samples_leaf": 120,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 48,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 30,
+            "tn": 235879,
+            "f1": 0.02621231979030144,
+            "recall": 0.013831258644536652,
+            "precision": 0.25,
+            "fpr": 0.00012716767906268943,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 61.45,
+          "rank": 6
+        },
+        {
+          "id": 1,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "기준",
+          "artifact": "hist-1.joblib",
+          "full_params": {
+            "categorical_features": "from_dtype",
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "early_stopping": "auto",
+            "interaction_cst": null,
+            "l2_regularization": 0.3,
+            "learning_rate": 0.09,
+            "loss": "log_loss",
+            "max_bins": 255,
+            "max_depth": null,
+            "max_features": 1.0,
+            "max_iter": 180,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "monotonic_cst": null,
+            "n_iter_no_change": 10,
+            "random_state": null,
+            "scoring": "loss",
+            "tol": 1e-07,
+            "validation_fraction": 0.1,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "fitted_iterations": 58,
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 35,
+            "tn": 235874,
+            "f1": 0.026041666666666668,
+            "recall": 0.013831258644536652,
+            "precision": 0.2222222222222222,
+            "fpr": 0.00014836229223980432,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 412.53,
+          "rank": 7
+        },
+        {
+          "id": 3,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 93,
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 41,
+            "tn": 235868,
+            "f1": 0.02328589909443726,
+            "recall": 0.012448132780082987,
+            "precision": 0.18,
+            "fpr": 0.00017379582805234222,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 309.24,
+          "rank": 8
+        },
+        {
+          "id": 2,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 7
+            },
+            "learning_rate": 0.09,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.3,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 72,
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 25,
+            "tn": 235884,
+            "f1": 0.021164021164021163,
+            "recall": 0.011065006915629323,
+            "precision": 0.24242424242424243,
+            "fpr": 0.00010597306588557453,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 616.44,
+          "rank": 9
+        },
+        {
+          "id": 6,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "learning_rate": 0.075,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 100,
+            "l2_regularization": 0.6,
+            "max_iter": 180
+          },
+          "phase": "초기",
+          "fitted_iterations": 64,
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 29,
+            "tn": 235880,
+            "f1": 0.021052631578947368,
+            "recall": 0.011065006915629323,
+            "precision": 0.21621621621621623,
+            "fpr": 0.00012292875642726646,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 80.64,
+          "rank": 10
+        }
+      ],
+      "test": {
+        "tp": 0,
+        "fn": 965,
+        "fp": 0,
+        "tn": 235667,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "fpr": 0.0,
+        "undefined": {}
+      }
+    },
+    {
+      "key": "forest",
+      "model": "랜덤포레스트",
+      "estimator": "RandomForestClassifier",
+      "state": "complete",
+      "attempts": [
+        {
+          "id": 1,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "기준",
+          "artifact": "forest-1.joblib",
+          "full_params": {
+            "bootstrap": true,
+            "ccp_alpha": 0.0,
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "criterion": "gini",
+            "max_depth": 13,
+            "max_features": 40,
+            "max_leaf_nodes": null,
+            "max_samples": null,
+            "min_impurity_decrease": 0.0,
+            "min_samples_leaf": 17,
+            "min_samples_split": 2,
+            "min_weight_fraction_leaf": 0.0,
+            "monotonic_cst": null,
+            "n_estimators": 80,
+            "n_jobs": 8,
+            "oob_score": false,
+            "random_state": null,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "validation": {
+            "tp": 7,
+            "fn": 716,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.01876675603217158,
+            "recall": 0.009681881051175657,
+            "precision": 0.30434782608695654,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 111.76
+        },
+        {
+          "id": 2,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 7
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 7,
+            "fn": 716,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.01876675603217158,
+            "recall": 0.009681881051175657,
+            "precision": 0.30434782608695654,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 91.4
+        },
+        {
+          "id": 3,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "초기",
+          "artifact": "forest-3.joblib",
+          "full_params": {
+            "bootstrap": true,
+            "ccp_alpha": 0.0,
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "criterion": "gini",
+            "max_depth": 13,
+            "max_features": 40,
+            "max_leaf_nodes": null,
+            "max_samples": null,
+            "min_impurity_decrease": 0.0,
+            "min_samples_leaf": 17,
+            "min_samples_split": 2,
+            "min_weight_fraction_leaf": 0.0,
+            "monotonic_cst": null,
+            "n_estimators": 80,
+            "n_jobs": 8,
+            "oob_score": false,
+            "random_state": null,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 22,
+            "tn": 235887,
+            "f1": 0.026490066225165563,
+            "recall": 0.013831258644536652,
+            "precision": 0.3125,
+            "fpr": 9.325629797930558e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 104.16
+        },
+        {
+          "id": 4,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 11,
+            "min_samples_leaf": 23,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 17,
+            "tn": 235892,
+            "f1": 0.02403204272363151,
+            "recall": 0.012448132780082987,
+            "precision": 0.34615384615384615,
+            "fpr": 7.206168480219068e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 90.28
+        },
+        {
+          "id": 5,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 15,
+            "min_samples_leaf": 13,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.02406417112299465,
+            "recall": 0.012448132780082987,
+            "precision": 0.36,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 200.03
+        },
+        {
+          "id": 6,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": "sqrt",
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 4,
+            "fn": 719,
+            "fp": 7,
+            "tn": 235902,
+            "f1": 0.010899182561307902,
+            "recall": 0.005532503457814661,
+            "precision": 0.36363636363636365,
+            "fpr": 2.9672458447960865e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 195.32
+        },
+        {
+          "id": 7,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 24
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 26,
+            "tn": 235883,
+            "f1": 0.026350461133069828,
+            "recall": 0.013831258644536652,
+            "precision": 0.2777777777777778,
+            "fpr": 0.0001102119885209975,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 227.49
+        },
+        {
+          "id": 8,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 16
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 19,
+            "tn": 235890,
+            "f1": 0.021333333333333333,
+            "recall": 0.011065006915629323,
+            "precision": 0.2962962962962963,
+            "fpr": 8.053953007303663e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 107.67
+        },
+        {
+          "id": 9,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 14,
+            "min_samples_leaf": 14,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 20,
+            "tn": 235889,
+            "f1": 0.023936170212765957,
+            "recall": 0.012448132780082987,
+            "precision": 0.3103448275862069,
+            "fpr": 8.477845270845962e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 101.12
+        },
+        {
+          "id": 10,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 21,
+            "tn": 235888,
+            "f1": 0.02390438247011952,
+            "recall": 0.012448132780082987,
+            "precision": 0.3,
+            "fpr": 8.90173753438826e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 81.01
+        }
+      ],
+      "refinement": {
+        "anchor": 3,
+        "candidates": [
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 24
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 16
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 14,
+            "min_samples_leaf": 14,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 70
+          }
+        ]
+      },
+      "ranking": [
+        {
+          "id": 3,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "초기",
+          "artifact": "forest-3.joblib",
+          "full_params": {
+            "bootstrap": true,
+            "ccp_alpha": 0.0,
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "criterion": "gini",
+            "max_depth": 13,
+            "max_features": 40,
+            "max_leaf_nodes": null,
+            "max_samples": null,
+            "min_impurity_decrease": 0.0,
+            "min_samples_leaf": 17,
+            "min_samples_split": 2,
+            "min_weight_fraction_leaf": 0.0,
+            "monotonic_cst": null,
+            "n_estimators": 80,
+            "n_jobs": 8,
+            "oob_score": false,
+            "random_state": null,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 22,
+            "tn": 235887,
+            "f1": 0.026490066225165563,
+            "recall": 0.013831258644536652,
+            "precision": 0.3125,
+            "fpr": 9.325629797930558e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 104.16,
+          "rank": 1
+        },
+        {
+          "id": 7,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 24
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 10,
+            "fn": 713,
+            "fp": 26,
+            "tn": 235883,
+            "f1": 0.026350461133069828,
+            "recall": 0.013831258644536652,
+            "precision": 0.2777777777777778,
+            "fpr": 0.0001102119885209975,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 227.49,
+          "rank": 2
+        },
+        {
+          "id": 5,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 15,
+            "min_samples_leaf": 13,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.02406417112299465,
+            "recall": 0.012448132780082987,
+            "precision": 0.36,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 200.03,
+          "rank": 3
+        },
+        {
+          "id": 4,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 11,
+            "min_samples_leaf": 23,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 17,
+            "tn": 235892,
+            "f1": 0.02403204272363151,
+            "recall": 0.012448132780082987,
+            "precision": 0.34615384615384615,
+            "fpr": 7.206168480219068e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 90.28,
+          "rank": 4
+        },
+        {
+          "id": 9,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 14,
+            "min_samples_leaf": 14,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 20,
+            "tn": 235889,
+            "f1": 0.023936170212765957,
+            "recall": 0.012448132780082987,
+            "precision": 0.3103448275862069,
+            "fpr": 8.477845270845962e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 101.12,
+          "rank": 5
+        },
+        {
+          "id": 10,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 18
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 70
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 9,
+            "fn": 714,
+            "fp": 21,
+            "tn": 235888,
+            "f1": 0.02390438247011952,
+            "recall": 0.012448132780082987,
+            "precision": 0.3,
+            "fpr": 8.90173753438826e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 81.01,
+          "rank": 6
+        },
+        {
+          "id": 8,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 16
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "주변",
+          "validation": {
+            "tp": 8,
+            "fn": 715,
+            "fp": 19,
+            "tn": 235890,
+            "f1": 0.021333333333333333,
+            "recall": 0.011065006915629323,
+            "precision": 0.2962962962962963,
+            "fpr": 8.053953007303663e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 107.67,
+          "rank": 7
+        },
+        {
+          "id": 1,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "기준",
+          "artifact": "forest-1.joblib",
+          "full_params": {
+            "bootstrap": true,
+            "ccp_alpha": 0.0,
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "criterion": "gini",
+            "max_depth": 13,
+            "max_features": 40,
+            "max_leaf_nodes": null,
+            "max_samples": null,
+            "min_impurity_decrease": 0.0,
+            "min_samples_leaf": 17,
+            "min_samples_split": 2,
+            "min_weight_fraction_leaf": 0.0,
+            "monotonic_cst": null,
+            "n_estimators": 80,
+            "n_jobs": 8,
+            "oob_score": false,
+            "random_state": null,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "validation": {
+            "tp": 7,
+            "fn": 716,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.01876675603217158,
+            "recall": 0.009681881051175657,
+            "precision": 0.30434782608695654,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 111.76,
+          "rank": 8
+        },
+        {
+          "id": 2,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 7
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": 40,
+            "n_estimators": 80
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 7,
+            "fn": 716,
+            "fp": 16,
+            "tn": 235893,
+            "f1": 0.01876675603217158,
+            "recall": 0.009681881051175657,
+            "precision": 0.30434782608695654,
+            "fpr": 6.782276216676769e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 91.4,
+          "rank": 8
+        },
+        {
+          "id": 6,
+          "params": {
+            "class_weight": {
+              "0": 1,
+              "1": 10
+            },
+            "max_depth": 13,
+            "min_samples_leaf": 17,
+            "max_features": "sqrt",
+            "n_estimators": 70
+          },
+          "phase": "초기",
+          "validation": {
+            "tp": 4,
+            "fn": 719,
+            "fp": 7,
+            "tn": 235902,
+            "f1": 0.010899182561307902,
+            "recall": 0.005532503457814661,
+            "precision": 0.36363636363636365,
+            "fpr": 2.9672458447960865e-05,
+            "undefined": {}
+          },
+          "warnings": [],
+          "seconds": 195.32,
+          "rank": 10
+        }
+      ],
+      "test": {
+        "tp": 0,
+        "fn": 965,
+        "fp": 0,
+        "tn": 235667,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "fpr": 0.0,
+        "undefined": {}
+      }
+    }
+  ],
+  "combined": [
+    {
+      "id": 5,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "초기",
+      "artifact": "hist-5.joblib",
+      "full_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.3,
+        "learning_rate": 0.09,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 180,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "fitted_iterations": 56,
+      "validation": {
+        "tp": 12,
+        "fn": 711,
+        "fp": 32,
+        "tn": 235877,
+        "f1": 0.03129074315514994,
+        "recall": 0.016597510373443983,
+        "precision": 0.2727272727272727,
+        "fpr": 0.00013564552433353538,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 93.98,
+      "rank": 1,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 1
+    },
+    {
+      "id": 10,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "l2_regularization": 0.3,
+        "max_iter": 160
+      },
+      "phase": "주변",
+      "fitted_iterations": 58,
+      "validation": {
+        "tp": 12,
+        "fn": 711,
+        "fp": 43,
+        "tn": 235866,
+        "f1": 0.030848329048843187,
+        "recall": 0.016597510373443983,
+        "precision": 0.21818181818181817,
+        "fpr": 0.0001822736733231882,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 69.37,
+      "rank": 2,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 2
+    },
+    {
+      "id": 9,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 41,
+        "min_samples_leaf": 70,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "주변",
+      "fitted_iterations": 63,
+      "validation": {
+        "tp": 11,
+        "fn": 712,
+        "fp": 84,
+        "tn": 235825,
+        "f1": 0.02689486552567237,
+        "recall": 0.015214384508990318,
+        "precision": 0.11578947368421053,
+        "fpr": 0.0003560695013755304,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 84.72,
+      "rank": 3,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 3
+    },
+    {
+      "id": 3,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "초기",
+      "artifact": "forest-3.joblib",
+      "full_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "criterion": "gini",
+        "max_depth": 13,
+        "max_features": 40,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 17,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 80,
+        "n_jobs": 8,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 22,
+        "tn": 235887,
+        "f1": 0.026490066225165563,
+        "recall": 0.013831258644536652,
+        "precision": 0.3125,
+        "fpr": 9.325629797930558e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 104.16,
+      "rank": 4,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 1
+    },
+    {
+      "id": 7,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 24
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "주변",
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 26,
+        "tn": 235883,
+        "f1": 0.026350461133069828,
+        "recall": 0.013831258644536652,
+        "precision": 0.2777777777777778,
+        "fpr": 0.0001102119885209975,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 227.49,
+      "rank": 5,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 2
+    },
+    {
+      "id": 7,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 13
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "주변",
+      "fitted_iterations": 55,
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 27,
+        "tn": 235882,
+        "f1": 0.02631578947368421,
+        "recall": 0.013831258644536652,
+        "precision": 0.2702702702702703,
+        "fpr": 0.00011445091115642049,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 67.5,
+      "rank": 6,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 4
+    },
+    {
+      "id": 8,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 8
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "주변",
+      "fitted_iterations": 38,
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 29,
+        "tn": 235880,
+        "f1": 0.026246719160104987,
+        "recall": 0.013831258644536652,
+        "precision": 0.2564102564102564,
+        "fpr": 0.00012292875642726646,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 50.11,
+      "rank": 7,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 5
+    },
+    {
+      "id": 4,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 24,
+        "min_samples_leaf": 120,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "초기",
+      "artifact": "hist-4.joblib",
+      "full_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.3,
+        "learning_rate": 0.09,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 180,
+        "max_leaf_nodes": 24,
+        "min_samples_leaf": 120,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "fitted_iterations": 48,
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 30,
+        "tn": 235879,
+        "f1": 0.02621231979030144,
+        "recall": 0.013831258644536652,
+        "precision": 0.25,
+        "fpr": 0.00012716767906268943,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 61.45,
+      "rank": 8,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 6
+    },
+    {
+      "id": 1,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "기준",
+      "artifact": "hist-1.joblib",
+      "full_params": {
+        "categorical_features": "from_dtype",
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.3,
+        "learning_rate": 0.09,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 180,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "fitted_iterations": 58,
+      "validation": {
+        "tp": 10,
+        "fn": 713,
+        "fp": 35,
+        "tn": 235874,
+        "f1": 0.026041666666666668,
+        "recall": 0.013831258644536652,
+        "precision": 0.2222222222222222,
+        "fpr": 0.00014836229223980432,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 412.53,
+      "rank": 9,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 7
+    },
+    {
+      "id": 5,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "max_depth": 15,
+        "min_samples_leaf": 13,
+        "max_features": 40,
+        "n_estimators": 70
+      },
+      "phase": "초기",
+      "validation": {
+        "tp": 9,
+        "fn": 714,
+        "fp": 16,
+        "tn": 235893,
+        "f1": 0.02406417112299465,
+        "recall": 0.012448132780082987,
+        "precision": 0.36,
+        "fpr": 6.782276216676769e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 200.03,
+      "rank": 10,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 3
+    },
+    {
+      "id": 4,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "max_depth": 11,
+        "min_samples_leaf": 23,
+        "max_features": 40,
+        "n_estimators": 70
+      },
+      "phase": "초기",
+      "validation": {
+        "tp": 9,
+        "fn": 714,
+        "fp": 17,
+        "tn": 235892,
+        "f1": 0.02403204272363151,
+        "recall": 0.012448132780082987,
+        "precision": 0.34615384615384615,
+        "fpr": 7.206168480219068e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 90.28,
+      "rank": 11,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 4
+    },
+    {
+      "id": 9,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "max_depth": 14,
+        "min_samples_leaf": 14,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "주변",
+      "validation": {
+        "tp": 9,
+        "fn": 714,
+        "fp": 20,
+        "tn": 235889,
+        "f1": 0.023936170212765957,
+        "recall": 0.012448132780082987,
+        "precision": 0.3103448275862069,
+        "fpr": 8.477845270845962e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 101.12,
+      "rank": 12,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 5
+    },
+    {
+      "id": 10,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 70
+      },
+      "phase": "주변",
+      "validation": {
+        "tp": 9,
+        "fn": 714,
+        "fp": 21,
+        "tn": 235888,
+        "f1": 0.02390438247011952,
+        "recall": 0.012448132780082987,
+        "precision": 0.3,
+        "fpr": 8.90173753438826e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 81.01,
+      "rank": 13,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 6
+    },
+    {
+      "id": 3,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "초기",
+      "fitted_iterations": 93,
+      "validation": {
+        "tp": 9,
+        "fn": 714,
+        "fp": 41,
+        "tn": 235868,
+        "f1": 0.02328589909443726,
+        "recall": 0.012448132780082987,
+        "precision": 0.18,
+        "fpr": 0.00017379582805234222,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 309.24,
+      "rank": 14,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 8
+    },
+    {
+      "id": 8,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 16
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "주변",
+      "validation": {
+        "tp": 8,
+        "fn": 715,
+        "fp": 19,
+        "tn": 235890,
+        "f1": 0.021333333333333333,
+        "recall": 0.011065006915629323,
+        "precision": 0.2962962962962963,
+        "fpr": 8.053953007303663e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 107.67,
+      "rank": 15,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 7
+    },
+    {
+      "id": 2,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 7
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "l2_regularization": 0.3,
+        "max_iter": 180
+      },
+      "phase": "초기",
+      "fitted_iterations": 72,
+      "validation": {
+        "tp": 8,
+        "fn": 715,
+        "fp": 25,
+        "tn": 235884,
+        "f1": 0.021164021164021163,
+        "recall": 0.011065006915629323,
+        "precision": 0.24242424242424243,
+        "fpr": 0.00010597306588557453,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 616.44,
+      "rank": 16,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 9
+    },
+    {
+      "id": 6,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.075,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "l2_regularization": 0.6,
+        "max_iter": 180
+      },
+      "phase": "초기",
+      "fitted_iterations": 64,
+      "validation": {
+        "tp": 8,
+        "fn": 715,
+        "fp": 29,
+        "tn": 235880,
+        "f1": 0.021052631578947368,
+        "recall": 0.011065006915629323,
+        "precision": 0.21621621621621623,
+        "fpr": 0.00012292875642726646,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 80.64,
+      "rank": 17,
+      "model": "히스토그램 그래디언트 부스팅",
+      "key": "hist",
+      "model_rank": 10
+    },
+    {
+      "id": 1,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "기준",
+      "artifact": "forest-1.joblib",
+      "full_params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "criterion": "gini",
+        "max_depth": 13,
+        "max_features": 40,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 17,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 80,
+        "n_jobs": 8,
+        "oob_score": false,
+        "random_state": null,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "validation": {
+        "tp": 7,
+        "fn": 716,
+        "fp": 16,
+        "tn": 235893,
+        "f1": 0.01876675603217158,
+        "recall": 0.009681881051175657,
+        "precision": 0.30434782608695654,
+        "fpr": 6.782276216676769e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 111.76,
+      "rank": 18,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 8
+    },
+    {
+      "id": 2,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 7
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80
+      },
+      "phase": "초기",
+      "validation": {
+        "tp": 7,
+        "fn": 716,
+        "fp": 16,
+        "tn": 235893,
+        "f1": 0.01876675603217158,
+        "recall": 0.009681881051175657,
+        "precision": 0.30434782608695654,
+        "fpr": 6.782276216676769e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 91.4,
+      "rank": 18,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 8
+    },
+    {
+      "id": 6,
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": "sqrt",
+        "n_estimators": 70
+      },
+      "phase": "초기",
+      "validation": {
+        "tp": 4,
+        "fn": 719,
+        "fp": 7,
+        "tn": 235902,
+        "f1": 0.010899182561307902,
+        "recall": 0.005532503457814661,
+        "precision": 0.36363636363636365,
+        "fpr": 2.9672458447960865e-05,
+        "undefined": {}
+      },
+      "warnings": [],
+      "seconds": 195.32,
+      "rank": 20,
+      "model": "랜덤포레스트",
+      "key": "forest",
+      "model_rank": 10
+    }
+  ],
+  "threshold": 0.5,
+  "sklearn": "1.9.1"
+}
