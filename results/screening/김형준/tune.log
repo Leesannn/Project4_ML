@@ -1,0 +1,89 @@
+prep median_std 62s
+[lr #0 1_broad] {'class_weight': 1, 'C': 1.0} -> ok F1=0.03842459173871278 R=0.027700831024930747 P=0.06269592476489028 TP=20 FP=299 3.1s 
+[lr #1 1_broad] {'class_weight': 1, 'C': 0.01} -> ok F1=0.03896103896103896 R=0.029085872576177285 P=0.05898876404494382 TP=21 FP=335 3.3s 
+[lr #2 1_broad] {'class_weight': 3, 'C': 0.1} -> ok F1=0.031506849315068496 R=0.03185595567867036 P=0.03116531165311653 TP=23 FP=715 5.2s 
+[lr #3 1_broad] {'class_weight': 5, 'C': 1.0} -> ok F1=0.02888086642599278 R=0.0332409972299169 P=0.02553191489361702 TP=24 FP=916 5.7s 
+[lr #4 1_broad] {'class_weight': 10, 'C': 0.01} -> ok F1=0.02694300518134715 R=0.036011080332409975 P=0.02152317880794702 TP=26 FP=1182 6.6s 
+[lr #5 1_broad] {'class_weight': 20, 'C': 0.1} -> ok F1=0.02196078431372549 R=0.038781163434903045 P=0.015317286652078774 TP=28 FP=1800 16.6s 
+[lr #6 1_broad] {'class_weight': 'balanced', 'C': 1.0} -> ok F1=0.00899754894356365 R=0.20083102493074792 P=0.0046018597860928625 TP=145 FP=31364 40.6s 
+[lr #7 1_broad] {'class_weight': 5, 'C': 0.001} -> ok F1=0.03346203346203346 R=0.036011080332409975 P=0.03125 TP=26 FP=806 5.0s 
+lr refine r1 center={'class_weight': 1, 'C': 0.01}
+[lr #8 2_refine_r1] {'class_weight': 2, 'C': 0.01} -> ok F1=0.037037037037037035 R=0.03185595567867036 P=0.04423076923076923 TP=23 FP=497 4.2s 
+[lr #9 2_refine_r1] {'class_weight': 1, 'C': 0.003} -> ok F1=0.04040404040404041 R=0.027700831024930747 P=0.07462686567164178 TP=20 FP=248 3.2s 
+[lr #10 2_refine_r1] {'class_weight': 1, 'C': 0.03} -> ok F1=0.03720106288751107 R=0.029085872576177285 P=0.051597051597051594 TP=21 FP=386 3.4s 
+lr refine r2 center={'class_weight': 1, 'C': 0.003}
+[lr #11 2_refine_r2] {'class_weight': 2, 'C': 0.003} -> ok F1=0.036154478225143796 R=0.030470914127423823 P=0.044444444444444446 TP=22 FP=473 3.9s 
+[lr #12 2_refine_r2] {'class_weight': 1, 'C': 0.001} -> ok F1=0.0378619153674833 R=0.023545706371191136 P=0.09659090909090909 TP=17 FP=159 2.7s 
+== lr best seq=9 {'class_weight': 1, 'C': 0.003} F1=0.04040404040404041
+prep tree_fill 43s
+[dt #0 1_broad] {'class_weight': 1, 'max_depth': None, 'min_samples_leaf': 1} -> ok F1=0.01437632135306554 R=0.09418282548476455 P=0.007782101167315175 TP=68 FP=8670 1216.6s 
+[dt #1 1_broad] {'class_weight': 1, 'max_depth': 8, 'min_samples_leaf': 50} -> ok F1=0.012987012987012988 R=0.006925207756232687 P=0.10416666666666667 TP=5 FP=43 122.1s 
+[dt #2 1_broad] {'class_weight': 1, 'max_depth': 12, 'min_samples_leaf': 20} -> ok F1=0.025348542458808618 R=0.013850415512465374 P=0.14925373134328357 TP=10 FP=57 185.7s 
+[dt #3 1_broad] {'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 100} -> ok F1=0.16262482168330955 R=0.15789473684210525 P=0.1676470588235294 TP=114 FP=566 95.2s 
+[dt #4 1_broad] {'class_weight': 5, 'max_depth': 10, 'min_samples_leaf': 50} -> ok F1=0.10412926391382406 R=0.08033240997229917 P=0.14795918367346939 TP=58 FP=334 155.4s 
+[dt #5 1_broad] {'class_weight': 10, 'max_depth': 16, 'min_samples_leaf': 20} -> ok F1=0.06306306306306306 R=0.14542936288088643 P=0.040260736196319015 TP=105 FP=2503 235.5s 
+[dt #6 1_broad] {'class_weight': 20, 'max_depth': 8, 'min_samples_leaf': 100} -> ok F1=0.13021868787276342 R=0.1814404432132964 P=0.10155038759689923 TP=131 FP=1159 106.1s 
+[dt #7 1_broad] {'class_weight': 'balanced', 'max_depth': 12, 'min_samples_leaf': 50} -> ok F1=0.02555956678700361 R=0.2451523545706371 P=0.013482632541133455 TP=177 FP=12951 50.8s 
+dt refine r1 center={'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 100}
+[dt #8 2_refine_r1] {'class_weight': 2, 'max_depth': 6, 'min_samples_leaf': 100} -> ok F1=0.059770114942528735 R=0.036011080332409975 P=0.17567567567567569 TP=26 FP=122 29.7s 
+[dt #9 2_refine_r1] {'class_weight': 3, 'max_depth': 4, 'min_samples_leaf': 100} -> ok F1=0.08138351983723296 R=0.055401662049861494 P=0.1532567049808429 TP=40 FP=221 20.3s 
+[dt #10 2_refine_r1] {'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 50} -> ok F1=0.16818500350385424 R=0.16620498614958448 P=0.1702127659574468 TP=120 FP=585 29.4s 
+dt refine r2 center={'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 50}
+[dt #11 2_refine_r2] {'class_weight': 2, 'max_depth': 6, 'min_samples_leaf': 50} -> ok F1=0.06088992974238876 R=0.036011080332409975 P=0.19696969696969696 TP=26 FP=106 29.3s 
+[dt #12 2_refine_r2] {'class_weight': 3, 'max_depth': 4, 'min_samples_leaf': 50} -> ok F1=0.08290155440414508 R=0.055401662049861494 P=0.1646090534979424 TP=40 FP=203 20.1s 
+[dt #13 2_refine_r2] {'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 20} -> ok F1=0.16620498614958448 R=0.16620498614958448 P=0.16620498614958448 TP=120 FP=602 29.6s 
+== dt best seq=10 {'class_weight': 3, 'max_depth': 6, 'min_samples_leaf': 50} F1=0.16818500350385424
+prep native_nan 0s
+[hgb #0 1_broad] {'class_weight': 1, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 100} -> ok F1=0.08198489751887811 R=0.05263157894736842 P=0.18536585365853658 TP=38 FP=167 10.6s 
+[hgb #1 1_broad] {'class_weight': 3, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 100} -> ok F1=0.1372719374456994 R=0.10941828254847645 P=0.18414918414918416 TP=79 FP=350 17.8s 
+[hgb #2 1_broad] {'class_weight': 5, 'learning_rate': 0.05, 'max_leaf_nodes': 63, 'min_samples_leaf': 50, 'l2_regularization': 1.0, 'max_iter': 200} -> ok F1=0.16265060240963855 R=0.14958448753462603 P=0.1782178217821782 TP=108 FP=498 65.8s 
+[hgb #3 1_broad] {'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.16915995397008055 R=0.203601108033241 P=0.14468503937007873 TP=147 FP=869 18.0s 
+[hgb #4 1_broad] {'class_weight': 2, 'learning_rate': 0.2, 'max_leaf_nodes': 63, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_iter': 100} -> ok F1=0.11565836298932385 R=0.09002770083102493 P=0.16169154228855723 TP=65 FP=337 14.6s 
+[hgb #5 1_broad] {'class_weight': 3, 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'min_samples_leaf': 200, 'l2_regularization': 10.0, 'max_iter': 400} -> ok F1=0.12631578947368421 R=0.08310249307479224 P=0.2631578947368421 TP=60 FP=168 40.9s 
+[hgb #6 1_broad] {'class_weight': 20, 'learning_rate': 0.1, 'max_leaf_nodes': 127, 'min_samples_leaf': 50, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.16580903373356204 R=0.20083102493074792 P=0.14118792599805258 TP=145 FP=882 30.4s 
+[hgb #7 1_broad] {'class_weight': 'balanced', 'learning_rate': 0.03, 'max_leaf_nodes': 63, 'min_samples_leaf': 100, 'l2_regularization': 1.0, 'max_iter': 400} -> ok F1=0.05107351984385166 R=0.21745152354570638 P=0.028934758569848874 TP=157 FP=5269 73.4s 
+hgb refine r1 center={'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200}
+[hgb #8 2_refine_r1] {'class_weight': 5, 'learning_rate': 0.1, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.1751927119831815 R=0.1731301939058172 P=0.1773049645390071 TP=125 FP=580 373.0s 
+[hgb #9 2_refine_r1] {'class_weight': 10, 'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.16880093131548313 R=0.20083102493074792 P=0.14558232931726908 TP=145 FP=851 355.0s 
+[hgb #10 2_refine_r1] {'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.17639593908629442 R=0.1925207756232687 P=0.16276346604215455 TP=139 FP=715 290.0s 
+hgb refine r2 center={'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200}
+[hgb #11 2_refine_r2] {'class_weight': 5, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.1757035003431709 R=0.1772853185595568 P=0.17414965986394557 TP=128 FP=607 295.3s 
+[hgb #12 2_refine_r2] {'class_weight': 10, 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.1732186732186732 R=0.19529085872576177 P=0.15562913907284767 TP=141 FP=765 292.3s 
+[hgb #13 2_refine_r2] {'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 50, 'l2_regularization': 0.0, 'max_iter': 200} -> ok F1=0.16814683244523387 R=0.19667590027700832 P=0.1468459152016546 TP=142 FP=825 250.4s 
+== hgb best seq=10 {'class_weight': 10, 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 200} F1=0.17639593908629442
+prep tree_fill 287s
+[et #0 1_broad] {'class_weight': 1, 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.023746701846965697 R=0.012465373961218837 P=0.25 TP=9 FP=27 68.2s 
+[et #1 1_broad] {'class_weight': 'balanced', 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.01871657754010695 R=0.009695290858725761 P=0.2692307692307692 TP=7 FP=19 65.5s 
+[et #2 1_broad] {'class_weight': 3, 'max_depth': 16, 'min_samples_leaf': 5, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.0645933014354067 R=0.037396121883656507 P=0.23684210526315788 TP=27 FP=87 47.8s 
+[et #3 1_broad] {'class_weight': 5, 'max_depth': 20, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.10619469026548672 R=0.07479224376731301 P=0.18305084745762712 TP=54 FP=241 55.4s 
+[et #4 1_broad] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16064757160647572 R=0.1786703601108033 P=0.14592760180995476 TP=129 FP=755 37.2s 
+[et #5 1_broad] {'class_weight': 2, 'max_depth': 24, 'min_samples_leaf': 2, 'max_features': 'sqrt', 'n_estimators': 200} -> ok F1=0.026246719160104987 R=0.013850415512465374 P=0.25 TP=10 FP=30 121.8s 
+[et #6 1_broad] {'class_weight': 3, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 'log2', 'n_estimators': 100} -> ok F1=0.024128686327077747 R=0.012465373961218837 P=0.375 TP=9 FP=15 22.9s 
+[et #7 1_broad] {'class_weight': 5, 'max_depth': 16, 'min_samples_leaf': 10, 'max_features': 0.05, 'n_estimators': 100} -> ok F1=0.12903225806451613 R=0.09418282548476455 P=0.20481927710843373 TP=68 FP=264 69.8s 
+et refine r1 center={'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100}
+[et #8 2_refine_r1] {'class_weight': 5, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16338880484114976 R=0.14958448753462603 P=0.18 TP=108 FP=492 37.2s 
+[et #9 2_refine_r1] {'class_weight': 10, 'max_depth': 16, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16094822208359327 R=0.1786703601108033 P=0.14642451759364358 TP=129 FP=752 46.9s 
+[et #10 2_refine_r1] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16710526315789473 R=0.17590027700831026 P=0.15914786967418545 TP=127 FP=671 37.2s 
+et refine r2 center={'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100}
+[et #11 2_refine_r2] {'class_weight': 5, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.12754158964879853 R=0.09556786703601108 P=0.19166666666666668 TP=69 FP=291 37.0s 
+[et #12 2_refine_r2] {'class_weight': 10, 'max_depth': 16, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16470588235294117 R=0.16481994459833796 P=0.16459197786998617 TP=119 FP=604 47.2s 
+[et #13 2_refine_r2] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 5, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.1655359565807327 R=0.16897506925207756 P=0.1622340425531915 TP=122 FP=630 37.6s 
+== et best seq=10 {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} F1=0.16710526315789473
+[rf #0 1_broad] {'class_weight': 1, 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.016282225237449117 R=0.008310249307479225 P=0.4 TP=6 FP=9 85.2s 
+[rf #1 1_broad] {'class_weight': 'balanced', 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.03970223325062035 R=0.0221606648199446 P=0.19047619047619047 TP=16 FP=68 25.5s 
+[rf #2 1_broad] {'class_weight': 3, 'max_depth': 16, 'min_samples_leaf': 5, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.04785894206549118 R=0.02631578947368421 P=0.2638888888888889 TP=19 FP=53 35.0s 
+[rf #3 1_broad] {'class_weight': 5, 'max_depth': 20, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.10710382513661203 R=0.06786703601108034 P=0.2538860103626943 TP=49 FP=144 40.5s 
+[rf #4 1_broad] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16957928802588998 R=0.1814404432132964 P=0.1591737545565006 TP=131 FP=692 25.9s 
+[rf #5 1_broad] {'class_weight': 2, 'max_depth': 24, 'min_samples_leaf': 2, 'max_features': 'sqrt', 'n_estimators': 200} -> ok F1=0.026954177897574125 R=0.013850415512465374 P=0.5 TP=10 FP=10 97.0s 
+[rf #6 1_broad] {'class_weight': 3, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 'log2', 'n_estimators': 100} -> ok F1=0.018944519621109608 R=0.009695290858725761 P=0.4117647058823529 TP=7 FP=10 21.4s 
+[rf #7 1_broad] {'class_weight': 5, 'max_depth': 16, 'min_samples_leaf': 10, 'max_features': 0.05, 'n_estimators': 100} -> ok F1=0.10782241014799154 R=0.07063711911357341 P=0.22767857142857142 TP=51 FP=173 50.8s 
+rf refine r1 center={'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100}
+[rf #8 2_refine_r1] {'class_weight': 5, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.11183597390493942 R=0.08310249307479224 P=0.17094017094017094 TP=60 FP=291 26.6s 
+[rf #9 2_refine_r1] {'class_weight': 10, 'max_depth': 16, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16743572841133816 R=0.17590027700831026 P=0.15974842767295597 TP=127 FP=668 32.5s 
+[rf #10 2_refine_r1] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16891891891891891 R=0.1731301939058172 P=0.16490765171503957 TP=125 FP=633 26.0s 
+rf refine r2 center={'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100}
+[rf #11 2_refine_r2] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'log2', 'n_estimators': 100} -> ok F1=0.12144212523719165 R=0.0886426592797784 P=0.1927710843373494 TP=64 FP=268 9.4s 
+[rf #12 2_refine_r2] {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 200} -> ok F1=0.16601307189542483 R=0.17590027700831026 P=0.15717821782178218 TP=127 FP=681 51.3s 
+[rf #13 2_refine_r2] {'class_weight': 20, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} -> ok F1=0.16162790697674417 R=0.1925207756232687 P=0.13927855711422846 TP=139 FP=859 24.8s 
+== rf best seq=4 {'class_weight': 10, 'max_depth': 12, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'n_estimators': 100} F1=0.16957928802588998
+all done

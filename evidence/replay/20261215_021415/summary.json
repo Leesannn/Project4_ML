@@ -1,0 +1,49 @@
+{
+  "api": "http://127.0.0.1:8000",
+  "model": {
+    "model": "bosch-l3-risk",
+    "alias": "champion",
+    "version": 1,
+    "run_id": "644d46f7aba142139e97240c6f4c3ee1",
+    "threshold": 0.5,
+    "loaded_at": "2026-12-15T02:14:09+00:00",
+    "last_error": null
+  },
+  "source": "/tmp/replay_demo",
+  "window": {
+    "start": 1356.08,
+    "end": null,
+    "parts": 10
+  },
+  "requests": 12,
+  "unexpected": 0,
+  "by_checkpoint": {
+    "prior_line_end": {
+      "parts": 4,
+      "alerts": 0,
+      "hold": 0,
+      "defects": 1,
+      "caught_defects": 0,
+      "false_alarms": 0,
+      "median_remaining_time_at_alert": null
+    },
+    "l3_entry": {
+      "parts": 4,
+      "alerts": 0,
+      "hold": 0,
+      "defects": 1,
+      "caught_defects": 0,
+      "false_alarms": 0,
+      "median_remaining_time_at_alert": null
+    },
+    "l3_mid": {
+      "parts": 4,
+      "alerts": 0,
+      "hold": 4,
+      "defects": 1,
+      "caught_defects": 0,
+      "false_alarms": 0,
+      "median_remaining_time_at_alert": null
+    }
+  }
+}

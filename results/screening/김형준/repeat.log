@@ -1,0 +1,26 @@
+[lr rep0] valF1=0.0404 R=0.0277 1.4s
+[lr rep1] valF1=0.0404 R=0.0277 1.3s
+[lr rep2] valF1=0.0404 R=0.0277 1.3s
+[lr rep3] valF1=0.0404 R=0.0277 1.3s
+[lr rep4] valF1=0.0404 R=0.0277 1.3s
+[hgb rep0] valF1=0.1679 R=0.1898 testF1=0.0932 17.4s
+[hgb rep1] valF1=0.1748 R=0.1925 testF1=0.0882 24.3s
+[hgb rep2] valF1=0.1736 R=0.1870 testF1=0.0861 24.6s
+[hgb rep3] valF1=0.1768 R=0.1939 testF1=0.0877 17.4s
+[hgb rep4] valF1=0.1599 R=0.1870 testF1=0.0983 23.5s
+[rf rep0] valF1=0.1649 R=0.1787 testF1=0.0896 26.4s
+[rf rep1] valF1=0.1706 R=0.1814 testF1=0.0894 26.6s
+[rf rep2] valF1=0.1636 R=0.1704 testF1=0.0841 26.4s
+[rf rep3] valF1=0.1705 R=0.1801 testF1=0.0889 26.1s
+[rf rep4] valF1=0.1666 R=0.1787 testF1=0.0892 26.2s
+[dt rep0] valF1=0.1682 R=0.1662 29.5s
+[dt rep1] valF1=0.1682 R=0.1662 29.4s
+[dt rep2] valF1=0.1682 R=0.1662 29.4s
+[dt rep3] valF1=0.1682 R=0.1662 29.4s
+[dt rep4] valF1=0.1682 R=0.1662 29.3s
+[et rep0] valF1=0.1661 R=0.1773 36.9s
+[et rep1] valF1=0.1657 R=0.1787 37.5s
+[et rep2] valF1=0.1633 R=0.1787 37.3s
+[et rep3] valF1=0.1638 R=0.1773 37.4s
+[et rep4] valF1=0.1667 R=0.1814 37.5s
+all done

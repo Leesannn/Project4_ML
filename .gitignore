@@ -1,17 +1,15 @@
-# Downloaded data and local run outputs
+# 원본 데이터(Kaggle train CSV)와 분석 캐시
 /data/
-/bosch_modeling/results/
-/bosch_modeling/extended_results/
-/bosch_modeling/run.log
-/bosch_modeling/extended_run.log
-/tmp/
-
-# Python and Jupyter
+# 실행 중 생기는 큰 파일: 분할 행렬, 학습된 모델, 전처리 통계
+*.npy
+*.npz
+*.joblib
+/results/screening/김형준/tune_stdout.log
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 .ipynb_checkpoints/
-
 # 운영 기능 로컬 실행 결과
 /logs/
 /evidence/

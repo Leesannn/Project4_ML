@@ -1,0 +1,113 @@
+[
+ {
+  "rank": 1,
+  "model": "hgb",
+  "seq": 10,
+  "params": {
+   "class_weight": 10,
+   "learning_rate": 0.1,
+   "max_leaf_nodes": 31,
+   "min_samples_leaf": 100,
+   "l2_regularization": 0.0,
+   "max_iter": 200
+  },
+  "val": {
+   "TP": 139,
+   "FN": 583,
+   "FP": 715,
+   "TN": 235196,
+   "notes": [],
+   "recall": 0.1925207756232687,
+   "precision": 0.16276346604215455,
+   "f1": 0.17639593908629442,
+   "fpr": 0.003030803989640161
+  }
+ },
+ {
+  "rank": 2,
+  "model": "rf",
+  "seq": 4,
+  "params": {
+   "class_weight": 10,
+   "max_depth": 12,
+   "min_samples_leaf": 20,
+   "max_features": "sqrt",
+   "n_estimators": 100
+  },
+  "val": {
+   "TP": 131,
+   "FN": 591,
+   "FP": 692,
+   "TN": 235219,
+   "notes": [],
+   "recall": 0.1814404432132964,
+   "precision": 0.1591737545565006,
+   "f1": 0.16957928802588998,
+   "fpr": 0.00293330959556782
+  }
+ },
+ {
+  "rank": 3,
+  "model": "dt",
+  "seq": 10,
+  "params": {
+   "class_weight": 3,
+   "max_depth": 6,
+   "min_samples_leaf": 50
+  },
+  "val": {
+   "TP": 120,
+   "FN": 602,
+   "FP": 585,
+   "TN": 235326,
+   "notes": [],
+   "recall": 0.16620498614958448,
+   "precision": 0.1702127659574468,
+   "f1": 0.16818500350385424,
+   "fpr": 0.0024797487187964953
+  }
+ },
+ {
+  "rank": 4,
+  "model": "et",
+  "seq": 10,
+  "params": {
+   "class_weight": 10,
+   "max_depth": 12,
+   "min_samples_leaf": 10,
+   "max_features": "sqrt",
+   "n_estimators": 100
+  },
+  "val": {
+   "TP": 127,
+   "FN": 595,
+   "FP": 671,
+   "TN": 235240,
+   "notes": [],
+   "recall": 0.17590027700831026,
+   "precision": 0.15914786967418545,
+   "f1": 0.16710526315789473,
+   "fpr": 0.0028442929748930743
+  }
+ },
+ {
+  "rank": 5,
+  "model": "lr",
+  "seq": 9,
+  "params": {
+   "class_weight": 1,
+   "C": 0.003
+  },
+  "val": {
+   "TP": 20,
+   "FN": 702,
+   "FP": 248,
+   "TN": 235663,
+   "notes": [],
+   "recall": 0.027700831024930747,
+   "precision": 0.07462686567164178,
+   "f1": 0.04040404040404041,
+   "fpr": 0.001051243901301762
+  }
+ }
+]

@@ -1,0 +1,50 @@
+{
+  "saved_models_re_evaluated": [
+    {
+      "artifact": "hist-10.joblib",
+      "sha256": "2dfca2486884219d330e79c371e5e46d4268a4b6e645131506e7de104919687a",
+      "input_columns": 968,
+      "contains_column_names": false,
+      "test": {
+        "tp": 81,
+        "fn": 887,
+        "fp": 864,
+        "tn": 234801,
+        "f1": 0.08468374281233665,
+        "recall": 0.08367768595041322,
+        "precision": 0.08571428571428572,
+        "fpr": 0.0036662211189612375,
+        "undefined": {}
+      }
+    },
+    {
+      "artifact": "forest-9.joblib",
+      "sha256": "e0bd44b49e845ca616f4acf25b340c48da1ece65d4ab5bc7a90b0c657b2402a7",
+      "input_columns": 968,
+      "contains_column_names": false,
+      "test": {
+        "tp": 76,
+        "fn": 892,
+        "fp": 779,
+        "tn": 234886,
+        "f1": 0.08337904552934723,
+        "recall": 0.07851239669421488,
+        "precision": 0.08888888888888889,
+        "fpr": 0.0033055396431375043,
+        "undefined": {}
+      }
+    }
+  ],
+  "train_fill_recomputed_and_matched": true,
+  "all_missing_columns": 0,
+  "retraining_smoke_test": {
+    "status": "passed",
+    "input": "synthetic CSVs",
+    "checked": [
+      "both model fits",
+      "temporal sorting and split sizes",
+      "Train-only forest fill",
+      "all-missing feature forest fallback"
+    ]
+  }
+}
