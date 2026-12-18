@@ -58,3 +58,31 @@ Airflow UI의 `bosch_model_training`에서 일시정지를 해제하고 **Trigge
 `bosch_pipeline_health`는 `bosch_training_data`와 `bosch_model_training`의 최근 실패, 오래 대기하거나 실행 중인 Run, 마지막 성공 Run을 조회합니다. 먼저 Airflow Connection `bosch_health_api`를 만듭니다. 로컬 Simple Auth 환경에서는 연결 유형을 HTTP로 지정하고, Host `127.0.0.1`, Schema `http`, Port `8080`, 그리고 두 DAG를 조회할 수 있는 계정의 Login과 Password를 입력합니다.
 
 `bosch_pipeline_health`를 수동 실행하면 최근 24시간의 실패와 15분 이상 정체된 Run을 확인합니다. 실행 화면에서 `lookback_hours`와 `stale_minutes`를 바꿀 수 있습니다. 태스크 로그와 XCom에 DAG·Run ID, 실패 태스크와 시도 번호, 확보된 배치 ID가 표시됩니다. 새 점검 기록은 `$AIRFLOW_HOME/bosch-pipeline-health/findings/`에 한 번만 저장되므로 같은 실패를 다시 확인해도 기존 파일을 유지합니다.
+
+## FastAPI 서빙 점검
+
+Airflow Connection `bosch_serving_api`를 `Generic` 유형으로 만듭니다. `Host`, `Schema`, `Port`에는 Airflow 태스크가 접속할 수 있는 FastAPI 주소를 넣습니다. 같은 WSL에서 [FastAPI](../serving/README_predict.md)를 8000번 포트에 실행했다면 `127.0.0.1`, `http`, `8000`을 각각 입력합니다.
+
+`bosch_fastapi_check`의 일시정지를 해제한 뒤 수동 실행합니다.
+
+1. `check_health`는 `GET /health`가 HTTP 200과 `status=ok`를 반환하는지 확인합니다. 실패하면 10초 후 한 번 더 시도합니다.
+2. `check_model`은 `GET /model`에서 기본 모델의 이름·버전·MLflow Run ID를 읽어 `/health`와 비교합니다. 예측 시험에서 기본 모델 외의 모델을 쓸 때는 `prediction_model`에 해당 Registry 모델 이름을 넣습니다.
+3. `check_prediction`은 `prediction_request`를 제출했을 때만 `POST /predict`를 한 번 호출합니다. 부품 번호, 예측 지점, 모델 버전, 위험 점수, 기준 점수와 `PASS`/`RECHECK` 판정을 비교합니다. 입력이 없으면 이 태스크만 `skipped`로 끝납니다. 모델과 예측 결과 요약은 태스크 로그와 XCom에서 확인할 수 있습니다.
+
+예측은 `HOLD`나 `RECHECK` 응답에 따라 알림을 보낼 수 있으므로, 아래 예시는 알림 웹훅을 비활성화한 검증용 FastAPI에 제출합니다. 예측 시험에는 재검사 기준 점수가 설정된 모델이 필요합니다.
+
+```json
+{
+  "prediction_request": {
+    "part_id": 1234,
+    "checkpoint": "l3_entry",
+    "cutoff": 1360.52,
+    "records": {
+      "L0_S0_D1": 1300.1,
+      "L0_S0_F0": 0.03
+    }
+  }
+}
+```
+
+사용할 수 있는 예측 지점은 [FastAPI 요청 계약](../serving/README_predict.md)의 `prior_line_end`, `l3_entry`, `l3_mid`입니다. 968열 HistGB 모델의 전체 Test 데이터 재평가는 이 API 점검과 별도로 수행합니다.
