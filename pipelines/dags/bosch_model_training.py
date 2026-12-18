@@ -106,9 +106,8 @@ def bosch_model_training():
         if result.returncode != 0:
             raise RuntimeError(f"Artifact verification failed in {output_dir}:\n{result.stderr.strip()}")
 
-        context = get_current_context()
         manifest = {
-            "run_id": context["ti"].run_id,
+            "run_id": get_current_context()["ti"].run_id,
             "training_try_number": trained["try_number"],
             "training_log": trained["training_log"],
             "numeric_csv": inputs["numeric_csv"],
@@ -117,9 +116,6 @@ def bosch_model_training():
             "feature_count": inputs["feature_count"],
             **json.loads(result.stdout),
         }
-        data_batch = (context["dag_run"].conf or {}).get("data_batch")
-        if data_batch is not None:
-            manifest["data_batch"] = data_batch
         manifest_path = output_dir / "manifest.json"
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output_dir, delete_on_close=False) as staged:
             json.dump(manifest, staged, ensure_ascii=False, indent=2)
