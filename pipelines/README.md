@@ -86,3 +86,13 @@ Airflow Connection `bosch_serving_api`를 `Generic` 유형으로 만듭니다. `
 ```
 
 사용할 수 있는 예측 지점은 [FastAPI 요청 계약](../serving/README_predict.md)의 `prior_line_end`, `l3_entry`, `l3_mid`입니다. 968열 HistGB 모델의 전체 Test 데이터 재평가는 이 API 점검과 별도로 수행합니다.
+
+## Evidently 리플레이 점검
+
+`bosch_drift_check`는 FastAPI에 시험 요청을 보내는 리플레이 Job 완료 후, 해당 리플레이의 **L3 진입 부품 전체**를 Evidently Job 한 번으로 점검합니다. Airflow에서 수동으로 실행합니다. 리플레이는 FastAPI 알림을 보낼 수 있으므로 알림 웹훅을 비활성화한 검증 환경에서 실행합니다.
+
+1. `run_replay`는 `monitoring` 네임스페이스에서 리플레이 Job을 실행합니다. 결과를 `/shared/feed/replay/airflow/<run_key>/<리플레이시각>/`에 저장합니다. `run_key`는 Airflow Run ID에서 계산합니다.
+2. `run_evidently`는 이번 Run 전용 리플레이 폴더를 읽어 이미 완료된 다른 리플레이가 섞이는 것을 막습니다. 결과는 `/shared/drift/airflow-runs/<run_key>/replay-runs/<리플레이시각>/latest_summary.json`과 `windows/l3_entry-full-replay/report.html`에 저장됩니다. 동일 Airflow Run의 재시도는 기존 Job 이름과 결과 경로를 재사용합니다.
+3. `read_drift_summary`는 결과 PVC를 읽기 전용으로 연결한 Pod에서 `latest_summary.json`을 읽고 XCom과 태스크 로그에 요약을 남깁니다. `findings`의 `normal`, `drift`, `missing`, `insufficient_data`로 결과를 확인합니다. 데이터 부족과 결측 알림은 함께 나올 수 있습니다. L3 진입 부품이 0건이면 Evidently가 요약 파일을 생성하지 않으므로 `no_l3_entries`와 `insufficient_data`를 기록합니다. 실행 오류나 대상 파일 불일치는 태스크 실패로 표시합니다.
+
+[Evidently 준비 절차](../monitoring/drift/README.md#쿠버네티스-job)에 따라 리플레이 입력, 기준 Parquet, 최신 이미지, PVC를 준비합니다. Airflow 환경에 Kubernetes provider를 설치하고 `kubernetes_default` Connection을 설정합니다. 연결 계정에 `monitoring`에서 Job 생성·상태 조회와 Pod 생성·조회·로그 읽기·삭제 권한이 필요합니다. `findings`는 점검 결과를 보고하며 재학습 시작은 라벨이 준비된 CSV를 받는 `bosch_training_data`에서 진행합니다.
