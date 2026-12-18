@@ -1,0 +1,37 @@
+{
+  "model": "RandomForestClassifier",
+  "checkpoint": "l3_entry",
+  "feature_count": 723,
+  "missing_value_policy": "native_nan",
+  "threshold": 0.5,
+  "hyperparameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": {
+      "0": 1,
+      "1": 18
+    },
+    "criterion": "gini",
+    "max_depth": 13,
+    "max_features": 40,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 17,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 80,
+    "n_jobs": 4,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "source_configuration": "pre-L3 Random Forest #03 with a fixed random seed",
+  "versions": {
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.4",
+    "joblib": "1.6.0"
+  }
+}
