@@ -222,9 +222,27 @@ def run(feed, reference_path, output, settings, run_id):
     return {"status": summary["status"], "window_id": window_id, "latest_summary": str(latest)}
 
 
+def latest_completed_replay(root: Path) -> Path | None:
+    for folder in sorted(root.glob("????????_??????"), reverse=True):
+        feed = folder / "replay.jsonl"
+        summary = folder / "summary.json"
+        if not feed.is_file() or not summary.is_file():
+            continue
+        try:
+            datetime.strptime(folder.name, "%Y%m%d_%H%M%S")
+            result = json.loads(summary.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            continue
+        if isinstance(result, dict) and type(result.get("requests")) is int:
+            return feed
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--feed", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--feed", type=Path, help="Path to a single JSON Lines feed")
+    source.add_argument("--replay-root", type=Path, help="Directory containing dated replay runs")
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("config.yaml"))
@@ -236,9 +254,17 @@ def main():
             or not 0 < settings["psi_threshold"] or not 0 <= settings["drift_share_threshold"] < 1
             or not 0 < settings["missing_increase_threshold_pp"] <= 100):
         parser.error("Invalid drift configuration.")
+    if args.replay_root is not None:
+        args.feed = latest_completed_replay(args.replay_root)
+        if args.feed is None:
+            print(json.dumps({"status": "waiting_for_replay", "replay_root": str(args.replay_root)}))
+            return
+        args.output = args.output / "replay-runs" / args.feed.parent.name
     args.output.mkdir(parents=True, exist_ok=True)
     with FileLock(str(args.output / ".check-drift.lock")):
         result = run(args.feed, args.reference, args.output, settings, args.run_id)
+    if args.replay_root is not None:
+        result["replay_file"] = str(args.feed)
     print(json.dumps(result, ensure_ascii=False))
 
 

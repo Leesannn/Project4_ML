@@ -23,8 +23,8 @@ spec:
                 fieldRef:
                   fieldPath: metadata.labels['batch.kubernetes.io/controller-uid']
           args:
-            - --feed
-            - /shared/feed/requests.jsonl
+            - --replay-root
+            - /shared/feed/replay
             - --reference
             - /shared/drift/reference/l3_entry.parquet
             - --output

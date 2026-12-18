@@ -183,6 +183,7 @@ def replay(events: list[dict], post, pause: float = 0.0) -> list[dict]:
                "sent_at": datetime.now().isoformat(timespec="seconds")}
         if r.status_code == 422:
             row["problems"] = body.get("problems")
+        row["records"] = req["records"]
         rows.append(row)
         print(f"[{i}/{len(events)}] t={e['alert_time']} 부품 {req['part_id']} {req['checkpoint']}: "
               f"{decision or r.status_code} {row['score'] if row['score'] is not None else ''}", flush=True)

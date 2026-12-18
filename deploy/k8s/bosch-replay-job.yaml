@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: bosch-replay-
+  namespace: monitoring
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: replay
+          image: bosch-replay:local
+          imagePullPolicy: Never
+          args:
+            - --requests-dir
+            - /shared/feed/input
+            - --api
+            - http://bosch-serving.serving.svc.cluster.local:8000
+            - --out
+            - /shared/feed/replay
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: feed
+              mountPath: /shared/feed
+      volumes:
+        - name: feed
+          persistentVolumeClaim:
+            claimName: evidently-feed

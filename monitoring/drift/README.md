@@ -62,11 +62,26 @@ Airflow는 `latest_summary.json`의 `window_id`, `status`, `drift_detected`, `mi
 
 ## 쿠버네티스 Job
 
-Docker Desktop에서 아래 명령으로 이미지를 만들고 `monitoring`의 일회성 Job을 실행할 수 있습니다.
+`monitoring`의 리플레이 Job은 FastAPI에 요청을 보내고 `evidently-feed` PVC의 `/shared/feed/replay/<실행시각>/`에 `replay.jsonl`과 `summary.json`을 저장합니다. Evidently Job은 같은 PVC를 읽기 전용으로 연결하고, 두 파일이 모두 있는 가장 최근 실행을 고릅니다. 저장이 완료된 실행이 없으면 `waiting_for_replay`를 출력합니다.
+
+Docker Desktop에서 저장소 루트 기준으로 이미지와 PVC를 준비합니다.
 
 ```powershell
+docker build -f .\tools\replay.Dockerfile -t bosch-replay:local .
 docker build -t bosch-evidently-drift:local .\monitoring\drift
+kubectl --context docker-desktop apply -f .\deploy\k8s\evidently-volumes.yaml
+```
+
+리플레이 Job을 시작하기 전에 `evidently-feed` PVC의 `/shared/feed/input`에 `expected.json`과 그 파일이 참조하는 `<case>__<checkpoint>.json` 요청을 준비합니다. 드리프트 검사까지 실행하려면 `records`가 포함된 서로 다른 L3 진입 부품 1,000건 이상이 필요합니다. `evidently-drift` PVC에는 `/shared/drift/reference/l3_entry.parquet`을 준비합니다.
+
+FastAPI 서비스가 준비되면 리플레이 Job을 생성합니다. 반환된 Job 이름으로 완료를 확인하고 Evidently Job을 실행합니다.
+
+```powershell
+$replayJob = kubectl --context docker-desktop create -f .\deploy\k8s\bosch-replay-job.yaml -o name
+if ($LASTEXITCODE -ne 0) { throw '리플레이 Job 생성에 실패했습니다.' }
+kubectl --context docker-desktop -n monitoring wait --for=condition=complete $replayJob --timeout=20m
+if ($LASTEXITCODE -ne 0) { throw '리플레이 Job 완료를 확인하지 못했습니다.' }
 kubectl --context docker-desktop create -f .\deploy\k8s\evidently-drift-job.yaml
 ```
 
-Job을 실행하려면 `monitoring`의 `evidently-feed` PVC에서 `/shared/feed/requests.jsonl`을 읽을 수 있고, `evidently-drift` PVC에 기준 파일 `/shared/drift/reference/l3_entry.parquet`이 준비돼 있어야 합니다. Airflow가 결과를 읽을 때도 같은 결과를 볼 수 있도록 네임스페이스 사이의 저장소 연결을 팀에서 맞춥니다.
+Evidently는 `/shared/drift/replay-runs/<실행시각>/latest_summary.json`에 해당 리플레이의 최신 결과를 저장합니다. Airflow에서 결과를 연결할 때는 리플레이 실행시각과 `window_id`를 함께 사용해 처리 여부를 판단합니다.
