@@ -1,6 +1,6 @@
 # Bosch L3 진입 드리프트 검사
 
-과거 학습 구간에서 기준 부품 2,000건을 고정하고, 리플레이의 새 L3 진입 부품을 겹치지 않게 1,000건씩 검사합니다. 한 번 실행하면 완료 가능한 다음 한 구간을 처리합니다.
+모델 학습 구간에서 뽑은 기준 부품 2,000건과 검사 대상 부품의 L3 진입 전 측정값을 비교합니다. `--replay-root`는 가장 최근에 저장이 완료된 리플레이 폴더에서 중복을 뺀 L3 진입 부품 전체를 한 번에 검사합니다. `--feed`로 데이터를 계속 추가하는 파일을 읽는 경우에는 1,000건씩 검사합니다.
 
 ## 로컬 실행
 
@@ -43,9 +43,9 @@ $trainEnd = Read-Host '학습 구간 종료 시각'
 
 `config.yaml`에 시연용 시작값을 모아 뒀습니다.
 
-- 과거와 최근 양쪽에 실제 측정값이 각각 100개 이상 있는 열에서 PSI를 계산합니다. PSI가 0.10 이상인 열의 비율이 30%를 초과하면 `drift_detected`를 기록합니다.
+- 학습 기준과 검사 대상 양쪽에 실제 측정값이 각각 100개 이상 있는 열에서 PSI를 계산합니다. PSI가 0.10 이상인 열의 비율이 30%를 초과하면 `drift_detected`를 기록합니다.
 - 스테이션별 결측률은 해당 스테이션 측정 열의 비어 있는 칸 비율입니다. 기준보다 5%p 이상 오른 스테이션이 있으면 `missing_alert`를 기록합니다.
-- 최근 부품이 1,000건에 못 미치면 `waiting`을 출력하고 최신 파일을 유지합니다. 한 구간을 모았지만 비교할 열이 없으면 요약의 `status`는 `insufficient_measurements`이고 `drift_share`는 `null`입니다. 이 경우에도 결측률은 계산합니다.
+- `--feed` 모드에서 신규 부품이 1,000건에 못 미치면 `waiting`을 출력하고 최신 파일을 유지합니다. 완료 폴더의 L3 진입 부품이 0건이면 `no_l3_entries`를 출력합니다. 부품은 있지만 비교할 열이 없으면 요약의 `status`는 `insufficient_measurements`이고 `drift_share`는 `null`입니다. 이 경우에도 결측률은 계산합니다.
 
 ```text
 data/drift/
@@ -72,7 +72,7 @@ docker build -t bosch-evidently-drift:local .\monitoring\drift
 kubectl --context docker-desktop apply -f .\deploy\k8s\evidently-volumes.yaml
 ```
 
-리플레이 Job을 시작하기 전에 `evidently-feed` PVC의 `/shared/feed/input`에 `expected.json`과 그 파일이 참조하는 `<case>__<checkpoint>.json` 요청을 준비합니다. 드리프트 검사까지 실행하려면 `records`가 포함된 서로 다른 L3 진입 부품 1,000건 이상이 필요합니다. `evidently-drift` PVC에는 `/shared/drift/reference/l3_entry.parquet`을 준비합니다.
+리플레이 Job을 시작하기 전에 `evidently-feed` PVC의 `/shared/feed/input`에 `expected.json`과 그 파일이 참조하는 `<case>__<checkpoint>.json` 요청을 준비합니다. `evidently-drift` PVC에는 `/shared/drift/reference/l3_entry.parquet`을 준비합니다.
 
 FastAPI 서비스가 준비되면 리플레이 Job을 생성합니다. 반환된 Job 이름으로 완료를 확인하고 Evidently Job을 실행합니다.
 
@@ -84,4 +84,4 @@ if ($LASTEXITCODE -ne 0) { throw '리플레이 Job 완료를 확인하지 못했
 kubectl --context docker-desktop create -f .\deploy\k8s\evidently-drift-job.yaml
 ```
 
-Evidently는 `/shared/drift/replay-runs/<실행시각>/latest_summary.json`에 해당 리플레이의 최신 결과를 저장합니다. Airflow에서 결과를 연결할 때는 리플레이 실행시각과 `window_id`를 함께 사용해 처리 여부를 판단합니다.
+Evidently는 `/shared/drift/replay-runs/<실행시각>/latest_summary.json`에 해당 리플레이의 결과를 저장합니다. 전체 검사 리포트는 같은 폴더의 `windows/l3_entry-full-replay/report.html`에 저장됩니다. 같은 리플레이 폴더로 다시 실행하면 기존 전체 검사 결과를 반환합니다. Airflow에서 결과를 연결할 때는 리플레이 실행시각과 `window_id`를 함께 사용해 처리 여부를 판단합니다.

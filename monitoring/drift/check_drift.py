@@ -1,4 +1,4 @@
-"""Compare one complete L3-entry window and publish the completed summary for Airflow."""
+"""Compare L3-entry measurements from a completed replay or a live feed window."""
 
 import argparse
 from contextlib import contextmanager
@@ -21,13 +21,13 @@ from prepare_reference import MEASUREMENT_COLUMN
 
 
 def read_window(feed, checkpoint, size, previous):
-    """Read one new window from an append-only stream, counting each part once."""
+    """Read a live feed window or, when size is None, a completed replay in full."""
     seen = set()
     rows = {}
     consumed = previous["window_number"] * size if previous else 0
     with feed.open(encoding="utf-8") as stream:
         for line_no, line in enumerate(stream, 1):
-            if not line.endswith("\n"):
+            if size is not None and not line.endswith("\n"):
                 break
             if not line.strip():
                 continue
@@ -48,7 +48,7 @@ def read_window(feed, checkpoint, size, previous):
                     raise ValueError("The feed order changed. Start a new output directory for a new feed.")
                 continue
             rows[part] = records
-            if len(rows) == size:
+            if size is not None and len(rows) == size:
                 break
     if len(seen) < consumed:
         raise ValueError("The feed is shorter than the last completed window. Check the feed path.")
@@ -127,10 +127,10 @@ def write_report(path, snapshot, summary):
     result = f"변화 감지 열 {summary['n_drifted_columns']}/{summary['n_compared_columns']}개 ({share:.1%})" if share is not None else "분포를 비교할 관측값이 부족합니다."
     overview = f"""<section style="font:16px system-ui,sans-serif;max-width:960px;margin:32px auto;padding:16px">
       <h1>Bosch L3 진입 드리프트 · {escape(summary['window_id'])}</h1>
-      <p>과거 {summary['reference_parts']:,}건 · 최근 {summary['n_parts']:,}건 · {result}</p>
+      <p>학습 기준 {summary['reference_parts']:,}건 · 검사 대상 {summary['n_parts']:,}건 · {result}</p>
       <h2>스테이션별 결측률</h2>
       <table cellpadding="8" style="border-collapse:collapse" border="1">
-        <thead><tr><th>스테이션</th><th>과거</th><th>최근</th><th>증감</th><th>결과</th></tr></thead>
+        <thead><tr><th>스테이션</th><th>학습 기준</th><th>검사 대상</th><th>증감</th><th>결과</th></tr></thead>
         <tbody>{''.join(rows)}</tbody>
       </table>
     </section>"""
@@ -164,22 +164,27 @@ def save_json(path, data):
         staged.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def run(feed, reference_path, output, settings, run_id):
+def run(feed, reference_path, output, settings, run_id, *, whole_replay=False):
     checkpoint = settings["checkpoint"]
-    size = settings["window_size"]
+    size = None if whole_replay else settings["window_size"]
     latest = output / "latest_summary.json"
     previous = json.loads(latest.read_text(encoding="utf-8")) if latest.exists() else None
+    if whole_replay and previous and previous.get("window_size") is not None:
+        # Keep legacy window reports and evaluate the completed replay from the beginning.
+        previous = None
     with reference_path.open("rb") as stream:
         reference_hash = file_digest(stream, "sha256").hexdigest()
     identity = {"checkpoint": checkpoint, "model_name": settings["model_name"],
                 "window_size": size, "reference_sha256": reference_hash}
     if previous and any(previous.get(key) != value for key, value in identity.items()):
         raise ValueError("Comparison settings or reference changed. Use a new output directory.")
+    if whole_replay and previous:
+        return {"status": previous["status"], "window_id": previous["window_id"], "latest_summary": str(latest)}
     if run_id and previous and previous.get("run_id") == run_id:
         return {"status": previous["status"], "window_id": previous["window_id"]}
 
     number = previous["window_number"] + 1 if previous else 1
-    window_id = f"{checkpoint}-{number:06d}"
+    window_id = f"{checkpoint}-full-replay" if whole_replay else f"{checkpoint}-{number:06d}"
     destination = output / "windows" / window_id
     history = destination / "summary.json"
     if history.exists():
@@ -191,7 +196,9 @@ def run(feed, reference_path, output, settings, run_id):
         return {"status": summary["status"], "window_id": window_id}
 
     rows = read_window(feed, checkpoint, size, previous)
-    if len(rows) < size:
+    if whole_replay and not rows:
+        return {"status": "no_l3_entries", "window_id": window_id, "received": 0}
+    if size is not None and len(rows) < size:
         return {"status": "waiting", "window_id": window_id, "received": len(rows), "required": size}
 
     reference = pd.read_parquet(reference_path)
@@ -249,12 +256,16 @@ def main():
     parser.add_argument("--run-id", default=os.getenv("BOSCH_DRIFT_RUN_ID"), help="Reuse the same ID when retrying a job")
     args = parser.parse_args()
     settings = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    if (settings["checkpoint"] != "l3_entry" or settings["reference_parts"] < 1 or settings["window_size"] < 1
-            or not 1 <= settings["min_observed_per_column"] <= min(settings["reference_parts"], settings["window_size"])
+    whole_replay = args.replay_root is not None
+    max_observations = settings["reference_parts"]
+    if not whole_replay:
+        max_observations = min(max_observations, settings["window_size"])
+    if (settings["checkpoint"] != "l3_entry"
+            or not 1 <= settings["min_observed_per_column"] <= max_observations
             or not 0 < settings["psi_threshold"] or not 0 <= settings["drift_share_threshold"] < 1
             or not 0 < settings["missing_increase_threshold_pp"] <= 100):
         parser.error("Invalid drift configuration.")
-    if args.replay_root is not None:
+    if whole_replay:
         args.feed = latest_completed_replay(args.replay_root)
         if args.feed is None:
             print(json.dumps({"status": "waiting_for_replay", "replay_root": str(args.replay_root)}))
@@ -262,8 +273,8 @@ def main():
         args.output = args.output / "replay-runs" / args.feed.parent.name
     args.output.mkdir(parents=True, exist_ok=True)
     with FileLock(str(args.output / ".check-drift.lock")):
-        result = run(args.feed, args.reference, args.output, settings, args.run_id)
-    if args.replay_root is not None:
+        result = run(args.feed, args.reference, args.output, settings, args.run_id, whole_replay=whole_replay)
+    if whole_replay:
         result["replay_file"] = str(args.feed)
     print(json.dumps(result, ensure_ascii=False))
 
