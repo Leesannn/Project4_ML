@@ -52,3 +52,9 @@ Airflow UI의 `bosch_model_training`에서 일시정지를 해제하고 **Trigge
 1. `prepare_training_batch`가 두 CSV의 헤더, 부품 `Id`의 중복과 일치 여부, 각 부품의 `Response` 값(`0` 또는 `1`)을 검사합니다. 준비가 끝난 CSV 사본과 건수·SHA-256은 `$AIRFLOW_HOME/bosch-training-batches/<batch_id>/`에 보관합니다. `AIRFLOW_HOME`의 기본 경로는 `~/airflow`입니다.
 2. `trigger_training`은 검증된 CSV 사본을 `bosch_model_training`에 전달하고 `batch__<batch_id>` Run을 생성합니다. 배치 ID는 두 CSV의 내용으로 계산합니다. 같은 내용의 파일을 다시 제출하면 `trigger_training`이 `skipped`로 끝나고 기존 학습 Run을 볼 수 있습니다. 학습이 실패했을 때는 Airflow에서 해당 학습 Run의 실패 태스크를 다시 실행합니다.
 3. 학습 Run의 `manifest.json`에서 `data_batch`를 확인하면 어떤 배치와 `batch_manifest.json`을 사용했는지 추적할 수 있습니다. 입력 오류는 준비 DAG의 로그에 남습니다.
+
+## 학습 파이프라인 상태 점검
+
+`bosch_pipeline_health`는 `bosch_training_data`와 `bosch_model_training`의 최근 실패, 오래 대기하거나 실행 중인 Run, 마지막 성공 Run을 조회합니다. 먼저 Airflow Connection `bosch_health_api`를 만듭니다. 로컬 Simple Auth 환경에서는 연결 유형을 HTTP로 지정하고, Host `127.0.0.1`, Schema `http`, Port `8080`, 그리고 두 DAG를 조회할 수 있는 계정의 Login과 Password를 입력합니다.
+
+`bosch_pipeline_health`를 수동 실행하면 최근 24시간의 실패와 15분 이상 정체된 Run을 확인합니다. 실행 화면에서 `lookback_hours`와 `stale_minutes`를 바꿀 수 있습니다. 태스크 로그와 XCom에 DAG·Run ID, 실패 태스크와 시도 번호, 확보된 배치 ID가 표시됩니다. 새 점검 기록은 `$AIRFLOW_HOME/bosch-pipeline-health/findings/`에 한 번만 저장되므로 같은 실패를 다시 확인해도 기존 파일을 유지합니다.
