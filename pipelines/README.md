@@ -96,3 +96,15 @@ Airflow Connection `bosch_serving_api`를 `Generic` 유형으로 만듭니다. `
 3. `read_drift_summary`는 결과 PVC를 읽기 전용으로 연결한 Pod에서 `latest_summary.json`을 읽고 XCom과 태스크 로그에 요약을 남깁니다. `findings`의 `normal`, `drift`, `missing`, `insufficient_data`로 결과를 확인합니다. 데이터 부족과 결측 알림은 함께 나올 수 있습니다. L3 진입 부품이 0건이면 Evidently가 요약 파일을 생성하지 않으므로 `no_l3_entries`와 `insufficient_data`를 기록합니다. 실행 오류나 대상 파일 불일치는 태스크 실패로 표시합니다.
 
 [Evidently 준비 절차](../monitoring/drift/README.md#쿠버네티스-job)에 따라 리플레이 입력, 기준 Parquet, 최신 이미지, PVC를 준비합니다. Airflow 환경에 Kubernetes provider를 설치하고 `kubernetes_default` Connection을 설정합니다. 연결 계정에 `monitoring`에서 Job 생성·상태 조회와 Pod 생성·조회·로그 읽기·삭제 권한이 필요합니다. `findings`는 점검 결과를 보고하며 재학습 시작은 라벨이 준비된 CSV를 받는 `bosch_training_data`에서 진행합니다.
+
+## MLflow Champion과 Challenger 평가
+
+`bosch_model_evaluation`은 전체 공정 968열 실험의 `bosch-f1-tuning`에 설정된 두 별칭을 읽고, 평가가 끝날 때까지 같은 모델 버전을 사용합니다. 공용 서버를 가리키도록 Airflow를 시작하는 셸에 `MLFLOW_TRACKING_URI`를 설정하고, 앞의 MLflow 환경 준비 절차에 따른 Python을 사용합니다.
+
+1. DAG의 일시정지를 해제한 뒤 수동 실행합니다. `numeric_csv`와 `date_csv`에는 정답 `Response`가 포함된 원본 `train_numeric.csv`와 `train_date.csv`의 절대 경로를 넣습니다.
+2. `resolve_model_pair`는 두 별칭의 버전과 MLflow Run ID를 고정합니다. `evaluate_same_test`는 마지막 유효 공정 시각과 부품 `Id`로 정렬한 60:20:20 분할에서 원래 [잠근 Test 구간](../results/top_two/histgb-10-rf-09-handoff/training/original_split.json)의 ID 해시를 확인합니다. 두 모델이 동일한 행을 예측하고, 각 모델에 저장된 전처리와 등록 시 기록한 판정 기준 `0.5`를 사용합니다.
+3. `check_promotion_criteria`는 Challenger의 F1 개선, Recall 하락 허용 범위, 추가 오탐 허용 건수를 각각 확인합니다. 기본값은 F1 개선 필수, Recall 하락 0, 오탐 증가 0입니다. 팀 기준을 적용하려면 실행 매개변수 `min_f1_gain`, `max_recall_drop`, `max_extra_false_positives`를 지정합니다. F1과 Recall 차이는 0~1 척도의 절대 차이입니다.
+
+판정은 마지막 태스크의 XCom과 `$AIRFLOW_HOME/bosch-model-evaluation/<run_key>/promotion-evaluation.json`에서 확인합니다. 보고서에는 모델 버전과 Run ID, 평가 데이터 해시, 혼동행렬, 지표 차이, 조건별 통과 여부가 담깁니다. `eligible=false`는 평가를 정상 완료했지만 승격 조건을 충족하지 못했다는 뜻입니다. 이 DAG는 승격 검토용 판단을 기록하며, 팀의 운영 승인 절차에서 `champion` 별칭을 변경합니다.
+
+이 Test 구간은 팀이 기존 실험 비교에 사용한 고정 구간입니다. 이후 모델로 같은 점수를 반복 비교할 수 있으며, 운영 승격을 확정할 때는 별도로 정답이 확보된 기간에서 성능을 확인합니다.
