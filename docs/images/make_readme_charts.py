@@ -1,5 +1,5 @@
 """README 차트 2개를 만든다. 값은 README 표와 각 팀원 결과 파일에서 옮긴 것.
-실행: python docs/images/make_readme_charts.py docs/images  (Pretendard 글꼴이 ~/Library/Fonts 에 있어야 함)
+실행: python docs/images/make_readme_charts.py docs/images  (Pretendard 글꼴이 ~/Library/Fonts 에 있어야 함)"""
 import sys
 from pathlib import Path
 import matplotlib
