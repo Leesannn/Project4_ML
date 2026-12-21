@@ -22,6 +22,71 @@ flowchart LR
     G -.->|"등록 예정"| F
 ```
 
+## 전체 관계도
+
+실험에서 나온 모델이 MLflow에 등록되고, 예측 API가 그 모델을 불러 판정하며, Airflow·Evidently·Prometheus·Grafana가 이 흐름을 점검하는 관계입니다. 실선은 지금 동작하는 연결, 점선은 아직 하지 않은 연결입니다.
+
+```mermaid
+flowchart LR
+    subgraph DATA["데이터"]
+        CSV["Kaggle 원본 CSV<br/>train_numeric · train_date"]
+        SPLIT["시간순 분할<br/>Train · Val · Test"]
+    end
+
+    subgraph EXP["실험 · experiments → results"]
+        S1["1차 비교<br/>팀원 5명 × 모델 5종"]
+        S2["2차 세부 튜닝<br/>HistGB · 랜덤포레스트"]
+        PRE["L3 진입 전<br/>HistGB #05 · NaN 랜덤포레스트"]
+        MID["L3 중간 지점<br/>HistGB #05"]
+    end
+
+    subgraph AF["Airflow · pipelines/dags"]
+        TD["bosch_training_data<br/>새 CSV 검사"]
+        TR["bosch_model_training<br/>재학습 · 검증 · 후보 등록"]
+        EV["bosch_model_evaluation<br/>champion·challenger 비교"]
+        DC["bosch_drift_check<br/>리플레이 후 드리프트 점검"]
+        FC["bosch_fastapi_check<br/>API 상태 점검"]
+    end
+
+    subgraph REG["MLflow Registry"]
+        R1["bosch-l3-risk<br/>champion v1 HistGB #05<br/>challenger v2 NaN 랜덤포레스트"]
+        R2["bosch-l3-mid-risk<br/>등록 예정"]
+    end
+
+    subgraph API["FastAPI 예측 API · serving"]
+        PR["POST /predict<br/>PASS · RECHECK"]
+        RL["POST /reload"]
+        MT["GET /metrics"]
+    end
+
+    subgraph MON["모니터링"]
+        RP["리플레이 Job<br/>Test 부품 재전송"]
+        EVD["Evidently<br/>드리프트 · 결측 점검"]
+        PROM["Prometheus<br/>ServiceMonitor 수집"]
+        GRA["Grafana 대시보드<br/>Airflow · Evidently · MLflow · FastAPI"]
+    end
+
+    CSV --> SPLIT --> S1 -->|"상위 2종"| S2 --> PRE -->|"같은 설정"| MID
+    PRE -->|"tools/mlflow 등록"| R1
+    MID -.->|"등록 예정"| R2
+    TD -->|"검사한 CSV 전달"| TR -->|"HistGB 후보 등록"| R1
+    EV -->|"승격 기준 확인"| R1
+    R1 -->|"@champion 로드"| PR
+    R2 -.-> PR
+    RL -->|"alias 바뀐 버전 다시 로드"| R1
+    FC --> PR
+    DC --> RP --> PR
+    RP --> EVD
+    MT --> PROM
+    EVD --> PROM
+    PROM --> GRA
+```
+
+- **실험 → MLflow**: 실험 결과 모델 파일(joblib)을 [tools/mlflow](tools/mlflow/)로 등록합니다. 판정 임계값은 태그 `recheck_threshold`로 함께 저장합니다.
+- **MLflow → 예측 API**: 예측 API는 `models:/<이름>@champion`을 불러옵니다. 판정 지점 `prior_line_end`·`l3_entry`는 `bosch-l3-risk`, `l3_mid`는 `bosch-l3-mid-risk`를 씁니다. `champion` 별칭을 바꾸고 `POST /reload`를 부르면 새 버전으로 바뀝니다([릴리스 검증](#l3-모델-릴리스-검증-리허설)).
+- **Airflow**: 새 CSV 검사 → 재학습·후보 등록, 등록된 두 버전 비교, 예측 API 상태 점검, 리플레이 후 드리프트 점검을 각각 DAG로 실행합니다([pipelines](pipelines/)).
+- **모니터링**: Prometheus가 예측 API의 `/metrics`와 Evidently 점검 결과, Airflow·MLflow 지표를 모아 Grafana 대시보드 하나에 보여 줍니다([deploy/k8s/app-monitoring](deploy/k8s/app-monitoring/)).
+
 ## 공통 평가 기준
 
 1차 비교와 2차 세부 튜닝은 [configs/evaluation.yaml](configs/evaluation.yaml)의 기준을 따릅니다. L3 진입 전·L3 중간 지점 실험은 입력 열과 분할이 조금 다르고, 재검사 기준 점수(Validation 상위 5%)를 따로 쓰므로 각 절에 적었습니다.
