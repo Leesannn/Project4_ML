@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bosch-serving
+  labels:
+    release: team-monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - serving
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bosch-serving
+  endpoints:
+    - port: http
+      path: /metrics

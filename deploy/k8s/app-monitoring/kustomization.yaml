@@ -4,6 +4,7 @@ namespace: monitoring
 resources:
   - airflow-servicemonitor.yaml
   - mlflow-servicemonitor.yaml
+  - fastapi-servicemonitor.yaml
   - evidently-exporter.yaml
 configMapGenerator:
   - name: bosch-evidently-exporter

@@ -22,7 +22,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: fastapi
-          image: bosch-serving:9d4c8f1
+          image: bosch-serving:a852cfe
           imagePullPolicy: Never
           ports:
             - name: http

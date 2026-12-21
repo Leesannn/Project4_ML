@@ -1,25 +1,61 @@
 {
   "uid": "bosch-airflow-evidently",
-  "title": "Bosch Airflow · Evidently · MLflow",
-  "tags": ["bosch", "airflow", "evidently", "mlflow"],
+  "title": "Bosch Airflow · Evidently · MLflow · FastAPI",
+  "tags": ["bosch", "airflow", "evidently", "mlflow", "fastapi"],
   "schemaVersion": 39,
   "refresh": "30s",
   "time": {"from": "now-6h", "to": "now"},
   "panels": [
     {
+      "id": 101,
+      "title": "Airflow",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1},
+      "panels": []
+    },
+    {
       "id": 1,
       "title": "Airflow 지표 수집 상태",
       "type": "stat",
-      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "gridPos": {"x": 0, "y": 1, "w": 6, "h": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "중단", "color": "red"}, "1": {"text": "수집 중", "color": "green"}}}]}, "overrides": []},
       "targets": [{"refId": "A", "expr": "up{namespace=\"airflow\",service=\"airflow-statsd\"}", "instant": true, "legendFormat": "Airflow"}]
     },
     {
+      "id": 4,
+      "title": "드리프트 점검 DAG의 태스크 완료 건수",
+      "description": "StatsD Exporter가 수집한 누적 건수입니다. 실패 뒤 재실행에 성공하면 양쪽에 집계됩니다.",
+      "type": "bargauge",
+      "gridPos": {"x": 6, "y": 1, "w": 9, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"decimals": 0, "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum(airflow_ti_finish_bosch_drift_check_run_replay_success) or vector(0)", "instant": true, "legendFormat": "리플레이 성공"}, {"refId": "B", "expr": "sum(airflow_ti_finish_bosch_drift_check_run_evidently_success) or vector(0)", "instant": true, "legendFormat": "Evidently 성공"}, {"refId": "C", "expr": "sum(airflow_ti_finish_bosch_drift_check_read_drift_summary_success) or vector(0)", "instant": true, "legendFormat": "요약 읽기 성공"}, {"refId": "D", "expr": "sum({__name__=~\"airflow_ti_finish_bosch_drift_check_.*_failed\"}) or vector(0)", "instant": true, "legendFormat": "태스크 실패"}]
+    },
+    {
+      "id": 5,
+      "title": "Airflow DAG 평균 소요 시간",
+      "description": "Airflow의 전체 DAG 실행을 성공과 실패로 나눠 표시합니다.",
+      "type": "timeseries",
+      "gridPos": {"x": 15, "y": 1, "w": 9, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum(airflow_dagrun_duration_success_sum) / sum(airflow_dagrun_duration_success_count)", "legendFormat": "성공"}, {"refId": "B", "expr": "sum(airflow_dagrun_duration_failed_sum) / sum(airflow_dagrun_duration_failed_count)", "legendFormat": "실패"}]
+    },
+    {
+      "id": 102,
+      "title": "Evidently (드리프트·결측 점검)",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {"x": 0, "y": 9, "w": 24, "h": 1},
+      "panels": []
+    },
+    {
       "id": 2,
       "title": "Evidently 지표 수집 상태",
       "type": "stat",
-      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "gridPos": {"x": 0, "y": 10, "w": 4, "h": 5},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "중단", "color": "red"}, "1": {"text": "수집 중", "color": "green"}}}]}, "overrides": []},
       "targets": [{"refId": "A", "expr": "up{namespace=\"monitoring\",service=\"bosch-evidently-exporter\"}", "instant": true, "legendFormat": "Evidently"}]
@@ -28,45 +64,35 @@
       "id": 3,
       "title": "마지막 Evidently 검사 이후 경과",
       "type": "stat",
-      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 4},
+      "gridPos": {"x": 4, "y": 10, "w": 5, "h": 5},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"unit": "s", "decimals": 0}, "overrides": []},
       "targets": [{"refId": "A", "expr": "time() - bosch_evidently_last_check_timestamp_seconds", "instant": true, "legendFormat": "마지막 검사"}]
     },
     {
-      "id": 4,
-      "title": "드리프트 점검 DAG의 태스크 완료 건수",
-      "description": "StatsD Exporter가 수집한 누적 건수입니다. 실패 뒤 재실행에 성공하면 양쪽에 집계됩니다.",
-      "type": "bargauge",
-      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "id": 8,
+      "title": "최신 드리프트·결측 경보",
+      "type": "stat",
+      "gridPos": {"x": 9, "y": 10, "w": 9, "h": 5},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "fieldConfig": {"defaults": {"decimals": 0, "min": 0}, "overrides": []},
-      "targets": [
-        {"refId": "A", "expr": "sum(airflow_ti_finish_bosch_drift_check_run_replay_success) or vector(0)", "instant": true, "legendFormat": "리플레이 성공"},
-        {"refId": "B", "expr": "sum(airflow_ti_finish_bosch_drift_check_run_evidently_success) or vector(0)", "instant": true, "legendFormat": "Evidently 성공"},
-        {"refId": "C", "expr": "sum(airflow_ti_finish_bosch_drift_check_read_drift_summary_success) or vector(0)", "instant": true, "legendFormat": "요약 읽기 성공"},
-        {"refId": "D", "expr": "sum({__name__=~\"airflow_ti_finish_bosch_drift_check_.*_failed\"}) or vector(0)", "instant": true, "legendFormat": "태스크 실패"}
-      ]
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "기준 이내", "color": "green"}, "1": {"text": "경보", "color": "red"}}}]}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "bosch_evidently_drift_detected", "instant": true, "legendFormat": "드리프트"}, {"refId": "B", "expr": "bosch_evidently_missing_alert", "instant": true, "legendFormat": "결측 증가"}]
     },
     {
-      "id": 5,
-      "title": "Airflow DAG 평균 소요 시간",
-      "description": "Airflow의 전체 DAG 실행을 성공과 실패로 나눠 표시합니다.",
-      "type": "timeseries",
-      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "id": 9,
+      "title": "결측률 경보가 발생한 스테이션 수",
+      "type": "stat",
+      "gridPos": {"x": 18, "y": 10, "w": 6, "h": 5},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
-      "targets": [
-        {"refId": "A", "expr": "sum(airflow_dagrun_duration_success_sum) / sum(airflow_dagrun_duration_success_count)", "legendFormat": "성공"},
-        {"refId": "B", "expr": "sum(airflow_dagrun_duration_failed_sum) / sum(airflow_dagrun_duration_failed_count)", "legendFormat": "실패"}
-      ]
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "bosch_evidently_missing_alert_stations", "instant": true, "legendFormat": "스테이션"}]
     },
     {
       "id": 6,
       "title": "센서 분포 변화 비율",
       "description": "마지막 완료 검사에서 분포가 바뀐 열의 비율입니다. 현재 팀 기준은 30%를 초과하면 경보입니다.",
       "type": "timeseries",
-      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 15, "w": 12, "h": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
       "targets": [{"refId": "A", "expr": "bosch_evidently_drift_share", "legendFormat": "드리프트 비율"}]
@@ -75,42 +101,24 @@
       "id": 7,
       "title": "최신 검사 건수와 센서 열",
       "type": "stat",
-      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 15, "w": 12, "h": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
-      "targets": [
-        {"refId": "A", "expr": "bosch_evidently_n_parts", "instant": true, "legendFormat": "검사 부품"},
-        {"refId": "B", "expr": "bosch_evidently_reference_parts", "instant": true, "legendFormat": "기준 부품"},
-        {"refId": "C", "expr": "bosch_evidently_n_compared_columns", "instant": true, "legendFormat": "비교한 열"},
-        {"refId": "D", "expr": "bosch_evidently_n_drifted_columns", "instant": true, "legendFormat": "변화 감지 열"}
-      ]
+      "targets": [{"refId": "A", "expr": "bosch_evidently_n_parts", "instant": true, "legendFormat": "검사 부품"}, {"refId": "B", "expr": "bosch_evidently_reference_parts", "instant": true, "legendFormat": "기준 부품"}, {"refId": "C", "expr": "bosch_evidently_n_compared_columns", "instant": true, "legendFormat": "비교한 열"}, {"refId": "D", "expr": "bosch_evidently_n_drifted_columns", "instant": true, "legendFormat": "변화 감지 열"}]
     },
     {
-      "id": 8,
-      "title": "최신 드리프트·결측 경보",
-      "type": "stat",
-      "gridPos": {"x": 0, "y": 20, "w": 12, "h": 6},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "기준 이내", "color": "green"}, "1": {"text": "경보", "color": "red"}}}]}, "overrides": []},
-      "targets": [
-        {"refId": "A", "expr": "bosch_evidently_drift_detected", "instant": true, "legendFormat": "드리프트"},
-        {"refId": "B", "expr": "bosch_evidently_missing_alert", "instant": true, "legendFormat": "결측 증가"}
-      ]
-    },
-    {
-      "id": 9,
-      "title": "결측률 경보가 발생한 스테이션 수",
-      "type": "stat",
-      "gridPos": {"x": 12, "y": 20, "w": 12, "h": 6},
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
-      "targets": [{"refId": "A", "expr": "bosch_evidently_missing_alert_stations", "instant": true, "legendFormat": "스테이션"}]
+      "id": 103,
+      "title": "MLflow",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {"x": 0, "y": 23, "w": 24, "h": 1},
+      "panels": []
     },
     {
       "id": 10,
       "title": "MLflow 지표 수집 상태",
       "type": "stat",
-      "gridPos": {"x": 0, "y": 26, "w": 6, "h": 4},
+      "gridPos": {"x": 0, "y": 24, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "중단", "color": "red"}, "1": {"text": "수집 중", "color": "green"}}}]}, "overrides": []},
       "targets": [{"refId": "A", "expr": "up{namespace=\"mlops\",service=\"mlflow\"}", "instant": true, "legendFormat": "MLflow"}]
@@ -119,7 +127,7 @@
       "id": 11,
       "title": "MLflow 5xx 오류 비율 (최근 5분)",
       "type": "stat",
-      "gridPos": {"x": 6, "y": 26, "w": 6, "h": 4},
+      "gridPos": {"x": 0, "y": 28, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 2}, "overrides": []},
       "targets": [{"refId": "A", "expr": "(sum(rate(mlflow_http_request_total{status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(mlflow_http_request_total[5m])), 1e-9)", "instant": true, "legendFormat": "5xx"}]
@@ -128,7 +136,7 @@
       "id": 12,
       "title": "MLflow 초당 요청 수 (상태 코드별)",
       "type": "timeseries",
-      "gridPos": {"x": 12, "y": 26, "w": 12, "h": 8},
+      "gridPos": {"x": 6, "y": 24, "w": 9, "h": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
       "targets": [{"refId": "A", "expr": "sum by (status) (rate(mlflow_http_request_total[5m]))", "legendFormat": "{{status}}"}]
@@ -137,10 +145,63 @@
       "id": 13,
       "title": "MLflow 평균 응답 시간",
       "type": "timeseries",
-      "gridPos": {"x": 0, "y": 30, "w": 12, "h": 4},
+      "gridPos": {"x": 15, "y": 24, "w": 9, "h": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
       "targets": [{"refId": "A", "expr": "sum(rate(mlflow_http_request_duration_seconds_sum[5m])) / sum(rate(mlflow_http_request_duration_seconds_count[5m]))", "legendFormat": "평균"}]
+    },
+    {
+      "id": 104,
+      "title": "FastAPI (예측 API)",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {"x": 0, "y": 32, "w": 24, "h": 1},
+      "panels": []
+    },
+    {
+      "id": 14,
+      "title": "FastAPI 지표 수집 상태",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 33, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "중단", "color": "red"}, "1": {"text": "수집 중", "color": "green"}}}]}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "up{namespace=\"serving\",service=\"bosch-serving\"}", "instant": true, "legendFormat": "FastAPI"}]
+    },
+    {
+      "id": 15,
+      "title": "FastAPI 5xx 오류 비율 (최근 5분)",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 37, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 2}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "(sum(rate(bosch_predict_requests_total{status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(bosch_predict_requests_total[5m])), 1e-9)", "instant": true, "legendFormat": "5xx"}]
+    },
+    {
+      "id": 16,
+      "title": "FastAPI 초당 예측 요청 수 (상태 코드별)",
+      "type": "timeseries",
+      "gridPos": {"x": 6, "y": 33, "w": 9, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (status) (rate(bosch_predict_requests_total[5m]))", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 17,
+      "title": "FastAPI 예측 응답 시간 95%",
+      "type": "timeseries",
+      "gridPos": {"x": 15, "y": 33, "w": 9, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(bosch_predict_request_duration_seconds_bucket[5m])))", "legendFormat": "p95"}]
+    },
+    {
+      "id": 18,
+      "title": "FastAPI 판정별 예측 건수 (최근 1시간)",
+      "type": "bargauge",
+      "gridPos": {"x": 0, "y": 41, "w": 24, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (decision) (increase(bosch_predict_requests_total{status=\"200\"}[1h]))", "instant": true, "legendFormat": "{{decision}}"}]
     }
   ]
 }
