@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bosch-evidently-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bosch-evidently-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bosch-evidently-exporter
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: exporter
+          image: bosch-evidently-drift:local
+          imagePullPolicy: Never
+          command: ["python", "/exporter/evidently_exporter.py"]
+          ports:
+            - name: metrics
+              containerPort: 9108
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: exporter
+              mountPath: /exporter
+              readOnly: true
+            - name: drift
+              mountPath: /shared/drift
+              readOnly: true
+      volumes:
+        - name: exporter
+          configMap:
+            name: bosch-evidently-exporter
+        - name: drift
+          persistentVolumeClaim:
+            claimName: evidently-drift
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bosch-evidently-exporter
+  labels:
+    app.kubernetes.io/name: bosch-evidently-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: bosch-evidently-exporter
+  ports:
+    - name: metrics
+      port: 9108
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bosch-evidently
+  labels:
+    release: team-monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bosch-evidently-exporter
+  endpoints:
+    - port: metrics
+      path: /metrics
