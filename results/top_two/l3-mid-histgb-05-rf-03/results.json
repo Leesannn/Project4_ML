@@ -1,0 +1,240 @@
+{
+  "used_columns": 875,
+  "split": {
+    "Train": {
+      "start": 0,
+      "stop": 708769,
+      "count": 708769,
+      "positive": 5179,
+      "first": 0.44,
+      "last": 1010.56,
+      "ids_sha256": "e979f6d0e04307b490444f253785ee2b62006aac94382b4a8165cb9750ccb668"
+    },
+    "Validation": {
+      "start": 708769,
+      "stop": 945025,
+      "count": 236256,
+      "positive": 721,
+      "first": 1010.56,
+      "last": 1359.99,
+      "ids_sha256": "50b1ab2d9c18f9568e4c93b97853a04cc961b8355e4bc5d3ba81aab029b8a937"
+    },
+    "Test": {
+      "start": 945025,
+      "stop": 1181282,
+      "count": 236257,
+      "positive": 964,
+      "first": 1359.99,
+      "last": 1718.47,
+      "ids_sha256": "d1bfeee33e8bce58a02851ac51d5454774df0296fbd0c834338d6ac680e53d39"
+    }
+  },
+  "seed": 42,
+  "rate": 0.05,
+  "sklearn": "1.9.1",
+  "models": {
+    "histgb": {
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 10
+        },
+        "learning_rate": 0.09,
+        "max_leaf_nodes": 38,
+        "min_samples_leaf": 80,
+        "l2_regularization": 0.3,
+        "max_iter": 180,
+        "random_state": 42
+      },
+      "fit_seconds": 50.3,
+      "fitted_iterations": 50,
+      "artifact": {
+        "filename": "histgb-l3-mid.joblib",
+        "sha256": "009575e456dbfeb23d976ba9667b2969625f22a598d0ca1bf67a0ecf68a8a863"
+      },
+      "recheck_threshold": 0.093341,
+      "Validation": {
+        "rows": 236256,
+        "positive": 721,
+        "at_0_5": {
+          "threshold": 0.5,
+          "flagged": 117,
+          "tp": 15,
+          "fp": 102,
+          "fn": 706,
+          "precision": 0.1282,
+          "recall": 0.0208,
+          "f1": 0.0358
+        },
+        "recheck": {
+          "threshold": 0.093341,
+          "flagged": 11813,
+          "tp": 159,
+          "fp": 11654,
+          "fn": 562,
+          "precision": 0.0135,
+          "recall": 0.2205,
+          "f1": 0.0254
+        },
+        "average_precision": 0.02013,
+        "roc_auc": 0.5603
+      },
+      "Test": {
+        "rows": 236257,
+        "positive": 964,
+        "at_0_5": {
+          "threshold": 0.5,
+          "flagged": 10,
+          "tp": 0,
+          "fp": 10,
+          "fn": 964,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "recheck": {
+          "threshold": 0.093341,
+          "flagged": 11197,
+          "tp": 124,
+          "fp": 11073,
+          "fn": 840,
+          "precision": 0.0111,
+          "recall": 0.1286,
+          "f1": 0.0204
+        },
+        "average_precision": 0.00743,
+        "roc_auc": 0.5655
+      }
+    },
+    "random_forest": {
+      "params": {
+        "class_weight": {
+          "0": 1,
+          "1": 18
+        },
+        "max_depth": 13,
+        "min_samples_leaf": 17,
+        "max_features": 40,
+        "n_estimators": 80,
+        "n_jobs": 4,
+        "random_state": 42
+      },
+      "fit_seconds": 62.1,
+      "fitted_iterations": null,
+      "artifact": {
+        "filename": "random_forest-l3-mid.joblib",
+        "sha256": "e4eff797c97e6c04a0eeec2c762976d3e86cca98dd0e7c1275ee971c0b27e175"
+      },
+      "recheck_threshold": 0.128048,
+      "Validation": {
+        "rows": 236256,
+        "positive": 721,
+        "at_0_5": {
+          "threshold": 0.5,
+          "flagged": 26,
+          "tp": 8,
+          "fp": 18,
+          "fn": 713,
+          "precision": 0.3077,
+          "recall": 0.0111,
+          "f1": 0.0214
+        },
+        "recheck": {
+          "threshold": 0.128048,
+          "flagged": 11813,
+          "tp": 166,
+          "fp": 11647,
+          "fn": 555,
+          "precision": 0.0141,
+          "recall": 0.2302,
+          "f1": 0.0265
+        },
+        "average_precision": 0.01369,
+        "roc_auc": 0.569
+      },
+      "Test": {
+        "rows": 236257,
+        "positive": 964,
+        "at_0_5": {
+          "threshold": 0.5,
+          "flagged": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 964,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "recheck": {
+          "threshold": 0.128048,
+          "flagged": 4464,
+          "tp": 84,
+          "fp": 4380,
+          "fn": 880,
+          "precision": 0.0188,
+          "recall": 0.0871,
+          "f1": 0.031
+        },
+        "average_precision": 0.00695,
+        "roc_auc": 0.5651
+      }
+    }
+  },
+  "l3_entry_reference": {
+    "model": "pre-l3 HistGB #05 (bosch-l3-risk v1 champion과 같은 설정·파일)",
+    "note": "이 모델의 학습 구간(L3 진입 시각 ~1010.67)은 여기 Validation 시작과 겹칠 수 있음",
+    "recheck_threshold": 0.100627,
+    "Validation": {
+      "rows": 236256,
+      "positive": 721,
+      "at_0_5": {
+        "threshold": 0.5,
+        "flagged": 44,
+        "tp": 12,
+        "fp": 32,
+        "fn": 709,
+        "precision": 0.2727,
+        "recall": 0.0166,
+        "f1": 0.0314
+      },
+      "recheck": {
+        "threshold": 0.100627,
+        "flagged": 11813,
+        "tp": 58,
+        "fp": 11755,
+        "fn": 663,
+        "precision": 0.0049,
+        "recall": 0.0804,
+        "f1": 0.0093
+      },
+      "average_precision": 0.01397,
+      "roc_auc": 0.5088
+    },
+    "Test": {
+      "rows": 236257,
+      "positive": 964,
+      "at_0_5": {
+        "threshold": 0.5,
+        "flagged": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 964,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "recheck": {
+        "threshold": 0.100627,
+        "flagged": 8824,
+        "tp": 31,
+        "fp": 8793,
+        "fn": 933,
+        "precision": 0.0035,
+        "recall": 0.0322,
+        "f1": 0.0063
+      },
+      "average_precision": 0.0042,
+      "roc_auc": 0.5081
+    }
+  }
+}
