@@ -88,13 +88,23 @@ def wait_for_job(batch, namespace: str, name: str, timeout: timedelta) -> None:
         time.sleep(POLL_SECONDS)
 
 
+def read_pod_log(core, namespace: str, pod_name: str) -> str:
+    # JSON 한 줄 전체를 Kubernetes 클라이언트가 Python 문자열 표현으로 바꾸지 않게 한다.
+    response = core.read_namespaced_pod_log(pod_name, namespace, _preload_content=False)
+    try:
+        return response.data.decode("utf-8")
+    finally:
+        response.close()
+        response.release_conn()
+
+
 def job_logs(core, namespace: str, name: str) -> str:
     pods = core.list_namespaced_pod(namespace, label_selector=f"job-name={name}").items
     succeeded = [pod for pod in pods if pod.status.phase == "Succeeded"]
     if not succeeded:
         raise RuntimeError(f"Job {namespace}/{name} completed, but its succeeded pod is no longer available.")
     pod = max(succeeded, key=lambda item: item.metadata.creation_timestamp)
-    return core.read_namespaced_pod_log(pod.metadata.name, namespace)
+    return read_pod_log(core, namespace, pod.metadata.name)
 
 
 def last_json_line(text: str, source: str) -> dict:
@@ -265,7 +275,7 @@ def bosch_drift_check():
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"Pod {namespace}/{name} did not finish reading the summary.")
             time.sleep(POLL_SECONDS)
-        logs = core.read_namespaced_pod_log(name, namespace)
+        logs = read_pod_log(core, namespace, name)
         if phase == "Failed":
             raise RuntimeError(f"Pod {namespace}/{name} could not read the drift summary:\n{logs.strip()}")
         report = summarize_drift(checked, last_json_line(logs, f"Pod {name}"))
