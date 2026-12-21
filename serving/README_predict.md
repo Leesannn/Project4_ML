@@ -88,3 +88,19 @@ python -m tools.replay --data-dir <원본 CSV 폴더> --parts 200 --pause 0.2
 python -m tools.replay --data-dir <원본 CSV 폴더> --split test --start 0 --parts 1000
 ```
 결과는 `evidence/replay/<시각>/replay.jsonl`, `summary.json`(지점별 경보 수, HOLD 수, 잡은 불량, 경보 뒤 남은 시간 중앙값). 시험: `python -m pytest tests/test_replay.py -q`
+
+## Prometheus 지표 `/metrics`
+`uvicorn serving.app:app --port 8000` 하나로 `GET /metrics`도 같이 열립니다(`serving/metrics.py`, `predict.router`에 붙어 있어 `app.py` 수정 없음). 쿠버네티스 Service 포트 이름은 `http`(8000)입니다.
+
+| 지표 | 뜻 |
+|---|---|
+| `bosch_predict_requests_total{status, decision}` | `/predict` 요청 수. `status`=HTTP 코드(200·422·503·500), `decision`=RECHECK·PASS·HOLD·none |
+| `bosch_predict_request_duration_seconds{status}` | `/predict` 응답 시간 히스토그램 (`_bucket`, `_sum`, `_count`) |
+
+PromQL 예
+```
+sum(rate(bosch_predict_requests_total[5m]))                                                     # 초당 요청 수
+sum(rate(bosch_predict_requests_total{status=~"5.."}[5m])) / sum(rate(bosch_predict_requests_total[5m]))  # 5xx 비율
+sum(increase(bosch_predict_requests_total{status=~"4..|5.."}[1h]))                              # 1시간 HTTP 오류 건수
+histogram_quantile(0.95, sum by (le) (rate(bosch_predict_request_duration_seconds_bucket[5m])))  # 응답 시간 95%
+```
