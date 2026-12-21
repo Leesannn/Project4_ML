@@ -8,6 +8,15 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | 2차 세부 튜닝 | 상위 2종(HistGB·랜덤포레스트)을 모델당 10개 조합으로 다시 튜닝 | [experiments/top_two](experiments/top_two/) · [results/top_two/histgb-10-rf-09-handoff](results/top_two/histgb-10-rf-09-handoff/) |
 | L3 진입 전 실험 | L3 공정에 들어가기 전 측정값만으로 같은 두 모델을 학습 | [experiments/top_two/pre_l3](experiments/top_two/pre_l3/) |
 
+```mermaid
+flowchart LR
+    A["원본 CSV<br/>numeric + date"] --> B["시간순 분할<br/>Train 60 · Val 20 · Test 20"]
+    B --> C["1차 비교<br/>팀원 5명 × 모델 5종"]
+    C -->|"상위 2종"| D["2차 세부 튜닝<br/>HistGB · 랜덤포레스트"]
+    D --> E["L3 진입 전 실험<br/>L0~L2 열 723개"]
+    D --> F["예측 API · MLflow<br/>serving/"]
+```
+
 ## 공통 평가 기준
 
 모든 실험은 [configs/evaluation.yaml](configs/evaluation.yaml)의 기준을 따릅니다.
@@ -38,6 +47,8 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | [황유민](experiments/screening/황유민/) | **0.1266** (1) | **0.1176** (2) | 0.0995 (3) | 0.0109 (5) | 0.0216 (4) | 28 |
 | [이종연](experiments/screening/이종연/) | **0.1628** (2) | **0.1674** (1) | 0.1098 (5) | 0.1603 (3) | 0.1490 (4) | 25 |
 
+![모델별 Validation 불량 F1, 팀원 실험 다섯 개](docs/images/screening_val_f1.png)
+
 1·2위 모델의 최종 **Test 불량 F1**입니다.
 
 | 실험 | HistGB | 랜덤포레스트 | 보고서 |
@@ -47,6 +58,8 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | 설호현 | 0.0764 | 0.0918 | [PDF](reports/설호현/제조데이터_재현율_모델비교%28설호현%29.pdf) |
 | 황유민 | 0.0748 | 0.0676 | [PDF](reports/황유민/제조데이터_F1_모델비교_유민.pdf) |
 | 이종연 | 0.0993 | 0.0862 | [PDF](reports/이종연/제조데이터_재현율_모델비교.pdf) |
+
+![1·2위 모델과 2차 세부 튜닝 모델의 Validation·Test 불량 F1](docs/images/val_vs_test_f1.png)
 
 **정리**
 
@@ -77,8 +90,11 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 | HistGB #05 | 0.0313 | 0.0000 | 0 / 965 |
 | 랜덤포레스트 #03 | 0.0265 | 0.0000 | 0 / 965 |
 | 랜덤포레스트 #03, 결측 그대로 | 0.0258 | 0.0000 | 0 / 965 |
+| 랜덤포레스트 #03, 결측 그대로 · 시드 없음 | 미평가 | 미평가 | — |
 
-임계값 0.5에서는 세 모델 모두 Test의 모든 부품을 정상으로 판정했습니다. L3 진입 전 정보만으로는 이 기준에서 불량을 가려내지 못했습니다. [실험 안내](experiments/top_two/pre_l3/) · [결측 유지 재학습](experiments/top_two/pre_l3/rf_nan/) · [튜닝 보고서](reports/top_two/L3_진입전_불량예측_F1_튜닝.pdf)
+마지막 줄은 같은 설정을 시드 없이 다시 학습한 모델로, 모델 파일만 저장했고 성능 평가와 MLflow 등록은 아직 하지 않았습니다([기록](results/top_two/pre-l3-rf-nan-unseeded/)).
+
+임계값 0.5에서는 평가한 세 모델 모두 Test의 모든 부품을 정상으로 판정했습니다. L3 진입 전 정보만으로는 이 기준에서 불량을 가려내지 못했습니다. [실험 안내](experiments/top_two/pre_l3/) · [결측 유지 재학습](experiments/top_two/pre_l3/rf_nan/) · [튜닝 보고서](reports/top_two/L3_진입전_불량예측_F1_튜닝.pdf)
 
 ## 결론과 다음 단계
 
@@ -109,6 +125,7 @@ results/
   screening/<이름>/            1차 후보 기록·순위·Test 결과
   top_two/                     2차·L3 진입 전 결과와 모델 파일
 reports/<이름>/, reports/top_two/   결과 PDF
+docs/images/                   README 차트와 생성 스크립트
 ```
 
 각 실험 폴더의 README에 실행 방법이 있습니다. 원본 CSV는 용량이 커서 저장소에 없습니다. Kaggle에서 받아 실험별 안내에 맞는 경로를 지정하세요. 분할 행렬과 학습 중간 파일은 Git에서 제외되는 `data/` 또는 각 실험의 작업 폴더에 만들어집니다.
