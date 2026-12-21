@@ -21,6 +21,15 @@ REQUESTS = Counter("bosch_predict_requests", "/predict 요청 수 (HTTP 코드·
 DURATION = Histogram("bosch_predict_request_duration_seconds", "/predict 응답 시간(초)", ["status"],
                      buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0))
 
+# Prometheus가 첫 요청부터 증가량을 셀 수 있도록 라벨 조합을 0으로 미리 만든다.
+# (처음 생긴 값이 0이 아닌 988 같은 수로 시작하면 rate·increase 가 그만큼을 놓친다. 재시작 때마다 같은 문제.)
+for _decision in ("PASS", "RECHECK", "HOLD"):
+    REQUESTS.labels(status="200", decision=_decision)
+for _status in ("422", "503", "500"):
+    REQUESTS.labels(status=_status, decision="none")
+for _status in ("200", "422", "503", "500"):
+    DURATION.labels(status=_status)
+
 
 def observe(status: int, decision: str | None, seconds: float) -> None:
     REQUESTS.labels(status=str(status), decision=decision or "none").inc()

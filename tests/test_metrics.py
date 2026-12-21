@@ -50,3 +50,14 @@ def test_metrics_request_itself_is_not_counted(client):
     total = sum(count(s, d) for s in ("200", "422", "503") for d in ("RECHECK", "PASS", "HOLD", "none"))
     client.get("/metrics")
     assert sum(count(s, d) for s in ("200", "422", "503") for d in ("RECHECK", "PASS", "HOLD", "none")) == total
+
+
+def test_label_combinations_exist_from_start():
+    """요청이 오기 전부터 라벨 조합이 0으로 있어야 Prometheus 가 첫 증가량을 센다(황유민 님 요청)."""
+    for decision in ("PASS", "RECHECK", "HOLD"):
+        assert REGISTRY.get_sample_value("bosch_predict_requests_total", {"status": "200", "decision": decision}) is not None
+    for status in ("422", "503", "500"):
+        assert REGISTRY.get_sample_value("bosch_predict_requests_total", {"status": status, "decision": "none"}) is not None
+    for status in ("200", "422", "503", "500"):
+        assert duration_count(status) is not None
+        assert REGISTRY.get_sample_value("bosch_predict_request_duration_seconds_count", {"status": status}) is not None
