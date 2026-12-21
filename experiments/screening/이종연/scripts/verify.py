@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 
-ARCHIVE = Path(__file__).resolve().parents[1] / 'results'
+ARCHIVE = Path(__file__).resolve().parents[4] / 'results' / 'screening' / '이종연'
 
 
 def read(directory, name):
