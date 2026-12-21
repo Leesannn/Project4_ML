@@ -1,0 +1,427 @@
+{
+  "scope": "isolated local Airflow, MLflow SQLite Registry, FastAPI, and actual Evidently CLI",
+  "source_repository_commit": "50f21ff",
+  "kubernetes_execution": false,
+  "airflow": {
+    "dag_id": "bosch_l3_release_demo",
+    "run_id": "manual__l3_release_demo_20261221T023524Z",
+    "state": "success",
+    "start_date": "2026-12-21T02:36:37.860078Z",
+    "end_date": "2026-12-21T02:37:45.677881Z"
+  },
+  "source_registry_aliases_before": {
+    "challenger": "2",
+    "champion": "1"
+  },
+  "source_registry_aliases_after": {
+    "challenger": "2",
+    "champion": "1"
+  },
+  "local_champion_after": "1",
+  "test_cohort": {
+    "start": 946526,
+    "stop": 1183158,
+    "count": 236632,
+    "positive": 965,
+    "first": 1360.8,
+    "last": 1718.43,
+    "ids_sha256": "088f00e1b028f3a600b5f85712a3f195a81858fef40f802bf72183be2fe8f801"
+  },
+  "replay_cohort": {
+    "parts": 1000,
+    "checkpoint": "l3_entry",
+    "requests_sha256": "404c5b14def348201708edcd2067d94ea79ac2d4bf71440b23debf608f2ae154",
+    "reference_parts": 2000,
+    "reference_sha256": "194af94a80bc69ab68c23fd9418ee04c63b78d8aea8c8ed8a977c962a8e88cef"
+  },
+  "stages": [
+    {
+      "airflow_task_id": "register_candidates",
+      "airflow_task_try_number": 1,
+      "stage": "register",
+      "recorded_at_utc": "2026-12-21T02:35:52.929215Z",
+      "airflow_run_id": "manual__l3_release_demo_20261221T023524Z",
+      "mlflow_event_run_id": "b1b25370661e409f8ffb5a8db4ecbb18",
+      "active_registry_version": "1",
+      "active_model_mlflow_run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+      "registry_versions": {
+        "incumbent": {
+          "version": "1",
+          "mlflow_run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+          "source": {
+            "source_version": "1",
+            "source_mlflow_run_id": "cccfccdd156b48d38242c4502e2d56d3",
+            "threshold": 0.100595,
+            "estimator": "HistGradientBoostingClassifier",
+            "schema_sha256": "cace2db40bc0d904493a348e76d54496a23f472b4e31dd6aa1b67234f456a37f"
+          },
+          "threshold": 0.100595,
+          "test_metrics": {
+            "tp": 31,
+            "fp": 8816,
+            "fn": 934,
+            "tn": 226851,
+            "f1": 0.006318793314309009,
+            "recall": 0.03212435233160622,
+            "recheck": 8847
+          },
+          "validation_metrics": {
+            "tp": 58,
+            "fp": 11782,
+            "fn": 665,
+            "tn": 224127,
+            "f1": 0.009233463344742497,
+            "recall": 0.08022130013831259,
+            "recheck": 11840
+          },
+          "variant": "registered",
+          "role": "champion",
+          "purpose": "incumbent"
+        },
+        "held_candidate": {
+          "version": "2",
+          "mlflow_run_id": "e9f97b2ba18c4c1991bebe00718020fe",
+          "source": {
+            "source_version": "2",
+            "source_mlflow_run_id": "39ce71436ed3427da1f0f7446fa1206e",
+            "threshold": 0.133675,
+            "estimator": "RandomForestClassifier",
+            "schema_sha256": "cace2db40bc0d904493a348e76d54496a23f472b4e31dd6aa1b67234f456a37f"
+          },
+          "threshold": 0.133675,
+          "test_metrics": {
+            "tp": 17,
+            "fp": 3175,
+            "fn": 948,
+            "tn": 232492,
+            "f1": 0.008178975222516238,
+            "recall": 0.017616580310880828,
+            "recheck": 3192
+          },
+          "validation_metrics": {
+            "tp": 58,
+            "fp": 11774,
+            "fn": 665,
+            "tn": 224135,
+            "f1": 0.009239346873755477,
+            "recall": 0.08022130013831259,
+            "recheck": 11832
+          },
+          "variant": "registered",
+          "role": "challenger",
+          "purpose": "candidate_negative"
+        },
+        "release_candidate": {
+          "version": "3",
+          "mlflow_run_id": "3ce302ce8def4b258fe44d003c0d1e3e",
+          "source": {
+            "source_version": "1",
+            "source_mlflow_run_id": "cccfccdd156b48d38242c4502e2d56d3",
+            "threshold": 0.100595,
+            "estimator": "HistGradientBoostingClassifier",
+            "schema_sha256": "cace2db40bc0d904493a348e76d54496a23f472b4e31dd6aa1b67234f456a37f"
+          },
+          "threshold": 0.100595,
+          "test_metrics": {
+            "tp": 31,
+            "fp": 8816,
+            "fn": 934,
+            "tn": 226851,
+            "f1": 0.006318793314309009,
+            "recall": 0.03212435233160622,
+            "recheck": 8847
+          },
+          "validation_metrics": {
+            "tp": 58,
+            "fp": 11782,
+            "fn": 665,
+            "tn": 224127,
+            "f1": 0.009233463344742497,
+            "recall": 0.08022130013831259,
+            "recheck": 11840
+          },
+          "variant": "registered",
+          "role": "champion",
+          "purpose": "candidate_release"
+        },
+        "release_kind": "repackaged_incumbent"
+      },
+      "reload": {
+        "previous_version": null,
+        "version": 1,
+        "changed": true,
+        "run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+        "loaded_at": "2026-12-21T02:35:35+00:00"
+      },
+      "fastapi": {
+        "model": {
+          "model": "bosch-l3-risk",
+          "alias": "champion",
+          "version": 1,
+          "run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+          "threshold": 0.100595,
+          "loaded_at": "2026-12-21T02:35:35+00:00"
+        },
+        "requests": 1000,
+        "status_200": 1000,
+        "model_versions": [
+          1
+        ],
+        "decisions": {
+          "PASS": 959,
+          "RECHECK": 41
+        }
+      },
+      "evidently": {
+        "status": "completed",
+        "window_id": "l3_entry-full-replay",
+        "n_parts": 1000,
+        "drift_detected": true,
+        "drift_share": 0.746031746031746,
+        "missing_alert": true,
+        "n_compared_columns": 126,
+        "n_drifted_columns": 94,
+        "missing_alert_stations": [
+          "L2_S26",
+          "L2_S27"
+        ],
+        "summary_path": "observations/register/drift/replay-runs/20261221_023535/latest_summary.json",
+        "report_path": "observations/register/drift/replay-runs/20261221_023535/windows/l3_entry-full-replay/report.html"
+      }
+    },
+    {
+      "airflow_task_id": "hold_rejected_candidate",
+      "airflow_task_try_number": 2,
+      "stage": "hold",
+      "recorded_at_utc": "2026-12-21T02:36:57.703743Z",
+      "airflow_run_id": "manual__l3_release_demo_20261221T023524Z",
+      "mlflow_event_run_id": "920f2be370674e72822b556beab4ca9e",
+      "active_registry_version": "1",
+      "active_model_mlflow_run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+      "candidate": {
+        "version": "2",
+        "mlflow_run_id": "e9f97b2ba18c4c1991bebe00718020fe",
+        "source": {
+          "source_version": "2",
+          "source_mlflow_run_id": "39ce71436ed3427da1f0f7446fa1206e",
+          "threshold": 0.133675,
+          "estimator": "RandomForestClassifier",
+          "schema_sha256": "cace2db40bc0d904493a348e76d54496a23f472b4e31dd6aa1b67234f456a37f"
+        },
+        "threshold": 0.133675,
+        "test_metrics": {
+          "tp": 17,
+          "fp": 3175,
+          "fn": 948,
+          "tn": 232492,
+          "f1": 0.008178975222516238,
+          "recall": 0.017616580310880828,
+          "recheck": 3192
+        },
+        "validation_metrics": {
+          "tp": 58,
+          "fp": 11774,
+          "fn": 665,
+          "tn": 224135,
+          "f1": 0.009239346873755477,
+          "recall": 0.08022130013831259,
+          "recheck": 11832
+        },
+        "variant": "registered",
+        "role": "challenger",
+        "purpose": "candidate_negative"
+      },
+      "eligible": false,
+      "checks": {
+        "f1_maintained": true,
+        "recall_maintained": false,
+        "fp_not_increased": true
+      },
+      "fastapi": {
+        "model": {
+          "model": "bosch-l3-risk",
+          "alias": "champion",
+          "version": 1,
+          "run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+          "threshold": 0.100595,
+          "loaded_at": "2026-12-21T02:35:35+00:00"
+        },
+        "requests": 1000,
+        "status_200": 1000,
+        "model_versions": [
+          1
+        ],
+        "decisions": {
+          "PASS": 959,
+          "RECHECK": 41
+        }
+      },
+      "evidently": {
+        "status": "completed",
+        "window_id": "l3_entry-full-replay",
+        "n_parts": 1000,
+        "drift_detected": true,
+        "drift_share": 0.746031746031746,
+        "missing_alert": true,
+        "n_compared_columns": 126,
+        "n_drifted_columns": 94,
+        "missing_alert_stations": [
+          "L2_S26",
+          "L2_S27"
+        ],
+        "summary_path": "observations/hold/drift/replay-runs/20261221_023645/latest_summary.json",
+        "report_path": "observations/hold/drift/replay-runs/20261221_023645/windows/l3_entry-full-replay/report.html"
+      }
+    },
+    {
+      "airflow_task_id": "promote_approved_version",
+      "airflow_task_try_number": 1,
+      "stage": "promote",
+      "recorded_at_utc": "2026-12-21T02:37:18.268838Z",
+      "airflow_run_id": "manual__l3_release_demo_20261221T023524Z",
+      "mlflow_event_run_id": "34ff7ba728604188aa1c6704d6f765ba",
+      "active_registry_version": "3",
+      "active_model_mlflow_run_id": "3ce302ce8def4b258fe44d003c0d1e3e",
+      "candidate": {
+        "version": "3",
+        "mlflow_run_id": "3ce302ce8def4b258fe44d003c0d1e3e",
+        "source": {
+          "source_version": "1",
+          "source_mlflow_run_id": "cccfccdd156b48d38242c4502e2d56d3",
+          "threshold": 0.100595,
+          "estimator": "HistGradientBoostingClassifier",
+          "schema_sha256": "cace2db40bc0d904493a348e76d54496a23f472b4e31dd6aa1b67234f456a37f"
+        },
+        "threshold": 0.100595,
+        "test_metrics": {
+          "tp": 31,
+          "fp": 8816,
+          "fn": 934,
+          "tn": 226851,
+          "f1": 0.006318793314309009,
+          "recall": 0.03212435233160622,
+          "recheck": 8847
+        },
+        "validation_metrics": {
+          "tp": 58,
+          "fp": 11782,
+          "fn": 665,
+          "tn": 224127,
+          "f1": 0.009233463344742497,
+          "recall": 0.08022130013831259,
+          "recheck": 11840
+        },
+        "variant": "registered",
+        "role": "champion",
+        "purpose": "candidate_release"
+      },
+      "eligible": true,
+      "checks": {
+        "f1_maintained": true,
+        "recall_maintained": true,
+        "fp_not_increased": true
+      },
+      "approval": {
+        "scope": "local rehearsal",
+        "source": "manual Airflow trigger parameter approve_demo",
+        "timestamp_utc": "2026-12-21T02:37:00.936952Z"
+      },
+      "reload": {
+        "previous_version": 1,
+        "version": 3,
+        "changed": true,
+        "run_id": "3ce302ce8def4b258fe44d003c0d1e3e",
+        "loaded_at": "2026-12-21T02:37:01+00:00"
+      },
+      "fastapi": {
+        "model": {
+          "model": "bosch-l3-risk",
+          "alias": "champion",
+          "version": 3,
+          "run_id": "3ce302ce8def4b258fe44d003c0d1e3e",
+          "threshold": 0.100595,
+          "loaded_at": "2026-12-21T02:37:01+00:00"
+        },
+        "requests": 1000,
+        "status_200": 1000,
+        "model_versions": [
+          3
+        ],
+        "decisions": {
+          "PASS": 959,
+          "RECHECK": 41
+        }
+      },
+      "evidently": {
+        "status": "completed",
+        "window_id": "l3_entry-full-replay",
+        "n_parts": 1000,
+        "drift_detected": true,
+        "drift_share": 0.746031746031746,
+        "missing_alert": true,
+        "n_compared_columns": 126,
+        "n_drifted_columns": 94,
+        "missing_alert_stations": [
+          "L2_S26",
+          "L2_S27"
+        ],
+        "summary_path": "observations/promote/drift/replay-runs/20261221_023701/latest_summary.json",
+        "report_path": "observations/promote/drift/replay-runs/20261221_023701/windows/l3_entry-full-replay/report.html"
+      }
+    },
+    {
+      "airflow_task_id": "rollback_to_previous",
+      "airflow_task_try_number": 1,
+      "stage": "rollback",
+      "recorded_at_utc": "2026-12-21T02:37:39.359219Z",
+      "airflow_run_id": "manual__l3_release_demo_20261221T023524Z",
+      "mlflow_event_run_id": "4f398513657144d3b6d54abddc5a7fc0",
+      "active_registry_version": "1",
+      "active_model_mlflow_run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+      "rollback_from": "3",
+      "rollback_to": "1",
+      "reload": {
+        "previous_version": 3,
+        "version": 1,
+        "changed": true,
+        "run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+        "loaded_at": "2026-12-21T02:37:21+00:00"
+      },
+      "fastapi": {
+        "model": {
+          "model": "bosch-l3-risk",
+          "alias": "champion",
+          "version": 1,
+          "run_id": "7b1daaf79d7249e79409a42eccd5d60c",
+          "threshold": 0.100595,
+          "loaded_at": "2026-12-21T02:37:21+00:00"
+        },
+        "requests": 1000,
+        "status_200": 1000,
+        "model_versions": [
+          1
+        ],
+        "decisions": {
+          "PASS": 959,
+          "RECHECK": 41
+        }
+      },
+      "evidently": {
+        "status": "completed",
+        "window_id": "l3_entry-full-replay",
+        "n_parts": 1000,
+        "drift_detected": true,
+        "drift_share": 0.746031746031746,
+        "missing_alert": true,
+        "n_compared_columns": 126,
+        "n_drifted_columns": 94,
+        "missing_alert_stations": [
+          "L2_S26",
+          "L2_S27"
+        ],
+        "summary_path": "observations/rollback/drift/replay-runs/20261221_023721/latest_summary.json",
+        "report_path": "observations/rollback/drift/replay-runs/20261221_023721/windows/l3_entry-full-replay/report.html"
+      }
+    }
+  ]
+}
