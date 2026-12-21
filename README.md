@@ -282,4 +282,4 @@ docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 | [deploy](deploy/) | Docker Desktop 쿠버네티스 배포와 Prometheus·Grafana 설치 |
 | [tests](tests/) | 예측 API와 리플레이 시험 |
 
-`GET /metrics`는 Prometheus가 수집하는 지표입니다([serving/metrics.py](serving/metrics.py)). `/predict` 요청 수(`bosch_predict_requests_total`, HTTP 코드·판정별)와 응답 시간(`bosch_predict_request_duration_seconds`)을 남겨 초당 요청 수, 4xx·5xx 비율, 응답 시간 95% 값을 PromQL로 계산할 수 있습니다. 아직 Grafana 대시보드와 Prometheus 수집 설정에는 이 지표가 연결되지 않았습니다.
+`GET /metrics`는 Prometheus가 수집하는 지표입니다([serving/metrics.py](serving/metrics.py)). `/predict` 요청 수(`bosch_predict_requests_total`, HTTP 코드·판정별)와 응답 시간(`bosch_predict_request_duration_seconds`)을 남겨 초당 요청 수, 4xx·5xx 비율, 응답 시간 95% 값을 PromQL로 계산합니다. 쿠버네티스 배포에서는 ServiceMonitor([fastapi-servicemonitor.yaml](deploy/k8s/app-monitoring/fastapi-servicemonitor.yaml))가 `/metrics`를 수집하고, Grafana 대시보드의 "FastAPI (예측 API)" 구역에서 볼 수 있습니다([대시보드 정의](deploy/k8s/app-monitoring/grafana-dashboard.json)).
