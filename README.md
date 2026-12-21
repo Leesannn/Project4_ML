@@ -96,6 +96,46 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 
 임계값 0.5에서는 평가한 세 모델 모두 Test의 모든 부품을 정상으로 판정했습니다. L3 진입 전 정보만으로는 이 기준에서 불량을 가려내지 못했습니다. [실험 안내](experiments/top_two/pre_l3/) · [결측 유지 재학습](experiments/top_two/pre_l3/rf_nan/) · [튜닝 보고서](reports/top_two/L3_진입전_불량예측_F1_튜닝.pdf)
 
+## L3 모델 릴리스 검증 (리허설)
+
+L3 진입 전 모델을 실제 서비스에 올리고 내리는 과정이 제대로 돌아가는지 2026년 12월 21일에 한 번 시연했습니다. **후보 등록 → 기준 미달 후보 보류 → 수동 승인 후 교체 → 직전 버전으로 롤백**의 네 단계가 모두 성공했습니다.
+
+- 원본은 공용 MLflow의 `bosch-l3-risk` HistGB `v1`(현재 `champion`)과 랜덤포레스트 `v2`(`challenger`)입니다. 시연 전후 공용 Registry의 alias는 바뀌지 않았습니다.
+- Airflow 실행, Registry alias 변경, FastAPI 모델 리로드, Evidently 검사는 격리된 로컬 환경에서 했습니다.
+- 로컬 `v3`는 교체와 롤백 경로를 확인하려고 `v1`의 모델 파일과 판정 임계값을 그대로 다시 등록한 버전입니다. `v3` 승격에는 Airflow 실행 설정 `approve_demo=true`로 수동 승인을 걸었습니다.
+
+| 항목 | 값 |
+|---|---|
+| Airflow DAG ID | `bosch_l3_release_demo` |
+| Airflow Run ID | `manual__l3_release_demo_20261221T023524Z` |
+| 최종 상태 | `success` |
+| 서빙 버전 변화 | `v1 → v1 → v3 → v1` |
+
+| 단계 | Airflow Task ID | 결과 | FastAPI 응답 버전 | 로컬 MLflow 단계 기록 Run ID |
+|---|---|---|---|---|
+| 후보 등록 | `register_candidates` | 랜덤포레스트 `v2`와 HistGB 재등록 `v3`를 등록. FastAPI는 기존 `champion=v1` 유지 | `v1` | `b1b25370661e409f8ffb5a8db4ecbb18` |
+| 승격 보류 | `hold_rejected_candidate` | `v2`의 불량 재현율 1.76%가 `v1`의 3.21%보다 낮아 보류. `champion=v1` 유지 | `v1` | `920f2be370674e72822b556beab4ca9e` |
+| 수동 승인 후 교체 | `promote_approved_version` | `v3`가 기준을 충족하고 수동 승인을 확인한 뒤 `champion`을 `v3`로 변경. `POST /reload`에서 `v1 → v3` 확인 | `v3` | `34ff7ba728604188aa1c6704d6f765ba` |
+| 직전 버전 롤백 | `rollback_to_previous` | `champion`을 `v1`로 되돌림. `POST /reload`에서 `v3 → v1`과 기존 모델 Run ID 복원 확인 | `v1` | `4f398513657144d3b6d54abddc5a7fc0` |
+
+[L3 모델 릴리스 검증 아티팩트(JSON)](docs/l3-release-demo-evidence.json) — 평가 데이터와 리플레이 입력의 해시, 단계별 Run ID, FastAPI 리로드 응답, Evidently 검사 요약
+
+**승격 기준**: 고정된 L3 진입 전 Test 236,632건(불량 965건)에서, 후보의 불량 F1과 재현율이 기존 `champion`보다 낮지 않고 오탐(FP)이 늘지 않아야 합니다. `v2`는 오탐이 8,816건에서 3,175건으로 줄었지만 실제로 잡은 불량(TP)도 31건에서 17건으로 줄어 재현율 기준에 미달했습니다. `v3`는 `v1`과 같은 모델이라 지표가 같아 기준을 충족했습니다. 등록 모델은 판정 임계값을 0.5보다 낮게(`v1` 0.1006, `v2` 0.1337) 두었기 때문에, 위 L3 진입 전 실험(임계값 0.5)과 달리 불량을 일부 잡습니다.
+
+**서빙과 데이터 품질**
+
+- **FastAPI**: 단계마다 `GET /model`로 활성 버전과 모델 Run ID를 확인했습니다. 같은 Test 부품 1,000건을 `POST /predict`로 다시 보낸 결과 단계마다 1,000건 모두 HTTP 200이었고, 판정은 `PASS` 959건·`RECHECK` 41건이었습니다. 응답의 모델 버전은 단계별 활성 버전과 일치했습니다.
+- **Evidently**: 단계마다 리플레이 부품 1,000건을 Train 참조 부품 2,000건과 비교했습니다. 네 단계 모두 검사가 끝났고, 비교 특성 126개 중 94개(74.60%)에서 데이터 드리프트가 검출됐습니다. `L2_S26`과 `L2_S27`에서는 결측 경고가 났습니다.
+- **추적성**: Airflow Run ID·Task ID 기준으로 태스크 XCom과 MLflow 단계 기록 Run을 대조했고, 각 단계의 활성 모델 버전과 모델 Run ID가 FastAPI `/model` 응답과 일치했습니다.
+
+| 로컬 Registry 버전 | 용도 | 로컬 MLflow 모델 Run ID | 공용 MLflow 원본 버전 · Run ID |
+|---|---|---|---|
+| `v1` HistGB | 기준 `champion`, 롤백 대상 | `7b1daaf79d7249e79409a42eccd5d60c` | `v1` · `cccfccdd156b48d38242c4502e2d56d3` |
+| `v2` 랜덤포레스트 | 재현율 미달로 승격 보류 | `e9f97b2ba18c4c1991bebe00718020fe` | `v2` · `39ce71436ed3427da1f0f7446fa1206e` |
+| `v3` HistGB 재등록 | 수동 승인 후 교체한 버전 | `3ce302ce8def4b258fe44d003c0d1e3e` | `v1` · `cccfccdd156b48d38242c4502e2d56d3` |
+
+README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이력은 각 환경의 Airflow와 MLflow에서 조회합니다.
+
 ## 결론과 다음 단계
 
 **알게 된 것**
@@ -108,7 +148,7 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 **다음에 할 일**
 
 - **임계값 조정**: 지금은 모든 실험을 0.5로 고정했습니다. Validation에서 재현율과 오탐을 함께 보며 임계값을 정하면 같은 모델로 불량을 더 잡을 수 있는지 확인합니다. Test는 임계값을 정한 뒤 한 번만 봅니다.
-- **운영 모델 확정**: 예측 API(`bosch-l3-risk`)에 올릴 모델을 정하고, `/predict`가 그 모델과 같은 입력 열·결측 처리로 요청을 만드는지 맞춥니다.
+- **운영 모델 개선**: 지금 예측 API(`bosch-l3-risk`)의 `champion`은 L3 진입 전 HistGB `v1`(임계값 0.1006)입니다. Test에서 불량 965건 중 31건(재현율 3.21%)을 잡고 오탐이 8,816건이라, 릴리스 절차는 갖췄지만 모델 성능은 더 올려야 합니다.
 - **L3 진입 전 모델 개선**: 임계값을 낮추거나 날짜 정보(공정별 통과 시각, 체류 시간)를 특성으로 넣어 L3 전에 가려낼 수 있는지 다시 봅니다.
 - **시간 변화 점검**: [monitoring/drift](monitoring/drift/)로 Train과 최근 데이터의 분포 차이를 확인하고, 차이가 크면 최근 데이터로 재학습하는 기준을 정합니다.
 - **비교 신뢰도 높이기**: 상위 모델은 같은 설정을 여러 번 학습해 평균과 흔들림을 함께 기록합니다.
