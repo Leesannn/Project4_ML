@@ -8,14 +8,60 @@ import logging
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
-from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
+from airflow.providers.standard.operators.trigger_dagrun import DagIsPaused, TriggerDagRunOperator
 from airflow.sdk import Param, dag, get_current_context, task
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FEATURE_SCHEMA = REPO_ROOT / "results/top_two/histgb-10-rf-09-handoff/schema/feature_columns.json"
 TRAINING_DAG_ID = "bosch_model_training"
 LOG = logging.getLogger(__name__)
+
+
+def notify_trigger_failure(context: dict) -> None:
+    webhook = os.getenv("ALERT_WEBHOOK_OPS")
+    if not webhook:
+        LOG.warning("Training trigger alert skipped because ALERT_WEBHOOK_OPS is unset.")
+        return
+
+    task = context["ti"]
+    error = context.get("exception")
+    batch_id = task.xcom_pull(task_ids="prepare_training_batch", key="batch_id")
+    reason = type(error).__name__
+    action = "Airflow에서 호출 태스크 로그를 확인하세요."
+    if isinstance(error, DagIsPaused):
+        reason = f"{reason} · {TRAINING_DAG_ID} 일시정지"
+        action = "재학습 DAG의 일시정지 상태를 확인한 뒤 재처리 여부를 결정하세요."
+
+    lines = [
+        f"[운영 실패] 재학습 호출 실패 · {reason}",
+        f"대상 DAG {TRAINING_DAG_ID}",
+        f"Run {task.dag_id} / {task.run_id}",
+        f"배치 ID {batch_id or '확인 불가'}",
+        action,
+    ]
+    base_url = os.getenv("AIRFLOW__API__BASE_URL", "").rstrip("/")
+    if base_url:
+        dag_id = quote(task.dag_id, safe="")
+        run_id = quote(task.run_id, safe="")
+        lines.append(f"{base_url}/dags/{dag_id}/runs/{run_id}")
+
+    try:
+        request = Request(
+            webhook,
+            data=json.dumps({"text": "\n".join(lines)}, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=5):
+            LOG.info("Training trigger alert delivered for run %s", task.run_id)
+    except HTTPError as error:
+        LOG.warning("Training trigger alert delivery failed with HTTP %s for run %s", error.code, task.run_id)
+    except (OSError, ValueError) as error:
+        LOG.warning("Training trigger alert delivery failed (%s) for run %s", type(error).__name__, task.run_id)
 
 
 def source_path(value: str) -> Path:
@@ -177,6 +223,7 @@ def bosch_training_data():
         reset_dag_run=False,
         skip_when_already_exists=True,
         fail_when_dag_is_paused=True,
+        on_failure_callback=notify_trigger_failure,
     )
 
 

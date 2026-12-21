@@ -53,11 +53,17 @@ Airflow UI의 `bosch_model_training`에서 일시정지를 해제하고 **Trigge
 2. `trigger_training`은 검증된 CSV 사본을 `bosch_model_training`에 전달하고 `batch__<batch_id>` Run을 생성합니다. 배치 ID는 두 CSV의 내용으로 계산합니다. 같은 내용의 파일을 다시 제출하면 `trigger_training`이 `skipped`로 끝나고 기존 학습 Run을 볼 수 있습니다. 재학습 DAG가 이미 일시정지 상태라면 호출 태스크가 실패하고 하위 Run은 생성되지 않습니다. 실패 상태와 로그는 상위 Run에 남습니다.
 3. 학습 Run의 `manifest.json`에서 `data_batch`를 확인하면 어떤 배치와 `batch_manifest.json`을 사용했는지 추적할 수 있습니다. 입력 오류는 준비 DAG의 로그에 남습니다.
 
+### 재학습 호출 실패 알림
+
+`trigger_training`이 최종 실패하면 기존 운영 채널과 같은 Slack 웹훅 형식으로 알림을 발송합니다. 대상 DAG, Airflow Run ID, 배치 ID, 실패 사유를 포함합니다. 대상 DAG가 일시정지 상태였다면 알림에 `DagIsPaused`를 표시합니다. 성공하거나 중복 배치로 건너뛴 실행은 발송 대상에서 제외됩니다.
+
+Airflow 태스크 실행 환경에 `ALERT_WEBHOOK_OPS`를 설정합니다. Kubernetes에서는 운영 채널 웹훅 주소를 Secret으로 주입합니다. 접속 가능한 Airflow 주소를 `AIRFLOW__API__BASE_URL`에 지정하면 알림에 Run 링크가 포함됩니다. 웹훅 미설정이나 전송 실패는 Airflow 로그에 기록합니다.
+
 ## 학습 파이프라인 상태 점검
 
 `bosch_pipeline_health`는 `bosch_training_data`와 `bosch_model_training`의 최근 실패, 오래 대기하거나 실행 중인 Run, 마지막 성공 Run을 조회합니다. Airflow Connection `bosch_health_api`에 두 DAG의 Run, 태스크 로그, XCom을 읽을 수 있는 계정을 설정합니다. 로컬 Simple Auth 환경에서는 연결 유형을 HTTP로 지정하고 Host `127.0.0.1`, Schema `http`, Port `8080`과 계정의 Login, Password를 입력합니다.
 
-Connection을 설정한 후 `bosch_pipeline_health`를 활성화하면 5분마다 최근 24시간의 실패와 15분 이상 정체된 Run을 확인합니다. 수동 실행 시 `lookback_hours`와 `stale_minutes`를 바꿀 수 있습니다. `trigger_training`이 실패하면 배치 준비 태스크의 XCom에서 배치 ID를 조회합니다. 호출 로그에서 `DagIsPaused`가 확인되면 `reason=target_dag_paused`와 대상 DAG ID를 기록합니다. XCom 또는 로그 조회가 실패하면 확인 가능한 Run ID와 태스크 정보로 점검을 계속합니다.
+Connection을 설정한 후 `bosch_pipeline_health`를 수동 실행하면 최근 24시간의 실패와 15분 이상 정체된 Run을 확인합니다. 실행 화면에서 `lookback_hours`와 `stale_minutes`를 바꿀 수 있습니다. `trigger_training`이 실패하면 배치 준비 태스크의 XCom에서 배치 ID를 조회합니다. 호출 로그에서 `DagIsPaused`가 확인되면 `reason=target_dag_paused`와 대상 DAG ID를 기록합니다. XCom 또는 로그 조회가 실패하면 확인 가능한 Run ID와 태스크 정보로 점검을 계속합니다.
 
 기록은 태스크 로그와 XCom에서 확인할 수 있습니다. 새 점검 기록은 `$AIRFLOW_HOME/bosch-pipeline-health/findings/`에 한 번만 저장되므로 같은 실패를 다시 확인해도 기존 파일을 유지합니다. 재학습 DAG의 일시정지 해제와 실패 Run 재처리는 운영자가 관리합니다. FastAPI 및 Evidently 점검 등 재학습 결과에 의존하지 않는 DAG는 각자의 실행 조건에 따라 진행합니다.
 

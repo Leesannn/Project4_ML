@@ -138,8 +138,7 @@ def publish_finding(directory: Path, finding: dict) -> bool:
 @dag(
     dag_id="bosch_pipeline_health",
     description="Inspect recent training failures and stalled runs.",
-    schedule=timedelta(minutes=5),
-    start_date=datetime(2026, 12, 21, tzinfo=timezone.utc),
+    schedule=None,
     catchup=False,
     max_active_runs=1,
     tags=["bosch", "monitoring"],
