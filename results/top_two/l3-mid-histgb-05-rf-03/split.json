@@ -1,0 +1,56 @@
+{
+  "checkpoint": "l3_mid",
+  "arrival_stations": [
+    "L3_S33",
+    "L3_S34",
+    "L3_S35",
+    "L3_S36",
+    "L3_S37",
+    "L3_S43",
+    "L3_S44",
+    "L3_S45",
+    "L3_S47",
+    "L3_S48",
+    "L3_S49",
+    "L3_S50",
+    "L3_S51"
+  ],
+  "input_rows": 1183747,
+  "cohort_rows": 1181282,
+  "cohort_positive": 6864,
+  "feature_count": 968,
+  "masked_values": {
+    "l3_mid": 34953826,
+    "l3_entry": 14
+  },
+  "entry_before_cutoff": true,
+  "splits": {
+    "Train": {
+      "start": 0,
+      "stop": 708769,
+      "count": 708769,
+      "positive": 5179,
+      "first": 0.44,
+      "last": 1010.56,
+      "ids_sha256": "e979f6d0e04307b490444f253785ee2b62006aac94382b4a8165cb9750ccb668"
+    },
+    "Validation": {
+      "start": 708769,
+      "stop": 945025,
+      "count": 236256,
+      "positive": 721,
+      "first": 1010.56,
+      "last": 1359.99,
+      "ids_sha256": "50b1ab2d9c18f9568e4c93b97853a04cc961b8355e4bc5d3ba81aab029b8a937"
+    },
+    "Test": {
+      "start": 945025,
+      "stop": 1181282,
+      "count": 236257,
+      "positive": 964,
+      "first": 1359.99,
+      "last": 1718.47,
+      "ids_sha256": "d1bfeee33e8bce58a02851ac51d5454774df0296fbd0c834338d6ac680e53d39"
+    }
+  }
+}
