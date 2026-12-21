@@ -55,9 +55,9 @@ Airflow UI의 `bosch_model_training`에서 일시정지를 해제하고 **Trigge
 
 ### 재학습 호출 실패 알림
 
-`trigger_training`이 최종 실패하면 기존 운영 채널과 같은 Slack 웹훅 형식으로 알림을 발송합니다. 대상 DAG, Airflow Run ID, 배치 ID, 실패 사유를 포함합니다. 대상 DAG가 일시정지 상태였다면 알림에 `DagIsPaused`를 표시합니다. 성공하거나 중복 배치로 건너뛴 실행은 발송 대상에서 제외됩니다.
+`trigger_training`이 최종 실패하면 지정된 알림 수신 주소에 `{"text": "알림 내용"}` 형식의 JSON을 HTTP POST로 전송합니다. 메시지에는 대상 DAG, Airflow Run ID, 배치 ID, 실패 사유가 포함됩니다. 대상 DAG가 일시정지 상태였다면 `DagIsPaused`를 표시합니다. 성공하거나 중복 배치로 건너뛴 실행은 발송 대상에서 제외됩니다.
 
-Airflow 태스크 실행 환경에 `ALERT_WEBHOOK_OPS`를 설정합니다. Kubernetes에서는 운영 채널 웹훅 주소를 Secret으로 주입합니다. 접속 가능한 Airflow 주소를 `AIRFLOW__API__BASE_URL`에 지정하면 알림에 Run 링크가 포함됩니다. 웹훅 미설정이나 전송 실패는 Airflow 로그에 기록합니다.
+팀에서 사용할 알림 채널을 정한 뒤, 이 JSON 형식을 처리할 수 있는 웹훅이나 중계 서비스의 주소를 `ALERT_WEBHOOK_OPS`로 설정합니다. Kubernetes에서는 주소를 Secret으로 관리하고 Airflow 태스크 실행 환경에 주입합니다. `AIRFLOW__API__BASE_URL`에 팀원이 접속하는 Airflow 주소를 지정하면 메시지에 Run 링크가 포함됩니다. 수신 주소 미설정이나 전송 실패는 Airflow 로그에 기록합니다.
 
 ## 학습 파이프라인 상태 점검
 
