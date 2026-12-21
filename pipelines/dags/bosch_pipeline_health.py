@@ -14,6 +14,7 @@ from airflow.sdk import BaseHook, Param, dag, get_current_context, task
 
 CONNECTION_ID = "bosch_health_api"
 MONITORED_DAGS = ("bosch_training_data", "bosch_model_training")
+TRAINING_DATA_DAG_ID, MODEL_TRAINING_DAG_ID = MONITORED_DAGS
 LOG = logging.getLogger(__name__)
 
 
@@ -21,6 +22,14 @@ def get_json(client: httpx.Client, path: str, **params) -> dict:
     response = client.get(f"/api/v2{path}", params=params)
     response.raise_for_status()
     return response.json()
+
+
+def optional_detail(client: httpx.Client, path: str, **params) -> dict:
+    try:
+        return get_json(client, path, **params)
+    except (httpx.HTTPError, ValueError) as error:
+        LOG.warning("Could not read optional failure detail at %s: %s", path, error)
+        return {}
 
 
 def list_records(client: httpx.Client, path: str, key: str, **filters):
@@ -34,15 +43,36 @@ def list_records(client: httpx.Client, path: str, key: str, **filters):
             return
 
 
-def failure_details(client: httpx.Client, path: str) -> list[dict]:
+def failure_details(client: httpx.Client, path: str, dag_id: str) -> list[dict]:
     failures = []
     for item in list_records(client, path + "/taskInstances", "task_instances", state="failed"):
-        if item["state"] == "failed":
-            failures.append({
-                "task_id": item["task_id"],
-                "try_number": item["try_number"],
-                "map_index": item.get("map_index", -1),
-            })
+        if item["state"] != "failed":
+            continue
+        detail = {
+            "task_id": item["task_id"],
+            "try_number": item["try_number"],
+            "map_index": item.get("map_index", -1),
+        }
+        if dag_id == TRAINING_DATA_DAG_ID and item["task_id"] == "trigger_training":
+            tasks_path = f"{path}/taskInstances"
+            batch = optional_detail(client, f"{tasks_path}/prepare_training_batch/xcomEntries/batch_id")
+            if isinstance(batch.get("value"), str):
+                detail["batch_id"] = batch["value"]
+            log = optional_detail(
+                client, f"{tasks_path}/trigger_training/logs/{item['try_number']}",
+                full_content="true", map_index=detail["map_index"],
+            )
+            entries = log.get("content")
+            if isinstance(entries, list) and any(
+                error.get("exc_type") == "DagIsPaused"
+                for entry in entries
+                if isinstance(entry, dict)
+                for error in entry.get("error_detail") or ()
+                if isinstance(error, dict)
+            ):
+                detail["reason"] = "target_dag_paused"
+                detail["target_dag_id"] = MODEL_TRAINING_DAG_ID
+        failures.append(detail)
     # DAG가 시간 초과 등으로 실패한 경우에도 실행 단위로 기록한다.
     return failures or [{}]
 
@@ -77,7 +107,7 @@ def inspect_dag(client: httpx.Client, dag_id: str, now: datetime, lookback: time
         client, path, "dag_runs", state="failed", end_date_gte=(now - lookback).isoformat(), end_date_lte=now.isoformat(),
     ):
         run_path = f"{path}/{quote(run['dag_run_id'], safe='')}"
-        for task in failure_details(client, run_path):
+        for task in failure_details(client, run_path, dag_id):
             findings.append({"kind": "failed", **run_details(dag_id, run), **task})
 
     for run in list_records(client, path, "dag_runs", state=["queued", "running"]):
@@ -108,7 +138,8 @@ def publish_finding(directory: Path, finding: dict) -> bool:
 @dag(
     dag_id="bosch_pipeline_health",
     description="Inspect recent training failures and stalled runs.",
-    schedule=None,
+    schedule=timedelta(minutes=5),
+    start_date=datetime(2026, 12, 21, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,
     tags=["bosch", "monitoring"],
