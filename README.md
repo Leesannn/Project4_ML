@@ -148,6 +148,10 @@ L3 진입 전 모델을 실제 서비스에 올리고 내리는 과정이 제대
 
 **승격 기준**: 고정된 L3 진입 전 Test 236,632건(불량 965건)에서, 후보의 불량 F1과 재현율이 기존 `champion`보다 낮지 않고 오탐(FP)이 늘지 않아야 합니다. `v2`는 오탐이 8,816건에서 3,175건으로 줄었지만 실제로 잡은 불량(TP)도 31건에서 17건으로 줄어 재현율 기준에 미달했습니다. `v3`는 `v1`과 같은 모델이라 지표가 같아 기준을 충족했습니다. 등록 모델은 판정 임계값을 0.5보다 낮게(`v1` 0.1006, `v2` 0.1337) 두었기 때문에, 위 L3 진입 전 실험(임계값 0.5)과 달리 불량을 일부 잡습니다.
 
+**L3 진입 전 결과표**: 두 후보를 Validation 상위 5% 기준 점수로 같은 Test 구간에서 비교한 한 장 요약입니다. 시연 사례 부품 2325957은 [예측 API 실제 실행](#예측-api-실제-실행-결과)에서 같은 점수(0.123124, `RECHECK`)로 다시 확인했습니다. [PDF](reports/top_two/L3_진입_전_결과표.pdf)
+
+![L3 진입 전 불량 예측 결과표](docs/images/l3_entry_result_table.png)
+
 **서빙과 데이터 품질**
 
 - **FastAPI**: 단계마다 `GET /model`로 활성 버전과 모델 Run ID를 확인했습니다. 같은 Test 부품 1,000건을 `POST /predict`로 다시 보낸 결과 단계마다 1,000건 모두 HTTP 200이었고, 판정은 `PASS` 959건·`RECHECK` 41건이었습니다. 응답의 모델 버전은 단계별 활성 버전과 일치했습니다.
@@ -257,7 +261,7 @@ experiments/
 results/
   screening/<이름>/            1차 후보 기록·순위·Test 결과
   top_two/                     2차·L3 진입 전·L3 중간 결과와 모델 파일
-reports/<이름>/, reports/top_two/   결과 PDF
+reports/<이름>/, reports/top_two/   결과 PDF (L3 진입 전 결과표 포함)
 docs/images/                   README 차트와 생성 스크립트
 docs/images/api/               예측 API 실행 캡처와 재현 스크립트
 docs/l3-release-demo-evidence.json   릴리스 리허설 증적
