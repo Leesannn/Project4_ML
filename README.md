@@ -1,6 +1,6 @@
 # Bosch 생산라인 불량 예측 — 모델 비교 실험
 
-Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려내는 분류 모델을 비교했습니다. 팀원 다섯 명이 같은 평가 기준으로 다섯 모델을 각자 튜닝했고, 모든 실험에서 **히스토그램 그래디언트 부스팅(HistGB)과 랜덤포레스트**가 1·2위였습니다. 두 모델을 다시 세부 튜닝한 결과 Validation 불량 F1은 **0.177(HistGB)·0.174(랜덤포레스트)**, 최종 Test 불량 F1은 **0.085·0.083**입니다. 이어서 L3 공정에 들어가기 전과 L3 중간 지점의 정보만으로 같은 두 모델을 학습했고, L3 진입 전 모델을 예측 API에 올리고 되돌리는 릴리스 절차를 한 번 시연했습니다.
+Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려내는 분류 모델을 비교했습니다. 팀원 다섯 명이 같은 평가 기준으로 다섯 모델을 각자 튜닝했고, 모든 실험에서 **히스토그램 그래디언트 부스팅(HistGB)과 랜덤포레스트**가 1·2위였습니다. 두 모델을 다시 세부 튜닝한 결과 Validation 불량 F1은 **0.177(HistGB)·0.174(랜덤포레스트)**, 최종 Test 불량 F1은 **0.085·0.083**입니다. 이어서 L3 공정에 들어가기 전과 L3 중간 지점의 정보만으로 같은 두 모델을 학습했고, L3 진입 전 모델을 예측 API에 올리고 되돌리는 릴리스 절차를 한 번 시연했으며, 예측 API를 실제 부품 데이터로 호출해 결과를 확인했습니다.
 
 | 단계 | 내용 | 결과 위치 |
 |---|---|---|
@@ -8,7 +8,8 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | 2차 세부 튜닝 | 상위 2종(HistGB·랜덤포레스트)을 모델당 10개 조합으로 다시 튜닝 | [experiments/top_two](experiments/top_two/) · [results/top_two/histgb-10-rf-09-handoff](results/top_two/histgb-10-rf-09-handoff/) |
 | L3 진입 전 실험 | L3 공정에 들어가기 전 측정값만으로 같은 두 모델을 학습 | [experiments/top_two/pre_l3](experiments/top_two/pre_l3/) |
 | L3 중간 지점 실험 | L3 중간 지점(S33~S37·S43~S51 도착)까지의 측정값으로 같은 두 모델을 학습 | [experiments/top_two/l3_mid](experiments/top_two/l3_mid/) · [results/top_two/l3-mid-histgb-05-rf-03](results/top_two/l3-mid-histgb-05-rf-03/) |
-| 릴리스 검증 | L3 진입 전 모델의 등록·보류·교체·롤백을 Airflow·MLflow·FastAPI로 시연 | [docs/l3-release-demo-evidence.json](docs/l3-release-demo-evidence.json) |
+| 릴리스 검증 | L3 진입 전 모델의 등록·보류·교체·롤백을 Airflow·MLflow·FastAPI로 시연 | [docs/l3-release-demo-evidence.json](docs/l3-release-demo-evidence.json) · [결과표](reports/top_two/L3_진입_전_결과표.pdf) |
+| 예측 API 실행 | 실제 부품 요청으로 FastAPI 다섯 엔드포인트 호출과 캡처 | [docs/images/api](docs/images/api/) |
 
 ```mermaid
 flowchart LR
@@ -23,7 +24,7 @@ flowchart LR
 
 ## 공통 평가 기준
 
-1차 비교와 2차 세부 튜닝은 [configs/evaluation.yaml](configs/evaluation.yaml)의 기준을 따릅니다. L3 진입 전 실험은 입력 열과 분할이 조금 다르며, 그 절에 따로 적었습니다.
+1차 비교와 2차 세부 튜닝은 [configs/evaluation.yaml](configs/evaluation.yaml)의 기준을 따릅니다. L3 진입 전·L3 중간 지점 실험은 입력 열과 분할이 조금 다르고, 재검사 기준 점수(Validation 상위 5%)를 따로 쓰므로 각 절에 적었습니다.
 
 - **데이터**: [Kaggle Bosch 원본](https://www.kaggle.com/c/bosch-production-line-performance/data)의 `train_numeric.csv`와 `train_date.csv`를 `Id`로 연결합니다. 학습 입력은 `train_numeric.csv`의 수치 특성 968개이고, 날짜는 시간 분할에만 씁니다. Kaggle test 파일은 쓰지 않습니다.
 - **시간순 분할**: 제품마다 날짜 열 중 가장 늦은 값을 기준 시각으로 삼습니다. 기준 시각이 없는 582행(불량 2행)은 뺍니다. 기준 시각, `Id` 순으로 정렬해 앞 60%를 Train, 다음 20%를 Validation, 마지막 20%를 Test로 씁니다.
@@ -108,7 +109,7 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 
 - **입력**: 지점 시각 전에 측정이 끝난 스테이션 값만 쓰고 나머지는 결측으로 둡니다. L0~L2에 L3 앞부분(S29~S32, S39~S41)이 더해집니다. 지점 뒤 스테이션 93열은 늘 비어 있어 모델 앞 단계에서 빼고 875열로 학습하며, 모델 파일은 968열을 그대로 받습니다.
 - **분할**: 지점에 도착한 1,181,282건을 시간순 60:20:20으로 나눴습니다. Test는 236,257건(불량 964건)입니다.
-- **비교 방법**: 임계값 0.5에서는 세 모델 모두 Test 불량을 하나도 잡지 못해, Validation 점수 상위 5%를 재검사로 보내는 기준 점수를 정하고 같은 기준을 Test에 적용했습니다.
+- **비교 방법**: 임계값 0.5에서는 아래 세 모델(참고용 L3 진입 모델 포함) 모두 Test 불량을 하나도 잡지 못해, Validation 점수 상위 5%를 재검사로 보내는 기준 점수를 정하고 같은 기준을 Test에 적용했습니다.
 
 | 모델 | 재검사 기준 점수 | Validation 재현율 | Test 재현율 | Test 재검사 건수 | Validation F1@0.5 |
 |---|---:|---:|---:|---:|---:|
@@ -118,7 +119,7 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 
 - 같은 부품에서 L3 중간 HistGB는 지금 운영 중인 L3 진입 모델보다 Test 불량을 약 4배 더 잡습니다. L3 앞부분 측정값이 더해진 효과입니다.
 - 팀 기준(Validation F1@0.5)으로 HistGB를 추천합니다. 다만 재검사 기준에서 Test F1은 랜덤포레스트가 더 높습니다(0.031 대 0.020). 랜덤포레스트는 Test에서 재검사로 보내는 부품이 적어 오탐이 적고, 대신 불량도 덜 잡습니다.
-- HistGB 파일을 FastAPI `POST /predict`(`checkpoint=l3_mid`)에 연결해 요청 5건을 보냈고, 응답 점수가 직접 계산한 점수와 같았습니다. MLflow 등록과 `champion` 지정은 아직 하지 않았습니다.
+- HistGB 파일을 FastAPI `POST /predict`(`checkpoint=l3_mid`)에 연결해 요청 5건을 보냈고, 응답 점수가 직접 계산한 점수와 같았습니다. 공용 MLflow 등록과 `champion` 지정은 아직 하지 않았습니다([예측 API 실제 실행](#예측-api-실제-실행-결과)에서는 로컬 MLflow에만 등록해 확인).
 
 [실험 안내와 재실행 방법](experiments/top_two/l3_mid/) · [모델·지표·분할](results/top_two/l3-mid-histgb-05-rf-03/)
 
@@ -126,7 +127,7 @@ Test 불량 968건 중 각각 81건, 76건을 잡았습니다. 이 Test 구간�
 
 L3 진입 전 모델을 실제 서비스에 올리고 내리는 과정이 제대로 돌아가는지 2026년 12월 21일에 한 번 시연했습니다. **후보 등록 → 기준 미달 후보 보류 → 수동 승인 후 교체 → 직전 버전으로 롤백**의 네 단계가 모두 성공했습니다.
 
-- 원본은 공용 MLflow의 `bosch-l3-risk` HistGB `v1`(현재 `champion`)과 랜덤포레스트 `v2`(`challenger`)입니다. 시연 전후 공용 Registry의 alias는 바뀌지 않았습니다.
+- 원본은 공용 MLflow의 `bosch-l3-risk` HistGB #05 `v1`(현재 `champion`)과 NaN 랜덤포레스트 `v2`(`challenger`, 위 L3 진입 전 실험의 "결측 그대로" 모델)입니다. 시연 전후 공용 Registry의 alias는 바뀌지 않았습니다.
 - Airflow 실행, Registry alias 변경, FastAPI 모델 리로드, Evidently 검사는 격리된 로컬 환경에서 했습니다.
 - 로컬 `v3`는 교체와 롤백 경로를 확인하려고 `v1`의 모델 파일과 판정 임계값을 그대로 다시 등록한 버전입니다. `v3` 승격에는 Airflow 실행 설정 `approve_demo=true`로 수동 승인을 걸었습니다.
 
@@ -161,7 +162,7 @@ L3 진입 전 모델을 실제 서비스에 올리고 내리는 과정이 제대
 | 로컬 Registry 버전 | 용도 | 로컬 MLflow 모델 Run ID | 공용 MLflow 원본 버전 · Run ID |
 |---|---|---|---|
 | `v1` HistGB | 기준 `champion`, 롤백 대상 | `7b1daaf79d7249e79409a42eccd5d60c` | `v1` · `cccfccdd156b48d38242c4502e2d56d3` |
-| `v2` 랜덤포레스트 | 재현율 미달로 승격 보류 | `e9f97b2ba18c4c1991bebe00718020fe` | `v2` · `39ce71436ed3427da1f0f7446fa1206e` |
+| `v2` NaN 랜덤포레스트 | 재현율 미달로 승격 보류 | `e9f97b2ba18c4c1991bebe00718020fe` | `v2` · `39ce71436ed3427da1f0f7446fa1206e` |
 | `v3` HistGB 재등록 | 수동 승인 후 교체한 버전 | `3ce302ce8def4b258fe44d003c0d1e3e` | `v1` · `cccfccdd156b48d38242c4502e2d56d3` |
 
 README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이력은 각 환경의 Airflow와 MLflow에서 조회합니다.
@@ -271,7 +272,7 @@ docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 
 ## 운영 코드
 
-릴리스 검증에 쓴 코드입니다.
+릴리스 검증과 운영 모니터링에 쓴 코드입니다.
 
 | 폴더 | 내용 |
 |---|---|
@@ -279,7 +280,12 @@ docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 | [tools/mlflow](tools/mlflow/) | 후보 모델 등록과 champion·challenger 비교 |
 | [pipelines](pipelines/) | Airflow 학습·평가·점검 DAG |
 | [monitoring/drift](monitoring/drift/) | Evidently 데이터 변화 점검 |
-| [deploy](deploy/) | Docker Desktop 쿠버네티스 배포와 Prometheus·Grafana 설치 |
+| [deploy](deploy/) | Docker Desktop 쿠버네티스 배포, Prometheus·Grafana 설치와 예측 API 수집 설정 |
 | [tests](tests/) | 예측 API와 리플레이 시험 |
 
-`GET /metrics`는 Prometheus가 수집하는 지표입니다([serving/metrics.py](serving/metrics.py)). `/predict` 요청 수(`bosch_predict_requests_total`, HTTP 코드·판정별)와 응답 시간(`bosch_predict_request_duration_seconds`)을 남겨 초당 요청 수, 4xx·5xx 비율, 응답 시간 95% 값을 PromQL로 계산합니다. 쿠버네티스 배포에서는 ServiceMonitor([fastapi-servicemonitor.yaml](deploy/k8s/app-monitoring/fastapi-servicemonitor.yaml))가 `/metrics`를 수집하고, Grafana 대시보드의 "FastAPI (예측 API)" 구역에서 볼 수 있습니다([대시보드 정의](deploy/k8s/app-monitoring/grafana-dashboard.json)).
+`GET /metrics`는 Prometheus가 수집하는 지표입니다([serving/metrics.py](serving/metrics.py)). `/predict` 요청 수(`bosch_predict_requests_total`, HTTP 코드·판정별)와 응답 시간(`bosch_predict_request_duration_seconds`)을 남겨 초당 요청 수, 4xx·5xx 비율, 응답 시간 95% 값을 PromQL로 계산합니다.
+
+**FastAPI 모니터링 연결** (황유민)
+
+- ServiceMonitor([fastapi-servicemonitor.yaml](deploy/k8s/app-monitoring/fastapi-servicemonitor.yaml))가 쿠버네티스에 배포된 예측 API의 `/metrics`를 수집합니다.
+- Grafana 대시보드에 "FastAPI (예측 API)" 구역이 생겨, Airflow·Evidently·MLflow 구역과 함께 수집 상태와 5xx 오류 비율 등을 볼 수 있습니다([대시보드 정의](deploy/k8s/app-monitoring/grafana-dashboard.json)).
