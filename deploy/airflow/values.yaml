@@ -1,0 +1,12 @@
+dags:
+  gitSync:
+    enabled: true
+    repo: https://github.com/encore-ai-campus/mlo-02-p4-team2.git
+    branch: main
+    ref: main
+    depth: 1
+    subPath: pipelines/dags
+
+env:
+  - name: AIRFLOW_CONN_KUBERNETES_DEFAULT
+    value: '{"conn_type":"kubernetes","extra":{"in_cluster":true}}'
