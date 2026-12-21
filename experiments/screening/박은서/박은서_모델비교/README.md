@@ -32,4 +32,4 @@ Bosch train 데이터만 써서 모델 5개(HistGradientBoosting, 랜덤포레�
 - `code/01_split.py` 데이터 나누기 (원본 CSV는 용량이 커서 올리지 않음, 실행 시 상위 폴더의 `bosch-production-line-performance/`를 읽음)
 - `code/02_train.py` 모델별 탐색 (`python 02_train.py <캐시폴더> <HGB|RF|ET|DT|LR> <후보 수>`)
 - `code/02_train_fast_dt.py`, `code/02_train_limited.py` 의사결정나무용 변형
-- `results/results_*.jsonl` 후보별 전체 기록, `results/모델별_최고결과.csv` 위 표, `results/split_info.json` 나누기 정보
+- 결과 파일은 [`results/screening/박은서/`](../../../../results/screening/박은서/)에 있습니다: `results_*.jsonl` 후보별 전체 기록, `모델별_최고결과.csv` 위 표, `split_info.json` 나누기 정보
