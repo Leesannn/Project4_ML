@@ -33,6 +33,7 @@ import math
 import os
 import re
 import threading
+import time
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -46,7 +47,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from serving import alerts, model_store
+from serving import alerts, metrics, model_store
 from serving.contract import Decision, PredictResponse, decide
 
 # ---------------------------------------------------------------------------
@@ -358,20 +359,38 @@ class _PredictRoute(APIRoute):
         handler = super().get_route_handler()
 
         async def wrapped(request: Request):
+            start, status, decision = time.perf_counter(), 500, None
             try:
-                return await handler(request)
+                response = await handler(request)
+                status = response.status_code
+                decision = _decision_of(response)
+                return response
             except RequestValidationError as exc:
+                status = 422
                 return JSONResponse(status_code=422, content=jsonable_encoder(
                     {"error": "잘못된 요청이라 점수를 매기지 않았습니다", "problems": describe_validation_errors(exc)}))
+            except HTTPException as exc:  # 503 모델 없음 등. 응답은 FastAPI 가 만든다
+                status = exc.status_code
+                raise
+            finally:  # Prometheus 지표 (serving/metrics.py). 예상 못 한 예외는 500 으로 센다
+                metrics.observe(status, decision, time.perf_counter() - start)
 
         return wrapped
 
 
+def _decision_of(response) -> str | None:
+    try:
+        return json.loads(response.body).get("decision")
+    except (AttributeError, ValueError):
+        return None
+
+
 # ---------------------------------------------------------------------------
-# 6. POST /predict
+# 6. POST /predict  (+ GET /metrics: app.py 를 고치지 않도록 이 라우터에 같이 붙인다)
 # ---------------------------------------------------------------------------
 
 router = APIRouter(route_class=_PredictRoute, tags=["예측"])
+router.include_router(metrics.router)
 
 
 @router.post("/predict", response_model=PredictResponse)
