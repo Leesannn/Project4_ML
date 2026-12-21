@@ -204,9 +204,11 @@ docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 
 | 폴더 | 내용 |
 |---|---|
-| [serving](serving/) | FastAPI 예측 API (`/health`, `/model`, `/reload`, `/predict`), MLflow에서 모델을 이름으로 불러옴 |
+| [serving](serving/) | FastAPI 예측 API (`/health`, `/model`, `/reload`, `/predict`, `/metrics`), MLflow에서 모델을 이름으로 불러옴. [사용 안내](serving/README_predict.md) |
 | [tools/mlflow](tools/mlflow/) | 후보 모델 등록과 champion·challenger 비교 |
 | [pipelines](pipelines/) | Airflow 학습·평가·점검 DAG |
 | [monitoring/drift](monitoring/drift/) | Evidently 데이터 변화 점검 |
 | [deploy](deploy/) | Docker Desktop 쿠버네티스 배포와 Prometheus·Grafana 설치 |
 | [tests](tests/) | 예측 API와 리플레이 시험 |
+
+`GET /metrics`는 Prometheus가 수집하는 지표입니다([serving/metrics.py](serving/metrics.py)). `/predict` 요청 수(`bosch_predict_requests_total`, HTTP 코드·판정별)와 응답 시간(`bosch_predict_request_duration_seconds`)을 남겨 초당 요청 수, 4xx·5xx 비율, 응답 시간 95% 값을 PromQL로 계산할 수 있습니다. 아직 Grafana 대시보드와 Prometheus 수집 설정에는 이 지표가 연결되지 않았습니다.
