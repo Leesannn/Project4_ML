@@ -11,76 +11,15 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | 릴리스 검증 | L3 진입 전 모델의 등록·보류·교체·롤백을 Airflow·MLflow·FastAPI로 시연 | [docs/l3-release-demo-evidence.json](docs/l3-release-demo-evidence.json) · [결과표](reports/top_two/L3_진입_전_결과표.pdf) |
 | 예측 API 실행 | 실제 부품 요청으로 FastAPI 다섯 엔드포인트 호출과 캡처 | [docs/images/api](docs/images/api/) |
 
-```mermaid
-flowchart LR
-    A["원본 CSV<br/>numeric + date"] --> B["시간순 분할<br/>Train 60 · Val 20 · Test 20"]
-    B --> C["1차 비교<br/>팀원 5명 × 모델 5종"]
-    C -->|"상위 2종"| D["2차 세부 튜닝<br/>HistGB · 랜덤포레스트"]
-    D --> E["L3 진입 전 실험<br/>L0~L2 열 723개"]
-    E -->|"같은 설정"| G["L3 중간 지점 실험<br/>L0~L3 앞부분 875열"]
-    E --> F["릴리스 검증<br/>MLflow · Airflow · FastAPI"]
-    G -.->|"등록 예정"| F
-```
+![실험 흐름도: 원본 CSV에서 1·2차 비교, L3 진입 전·중간 지점 실험, 릴리스 검증까지](docs/images/experiment_flow.png)
 
 ## 전체 관계도
 
-실험에서 나온 모델이 MLflow에 등록되고, 예측 API가 그 모델을 불러 판정하며, Airflow·Evidently·Prometheus·Grafana가 이 흐름을 점검하는 관계입니다. 실선은 지금 동작하는 연결, 점선은 아직 하지 않은 연결입니다.
+실험에서 나온 모델이 MLflow에 등록되고, 예측 API가 그 모델을 불러 판정하며, Airflow·Evidently·Prometheus·Grafana가 이 흐름을 점검하는 관계입니다. 회색 실선은 지금 동작하는 연결, 주황 점선은 아직 하지 않은 연결입니다.
 
-```mermaid
-flowchart TB
-    subgraph DATA["데이터"]
-        CSV["Kaggle 원본 CSV<br/>train_numeric · train_date"]
-        SPLIT["시간순 분할<br/>Train · Val · Test"]
-    end
+![전체 관계도: 데이터·실험·MLflow·Airflow·FastAPI·모니터링](docs/images/system_overview.png)
 
-    subgraph EXP["실험 · experiments → results"]
-        S1["1차 비교<br/>팀원 5명 × 모델 5종"]
-        S2["2차 세부 튜닝<br/>HistGB · 랜덤포레스트"]
-        PRE["L3 진입 전<br/>HistGB #05 · NaN 랜덤포레스트"]
-        MID["L3 중간 지점<br/>HistGB #05"]
-    end
-
-    subgraph AF["Airflow · pipelines/dags"]
-        TD["bosch_training_data<br/>새 CSV 검사"]
-        TR["bosch_model_training<br/>재학습 · 검증 · 후보 등록"]
-        EV["bosch_model_evaluation<br/>champion·challenger 비교"]
-        DC["bosch_drift_check<br/>리플레이 후 드리프트 점검"]
-        FC["bosch_fastapi_check<br/>API 상태 점검"]
-    end
-
-    subgraph REG["MLflow Registry"]
-        R1["bosch-l3-risk<br/>champion v1 HistGB #05<br/>challenger v2 NaN 랜덤포레스트"]
-        R2["bosch-l3-mid-risk<br/>등록 예정"]
-    end
-
-    subgraph API["FastAPI 예측 API · serving"]
-        PR["POST /predict<br/>PASS · RECHECK"]
-        RL["POST /reload"]
-        MT["GET /metrics"]
-    end
-
-    subgraph MON["모니터링"]
-        RP["리플레이 Job<br/>Test 부품 재전송"]
-        EVD["Evidently<br/>드리프트 · 결측 점검"]
-        PROM["Prometheus<br/>ServiceMonitor 수집"]
-        GRA["Grafana 대시보드<br/>Airflow · Evidently · MLflow · FastAPI"]
-    end
-
-    CSV --> SPLIT --> S1 -->|"상위 2종"| S2 --> PRE -->|"같은 설정"| MID
-    PRE -->|"tools/mlflow 등록"| R1
-    MID -.->|"등록 예정"| R2
-    TD -->|"검사한 CSV 전달"| TR -->|"HistGB 후보 등록"| R1
-    EV -->|"승격 기준 확인"| R1
-    R1 -->|"@champion 로드"| PR
-    R2 -.-> PR
-    RL -->|"alias 바뀐 버전 다시 로드"| R1
-    FC --> PR
-    DC --> RP --> PR
-    RP --> EVD
-    MT --> PROM
-    EVD --> PROM
-    PROM --> GRA
-```
+그림 다시 그리기: [make_readme_diagrams.py](docs/images/make_readme_diagrams.py)
 
 - **실험 → MLflow**: 실험 결과 모델 파일(joblib)을 [tools/mlflow](tools/mlflow/)로 등록합니다. 판정 임계값은 태그 `recheck_threshold`로 함께 저장합니다.
 - **MLflow → 예측 API**: 예측 API는 `models:/<이름>@champion`을 불러옵니다. 판정 지점 `prior_line_end`·`l3_entry`는 `bosch-l3-risk`, `l3_mid`는 `bosch-l3-mid-risk`를 씁니다. `champion` 별칭을 바꾸고 `POST /reload`를 부르면 새 버전으로 바뀝니다([릴리스 검증](#l3-모델-릴리스-검증-리허설)).
@@ -328,7 +267,7 @@ results/
   screening/<이름>/            1차 후보 기록·순위·Test 결과
   top_two/                     2차·L3 진입 전·L3 중간 결과와 모델 파일
 reports/<이름>/, reports/top_two/   결과 PDF (L3 진입 전 결과표 포함)
-docs/images/                   README 차트와 생성 스크립트
+docs/images/                   README 차트·구조도와 생성 스크립트
 docs/images/api/               예측 API 실행 캡처와 재현 스크립트
 docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 ```
