@@ -41,12 +41,17 @@ def post(tmp_path, monkeypatch):
     monkeypatch.setenv("ALERT_LOG", str(tmp_path / "alerts.jsonl"))
     monkeypatch.setenv("HOLD_LOG", str(tmp_path / "holds.jsonl"))
     monkeypatch.delenv("ALERT_WEBHOOK_RISK", raising=False)
-    model_store._state.update(model=make_model(), version=5, threshold=0.0, run_id="run-test")  # 모두 경보
+    model = make_model()
+    for key, value in {"model": model, "version": 5, "threshold": 0.0, "run_id": "run-test"}.items():
+        monkeypatch.setitem(model_store._state, key, value)
+    # 200 응답을 기대하는 리플레이에는 L3 중간 지점 모델도 준비한다.
+    mid_name = predict.MODEL_FOR_CHECKPOINT["l3_mid"]
+    mid_state = {**model_store._state, "version": 6, "run_id": "run-mid-test"}
+    monkeypatch.setitem(model_store._models, mid_name, mid_state)
     app = FastAPI()
     app.include_router(predict.router)
     client = TestClient(app)
-    yield lambda body: client.post("/predict", json=body)
-    model_store._state.update(model=None, version=None, threshold=None, run_id=None)
+    return lambda body: client.post("/predict", json=body)
 
 
 def test_pick_parts_in_window_time_order(data_dir):
@@ -69,7 +74,10 @@ def test_replay_records_alert_point_and_remaining_time(data_dir, post):
     assert part10["prior_line_end"]["remaining_time"] == pytest.approx(2.56)
     assert part10["prior_line_end"]["alert"] and part10["prior_line_end"]["decision"] == "RECHECK"
     assert part10["l3_entry"]["alert_time"] == 1405.0 and part10["l3_entry"]["remaining_time"] == pytest.approx(0.06)
-    assert part10["l3_mid"]["alert_time"] == 1405.03 and part10["l3_mid"]["decision"] == "HOLD"  # 중간 모델 아직 없음
+    mid = part10["l3_mid"]
+    assert mid["alert_time"] == 1405.03 and mid["model_version"] == 6
+    # 부품 10의 L3 중간 기록에는 시험 모델이 모르는 스테이션이 들어 있다.
+    assert mid["decision"] == "HOLD" and "피드 오류" in mid["reason"]
     # 같은 정보라 점수가 같다 (d1_handoff: 2번과 3번은 아는 정보가 같음)
     assert part10["prior_line_end"]["score"] == part10["l3_entry"]["score"]
 
