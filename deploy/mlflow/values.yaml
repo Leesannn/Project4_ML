@@ -1,0 +1,46 @@
+fullnameOverride: mlflow
+replicaCount: 1
+
+server:
+  value_options:
+    workers: 1
+    # 10.1.*:5000 은 Prometheus가 파드 IP로 /metrics 를 수집할 때 필요하다.
+    allowed_hosts: >-
+      127.0.0.1,127.0.0.1:*,localhost,localhost:*,
+      mlflow:5000,mlflow.mlops:5000,mlflow.mlops.svc:5000,mlflow.mlops.svc.cluster.local:5000,
+      192.168.0.28:15000,10.1.*:5000
+    cors_allowed_origins: http://192.168.0.28:15000
+  flag_options:
+    - serve_artifacts
+
+service:
+  type: ClusterIP
+  port: 5000
+
+ingress:
+  enabled: false
+
+# Prometheus 수집용 /metrics 엔드포인트. ServiceMonitor는 deploy/k8s/app-monitoring 에서 관리한다.
+metrics:
+  enabled: true
+
+mlflow:
+  backendStoreUriFrom:
+    secretKeyRef:
+      name: mlflow-db-secret
+      key: uri
+  artifactsDestination: /mlflow/artifacts
+
+storage:
+  enabled: true
+  size: 10Gi
+  accessMode: ReadWriteOnce
+  mountPath: /mlflow
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 3Gi
