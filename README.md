@@ -58,10 +58,12 @@ flowchart LR
 | 실험 | HistGB | 랜덤포레스트 | 보고서 |
 |---|---:|---:|---|
 | 김형준 | 0.0872 | 0.0888 | [PDF](reports/김형준/제조데이터_재현율_모델비교%28김형준%29.pdf) |
-| 박은서 | 미평가 | 미평가 | 1단계 넓은 탐색까지 진행 |
+| 박은서 | 0.0986† | 0.0954† | [다시 학습한 결과](results/screening/박은서/test_rerun.json) |
 | 설호현 | 0.0764 | 0.0918 | [PDF](reports/설호현/제조데이터_재현율_모델비교%28설호현%29.pdf) |
 | 황유민 | 0.0748 | 0.0676 | [PDF](reports/황유민/제조데이터_F1_모델비교_유민.pdf) |
 | 이종연 | 0.0993 | 0.0862 | [PDF](reports/이종연/제조데이터_재현율_모델비교.pdf) |
+
+† 박은서 실험은 1단계 탐색까지만 하고 Test를 평가하지 않았습니다. 그래서 김형준이 박은서의 1·2위 최적 설정(HistGB 후보 2, 랜덤포레스트 후보 4)을 같은 분할의 Train으로 다시 학습해 Test를 평가했습니다([코드](experiments/screening/김형준/29_rerun_peseo_best_test.py)). 시드를 고정하지 않아, 다시 학습한 Validation F1은 원래 값과 조금 다릅니다(HistGB 0.1700 → 0.1683, 랜덤포레스트 0.1675 → 0.1691). 아래 차트에는 넣지 않았습니다.
 
 ![1·2위 모델과 2차 세부 튜닝 모델의 Validation·Test 불량 F1](docs/images/val_vs_test_f1.png)
 
@@ -160,6 +162,68 @@ L3 진입 전 모델을 실제 서비스에 올리고 내리는 과정이 제대
 
 README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이력은 각 환경의 Airflow와 MLflow에서 조회합니다.
 
+## 예측 API 실제 실행 결과
+
+[serving](serving/)의 FastAPI 예측 API를 실제로 띄워 다섯 엔드포인트를 모두 호출했습니다(2026-12-21). 모델은 MLflow에서 이름과 `champion` 별칭으로 불러옵니다.
+
+- **모델**: 로컬 MLflow에 레포의 실제 모델 파일을 등록했습니다. `bosch-l3-risk` v1은 L3 진입 전 HistGB #05(임계값 0.100595, 공용 `champion` v1과 같은 값), `bosch-l3-mid-risk` v1은 L3 중간 지점 HistGB #05(임계값 0.093341)입니다. `/reload` 확인용으로 `bosch-l3-risk` v2에 L3 진입 전 랜덤포레스트 #03(임계값 0.133675)을 등록했습니다.
+- **요청**: Test 구간의 실제 부품 200개(불량 100·정상 100)를 원본 데이터에서 골라, 지점 시각보다 앞선 기록만 담아 보냈습니다. 측정값은 Kaggle 데이터라 레포와 캡처에는 넣지 않았습니다.
+- 캡처는 실제 호출 응답을 그대로 옮겨 터미널 모양으로 그린 것입니다. 다시 만드는 스크립트와 집계는 [docs/images/api/capture](docs/images/api/capture/)에 있습니다.
+
+| 엔드포인트 | 확인한 것 | 결과 |
+|---|---|---|
+| `GET /health` | 서버와 기본 모델 상태 | `status: ok`, `bosch-l3-risk` v1 |
+| `GET /model` | 지점별 모델·버전·Run ID·임계값 | 두 모델 모두 `champion` v1 로드 |
+| `POST /predict` | 실제 부품 399건(L3 진입 200 + L3 중간 199) | 모두 HTTP 200, 판정 `RECHECK`/`PASS` |
+| `POST /predict` | 지점 시각과 같은 기록을 넣은 잘못된 요청 | HTTP 422, 문제 칸과 이유 안내 |
+| `POST /reload` | 토큰 없음 / `champion` v1→v2 / v2→v1 롤백 | 401 / `changed: true` 두 번, Run ID 전환 확인 |
+| `GET /metrics` | Prometheus 지표 | 요청 400건을 판정·HTTP 코드별로 집계 |
+
+**실제 부품 200개의 판정** (불량을 일부러 절반으로 뽑은 표본이라 실제 불량 비율과 다릅니다)
+
+| 지점 | 실제 불량 → `RECHECK` | 실제 정상 → `RECHECK` |
+|---|---:|---:|
+| L3 진입 (`l3_entry`) | 3 / 100 | 4 / 100 |
+| L3 중간 (`l3_mid`) | 10 / 99 | 3 / 100 |
+
+L3 중간 모델이 불량을 더 많이 재검사로 보냈습니다. L3 중간 지점 실험의 Test 결과(재현율 12.9% 대 3.2%)와 같은 방향입니다. 불량 1개는 L3 중간 지점에 도착하지 않아 그 지점 요청이 없습니다.
+
+<details open>
+<summary><b>API 목록 (Swagger <code>/docs</code>)</b></summary>
+
+![Swagger UI 엔드포인트 목록](docs/images/api/api_docs.png)
+</details>
+
+<details>
+<summary><b><code>/health</code> · <code>/model</code></b></summary>
+
+![health와 model 응답](docs/images/api/api_health_model.png)
+</details>
+
+<details open>
+<summary><b><code>/predict</code> — 실제 불량 부품은 재검사, 실제 정상 부품은 통과</b></summary>
+
+![predict 응답 두 건](docs/images/api/api_predict.png)
+</details>
+
+<details>
+<summary><b><code>/predict</code> — 잘못된 요청은 422</b></summary>
+
+![predict 422 응답](docs/images/api/api_predict_422.png)
+</details>
+
+<details>
+<summary><b><code>/reload</code> — 모델 교체와 롤백</b></summary>
+
+![reload 응답](docs/images/api/api_reload.png)
+</details>
+
+<details>
+<summary><b><code>/metrics</code></b></summary>
+
+![metrics 응답](docs/images/api/api_metrics.png)
+</details>
+
 ## 결론과 다음 단계
 
 **알게 된 것**
@@ -193,6 +257,7 @@ results/
   top_two/                     2차·L3 진입 전·L3 중간 결과와 모델 파일
 reports/<이름>/, reports/top_two/   결과 PDF
 docs/images/                   README 차트와 생성 스크립트
+docs/images/api/               예측 API 실행 캡처와 재현 스크립트
 docs/l3-release-demo-evidence.json   릴리스 리허설 증적
 ```
 
