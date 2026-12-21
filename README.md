@@ -27,7 +27,7 @@ flowchart LR
 실험에서 나온 모델이 MLflow에 등록되고, 예측 API가 그 모델을 불러 판정하며, Airflow·Evidently·Prometheus·Grafana가 이 흐름을 점검하는 관계입니다. 실선은 지금 동작하는 연결, 점선은 아직 하지 않은 연결입니다.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph DATA["데이터"]
         CSV["Kaggle 원본 CSV<br/>train_numeric · train_date"]
         SPLIT["시간순 분할<br/>Train · Val · Test"]
