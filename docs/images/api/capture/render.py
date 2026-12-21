@@ -14,11 +14,11 @@ metrics = "\n".join(l for l in (C / "metrics.txt").read_text().splitlines() if "
 pages = {
  "api_health_model": [("curl -s localhost:8000/health", pp(J("health.json"))),
                       ("curl -s localhost:8000/model", pp(J("model.json")))],
- "api_predict": [("curl -s -X POST localhost:8000/predict -d @불량부품_l3_mid.json", "# 요청 요약 (실제 불량 부품, Test 구간)\n" + req_summary(ex["recheck"]["request"]) + "\n\n# 응답 (HTTP 200)\n" + pp(ex["recheck"]["response"])),
+ "api_predict": [("curl -s -X POST localhost:8000/predict -d @불량부품_2325957_l3_entry.json", "# 요청 요약 (실제 불량 부품 2325957, Test 구간 — 결과표 시연 사례)\n" + req_summary(ex["recheck"]["request"]) + "\n\n# 응답 (HTTP 200)\n" + pp(ex["recheck"]["response"])),
                  ("curl -s -X POST localhost:8000/predict -d @정상부품_l3_entry.json", "# 요청 요약 (실제 정상 부품, Test 구간)\n" + req_summary(ex["pass"]["request"]) + "\n\n# 응답 (HTTP 200)\n" + pp(ex["pass"]["response"]))],
  "api_predict_422": [("curl -s -X POST localhost:8000/predict -d @지점시각과_같은_기록.json", "# 응답 (HTTP 422)\n" + pp(bad))],
  "api_reload": [("curl -s -X POST localhost:8000/reload   # 토큰 없음", "HTTP 401  {\"detail\": \"X-Reload-Token이 맞지 않습니다\"}"),
-                ("# MLflow: bosch-l3-risk champion v1 → v2 (랜덤포레스트)\ncurl -s -X POST localhost:8000/reload -H 'X-Reload-Token: ***'", pp(J("reload1.json"))),
+                ("# MLflow: bosch-l3-risk champion v1 → v2 (NaN 랜덤포레스트, 공용 v2와 같은 역할)\ncurl -s -X POST localhost:8000/reload -H 'X-Reload-Token: ***'", pp(J("reload1.json"))),
                 ("# MLflow: champion v2 → v1 (롤백)\ncurl -s -X POST localhost:8000/reload -H 'X-Reload-Token: ***'", pp(J("reload2.json")))],
  "api_metrics": [("curl -s localhost:8000/metrics | grep '^bosch_' | grep -v _bucket", metrics)],
 }

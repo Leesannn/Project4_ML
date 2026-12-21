@@ -166,7 +166,7 @@ README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이�
 
 [serving](serving/)의 FastAPI 예측 API를 실제로 띄워 다섯 엔드포인트를 모두 호출했습니다(2026-12-21). 모델은 MLflow에서 이름과 `champion` 별칭으로 불러옵니다.
 
-- **모델**: 로컬 MLflow에 레포의 실제 모델 파일을 등록했습니다. `bosch-l3-risk` v1은 L3 진입 전 HistGB #05(임계값 0.100595, 공용 `champion` v1과 같은 값), `bosch-l3-mid-risk` v1은 L3 중간 지점 HistGB #05(임계값 0.093341)입니다. `/reload` 확인용으로 `bosch-l3-risk` v2에 L3 진입 전 랜덤포레스트 #03(임계값 0.133675)을 등록했습니다.
+- **모델**: 로컬 MLflow에 레포의 실제 모델 파일을 등록했습니다. `bosch-l3-risk` v1은 L3 진입 전 HistGB #05(임계값 0.100595, 공용 `champion` v1과 같은 값), `bosch-l3-mid-risk` v1은 L3 중간 지점 HistGB #05(임계값 0.093341)입니다. `/reload` 확인용으로 `bosch-l3-risk` v2에 L3 진입 전 NaN 랜덤포레스트(결측 그대로, 임계값 0.133675, 공용 `challenger` v2와 같은 값)를 등록했습니다.
 - **요청**: Test 구간의 실제 부품 200개(불량 100·정상 100)를 원본 데이터에서 골라, 지점 시각보다 앞선 기록만 담아 보냈습니다. 측정값은 Kaggle 데이터라 레포와 캡처에는 넣지 않았습니다.
 - 캡처는 실제 호출 응답을 그대로 옮겨 터미널 모양으로 그린 것입니다. 다시 만드는 스크립트와 집계는 [docs/images/api/capture](docs/images/api/capture/)에 있습니다.
 
@@ -177,7 +177,7 @@ README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이�
 | `POST /predict` | 실제 부품 399건(L3 진입 200 + L3 중간 199) | 모두 HTTP 200, 판정 `RECHECK`/`PASS` |
 | `POST /predict` | 지점 시각과 같은 기록을 넣은 잘못된 요청 | HTTP 422, 문제 칸과 이유 안내 |
 | `POST /reload` | 토큰 없음 / `champion` v1→v2 / v2→v1 롤백 | 401 / `changed: true` 두 번, Run ID 전환 확인 |
-| `GET /metrics` | Prometheus 지표 | 요청 400건을 판정·HTTP 코드별로 집계 |
+| `GET /metrics` | Prometheus 지표 | 요청 402건(HTTP 200 401건, 422 1건)을 판정·HTTP 코드별로 집계 |
 
 **실제 부품 200개의 판정** (불량을 일부러 절반으로 뽑은 표본이라 실제 불량 비율과 다릅니다)
 
@@ -185,6 +185,8 @@ README에는 이 리허설 한 번의 결과만 싣습니다. 이후 실행 이�
 |---|---:|---:|
 | L3 진입 (`l3_entry`) | 3 / 100 | 4 / 100 |
 | L3 중간 (`l3_mid`) | 10 / 99 | 3 / 100 |
+
+팀 결과표의 시연 사례인 실제 불량 부품 2325957도 같은 방법으로 보냈습니다. L3 진입 기준 시각 1363.15, 마지막 사용 기록 1360.79, 점수 0.123124로 `RECHECK`가 나와 결과표와 같았습니다(같은 부품은 L3 중간 지점에서도 점수 0.236321로 `RECHECK`).
 
 L3 중간 모델이 불량을 더 많이 재검사로 보냈습니다. L3 중간 지점 실험의 Test 결과(재현율 12.9% 대 3.2%)와 같은 방향입니다. 불량 1개는 L3 중간 지점에 도착하지 않아 그 지점 요청이 없습니다.
 
@@ -201,7 +203,7 @@ L3 중간 모델이 불량을 더 많이 재검사로 보냈습니다. L3 중간
 </details>
 
 <details open>
-<summary><b><code>/predict</code> — 실제 불량 부품은 재검사, 실제 정상 부품은 통과</b></summary>
+<summary><b><code>/predict</code> — 실제 불량 부품 2325957은 재검사, 실제 정상 부품은 통과</b></summary>
 
 ![predict 응답 두 건](docs/images/api/api_predict.png)
 </details>
