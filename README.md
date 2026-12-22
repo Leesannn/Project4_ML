@@ -10,6 +10,7 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 | L3 중간 지점 실험 | L3 중간 지점(S33\~S37·S43\~S51 도착)까지의 측정값으로 같은 두 모델을 학습 | [experiments/top_two/l3_mid](experiments/top_two/l3_mid/) · [results/top_two/l3-mid-histgb-05-rf-03](results/top_two/l3-mid-histgb-05-rf-03/) |
 | 릴리스 검증 | L3 진입 전 모델의 등록·보류·교체·롤백을 Airflow·MLflow·FastAPI로 시연 | [docs/l3-release-demo-evidence.json](docs/l3-release-demo-evidence.json) · [결과표](reports/top_two/L3_진입_전_결과표.pdf) |
 | 예측 API 실행 | 실제 부품 요청으로 FastAPI 다섯 엔드포인트 호출과 캡처 | [docs/images/api](docs/images/api/) |
+| 쿠버 통합 운영 | 통합 PC 쿠버에서 Test 구간 리플레이(기준 점수 고정), 재학습 파이프라인, 실패 알림 확인 | [evidence/replay/20261222_124306](evidence/replay/20261222_124306/) · [serving/README_predict.md](serving/README_predict.md#test-구간-평가-1222-통합-pc-쿠버) |
 
 ![실험 흐름도: 원본 CSV에서 1·2차 비교, L3 진입 전·중간 지점 실험, 릴리스 검증까지](docs/images/experiment_flow.png)
 
@@ -232,6 +233,57 @@ L3 중간 모델이 불량을 더 많이 재검사로 보냈습니다. L3 중간
 
 ![metrics 응답](docs/images/api/api_metrics.png)
 </details>
+
+## 쿠버 통합 운영 결과 (12/22)
+
+통합 PC의 쿠버네티스(Docker Desktop)에 Airflow·MLflow·FastAPI·Prometheus·Grafana를 함께 올리고, **운영 모델을 기준 점수 고정 상태로 Test 구간에 흘려 보는 평가**와 **재학습·알림 흐름**을 확인했습니다.
+
+> **한 줄 요약**: 기준 점수를 Validation에서 고정한 채 Test 부품 15,000개를 보내 보니, 실제 불량 130개 중 4개를 잡았고(검출률 3.1%), 재검사 320건 중 실제 불량은 4건이었습니다(정밀도 1.3%). 다만 잡은 4건은 모두 **L3 진입 전 지점에서 경보가 나가 1.35\~2.16 시간 단위 먼저** 사람 검사로 넘길 수 있었습니다.
+
+### 1. 평가 조건
+
+| 항목 | 내용 |
+|---|---|
+| 모델 | `bosch-l3-risk` `champion` v1 (L3 진입 전 HistGB #05) |
+| 기준 점수 | `0.100595` — Validation에서 재검사 허용량 상위 5%로 정한 값, 평가 중 **고정** |
+| 평가 데이터 | 정답이 있는 train 원본 중 우리 분할의 Test 구간(첫 기록 1360.97\~1718.48) **앞쪽 부품 15,000개** (실제로 보낸 구간 1361.07\~1542.78) |
+| 보낸 방식 | 부품마다 경보를 낼 수 있는 시각 순서대로, 지점 3곳에 요청 (총 45,000건) |
+| 근거 파일 | [summary.json](evidence/replay/20261222_124306/summary.json) · [잡은 불량 기록](evidence/replay/20261222_124306/caught_defects.jsonl) · 실행 방법은 [serving/README_predict.md](serving/README_predict.md#test-구간-평가-1222-통합-pc-쿠버) |
+
+### 2. 지점별 결과
+
+| 지점 | 재검사 건수 (비율) | 실제 불량 | 검출 | 오탐 | 미탐 | 검출 시 남은 시간 중앙값 |
+|---|---:|---:|---:|---:|---:|---:|
+| L3 직전 (`prior_line_end`) | 320 (2.1%) | 130 | 4 | 316 | 126 | **1.36** |
+| L3 진입 (`l3_entry`) | 320 (2.1%) | 130 | 4 | 316 | 126 | 0.03 |
+| L3 중간 (`l3_mid`) | - | - | - | - | - | 지점 모델 `bosch-l3-mid-risk` 미등록 → 15,000건 모두 HTTP 503 |
+
+**읽는 법**
+
+- **검출률 3.1% (4/130), 재검사 정밀도 1.3% (4/320).** Test 실험의 L3 진입 모델 재현율(3.21%)과 같은 수준입니다.
+- **재검사 비율이 허용량(5%)보다 낮은 2.1%입니다.** Validation에서 정한 기준 점수가 Test 구간에서는 덜 걸렸다는 뜻으로, 시간에 따른 분포 변화의 영향으로 보입니다.
+- **두 지점 숫자가 같습니다.** 같은 모델에 L3 이전 측정값만 들어가 점수가 같고, 차이는 **경보를 내는 시각**뿐입니다. L3 직전 지점에서 내면 남은 시간이 1.36, L3 진입 시점에 내면 0.03입니다.
+
+### 3. 실제 불량을 일찍 잡은 `RECHECK` 사례
+
+L3 직전(`prior_line_end`) 지점에서 경보가 나간 실제 불량 부품입니다.
+
+| 부품 | 위험 점수 | 경보 시각 | 남은 시간 | 남은 스테이션 |
+|---|---:|---:|---:|---:|
+| 680436 | 0.1233 | 1374.52 | 2.16 | 6 |
+| 324066 | 0.1043 | 1375.33 | 1.36 | 6 |
+| 546337 | 0.1024 | 1375.34 | 1.35 | 6 |
+| 546338 | 0.1024 | 1375.34 | 1.35 | 6 |
+
+같은 부품들은 `l3_entry`에서도 `RECHECK`였지만 그때 남은 시간은 0.02\~0.03이었습니다. **L3 직전에 판정하면 남은 스테이션 6개를 앞두고 1.3\~2.2 시간 단위를 더 벌 수 있습니다.**
+
+### 4. 재학습·알림·안전장치 확인
+
+| 확인한 것 | 결과 |
+|---|---|
+| 전체 train CSV(118만 행)로 `bosch_training_data` → `bosch_model_training` | 검증·학습·산출물 검증·MLflow 등록 모두 성공. `bosch-histgb-full-numeric` v2가 `candidate`로 등록(운영 `champion`은 그대로) |
+| 재학습 DAG를 일시정지한 채 재학습 호출 | `DagIsPaused`로 실패하고, 배치 ID·Airflow Run ID가 담긴 알림이 Discord 채널에 도착 |
+| 입력 열 목록이 없는 모델 | 예측 API가 점수를 계산하지 않고 `HOLD`로 답함(시험용 간이 입력은 `ALLOW_FALLBACK_INPUT=1`일 때만) |
 
 ## 결론과 다음 단계
 
