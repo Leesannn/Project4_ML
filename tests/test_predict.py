@@ -92,14 +92,31 @@ def test_build_row_matches_training_encoding():
     assert seen["L0_S0_F0"] == 1 and seen["L0_S0_F2"] == 0
 
 
-def test_fake_model_without_column_list_still_scores(client):
-    """김형준 님 가짜 모델(열 3개, 열 목록 없음)로도 연결 시험이 되게 한다."""
+def _fake_model_without_column_list():
     from sklearn.linear_model import LogisticRegression
     import numpy as np
-    model_store._state["model"] = LogisticRegression().fit(np.random.default_rng(0).normal(size=(50, 3)),
-                                                           [0, 1] * 25)
+    return LogisticRegression().fit(np.random.default_rng(0).normal(size=(50, 3)), [0, 1] * 25)
+
+
+def test_fake_model_without_column_list_still_scores_when_allowed(client, monkeypatch):
+    """김형준 님 가짜 모델(열 3개, 열 목록 없음) 시험은 ALLOW_FALLBACK_INPUT=1 일 때만 간이 입력으로 점수를 낸다."""
+    monkeypatch.setenv("ALLOW_FALLBACK_INPUT", "1")
+    model_store._state["model"] = _fake_model_without_column_list()
     body = client.post("/predict", json=GOOD).json()
     assert body["decision"] in ("RECHECK", "PASS") and "간이 입력" in body["reason"]
+
+
+def test_model_without_column_list_is_hold_by_default(client, monkeypatch):
+    """운영 기본값: 입력 열 목록이 없는 모델은 점수를 계산하지 않고 HOLD (강사님 피드백 안전장치)."""
+    monkeypatch.delenv("ALLOW_FALLBACK_INPUT", raising=False)
+    model_store._state["model"] = _fake_model_without_column_list()
+    r = client.post("/predict", json=GOOD)
+    body = r.json()
+    assert r.status_code == 200 and body["decision"] == "HOLD" and body["score"] is None
+    assert "입력 열 목록 없음" in body["reason"] and body["model_version"] == 5
+    holds = client.logs("holds.jsonl")
+    assert len(holds) == 1 and "입력 열 목록 없음" in holds[0]["problems"][0]
+    assert [a["kind"] for a in client.logs("alerts.jsonl")] == ["defect_hold"]
 
 
 @pytest.mark.parametrize("name,body,field", REJECT_CASES, ids=[c[0] for c in REJECT_CASES])

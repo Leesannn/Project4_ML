@@ -10,6 +10,7 @@
 #   MODEL_NAME=bosch-l3-risk, MODEL_ALIAS=champion   (기본값)
 #   CHECKPOINT_MODELS    지점별 모델 이름을 바꿀 때 (예: l3_entry=bosch-histgb-full-numeric). 그 이름을 MODEL_NAMES에도 넣기
 #   FEATURE_SCHEMA       측정값 열 순서 파일 (기본: 아래에서 복사하는 feature_columns.json)
+#   ALLOW_FALLBACK_INPUT=1  입력 열 목록 없는 가짜 모델 시험용 간이 입력 (운영에서는 넣지 않음 -> HOLD)
 #   RECHECK_THRESHOLD    모델 태그 recheck_threshold 가 없을 때만 쓰는 재검사 기준 점수
 #   ALERT_WEBHOOK_RISK, ALERT_WEBHOOK_OPS   알림 채널 주소 (Secret으로)
 #   ALERT_LOG=/app/logs/alerts.jsonl, HOLD_LOG=/app/logs/holds.jsonl   (기본값)

@@ -253,7 +253,7 @@ def feature_spec(model) -> dict | None:
 
     - model.bosch_inputs = {"process_names": [...], "numeric_names": [...]} 가 붙어 있으면 나무 인코딩(tree).
     - 붙어 있지 않아도 모델 입력 열 수가 968(전체 측정값) 또는 723(L0~L2 측정값)이면 측정값 열 방식(numeric).
-    - 둘 다 아니면 None (가짜 모델용 간이 입력).
+    - 둘 다 아니면 None -> 운영에서는 HOLD("입력 열 목록 없음"), ALLOW_FALLBACK_INPUT=1 일 때만 가짜 모델용 간이 입력.
     """
     spec = getattr(model, "bosch_inputs", None)
     if spec and spec.get("process_names") is not None and spec.get("numeric_names") is not None:
@@ -305,6 +305,11 @@ def build_row(records: dict, spec: dict):
                          for c in spec["numeric_names"]]], dtype="float32")
     matrix, _ = tree_inputs(process, numeric, spec["process_names"])
     return matrix
+
+
+def fallback_allowed() -> bool:
+    """간이 입력은 시험용. 환경 변수 ALLOW_FALLBACK_INPUT=1 일 때만 쓴다(운영 기본값: 끔 -> HOLD)."""
+    return os.getenv("ALLOW_FALLBACK_INPUT", "").strip().lower() in ("1", "true", "yes")
 
 
 def build_fallback_row(records: dict, n_features: int):
@@ -422,9 +427,17 @@ def predict(req: PredictRequest, bg: BackgroundTasks) -> PredictResponse:
     elif spec is not None:
         x = build_row(req.records, spec)
         note = None
-    else:
+    elif fallback_allowed():
         x = build_fallback_row(req.records, int(getattr(m.model, "n_features_in_", 3)))
-        note = "입력 열 목록이 없는 모델이라 간이 입력을 썼습니다(가짜 모델 시험용)"
+        note = "입력 열 목록이 없는 모델이라 간이 입력을 썼습니다(가짜 모델 시험용, ALLOW_FALLBACK_INPUT=1)"
+    else:
+        # 운영 안전장치: 입력 열 목록 없이 짐작한 입력으로는 점수를 내지 않고 사람 검사로 넘긴다
+        hold = "입력 열 목록 없음: 모델에 입력 스키마가 없어 점수를 계산하지 않고 판정을 보류합니다"
+        resp = PredictResponse(**common, threshold=m.threshold, decision=decide(None, m.threshold, hold_reason=hold),
+                               reason=hold, model_version=m.version)
+        write_hold_log(resp, [hold])
+        bg.add_task(alerts.after_predict, resp)
+        return resp
     score = round(float(m.model.predict_proba(x)[:, 1][0]), 6)
     decision = decide(score, m.threshold)
     if decision is Decision.HOLD:

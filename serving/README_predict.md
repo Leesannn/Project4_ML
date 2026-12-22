@@ -74,7 +74,7 @@ mlflow.sklearn.log_model(model, name="model", registered_model_name="bosch-l3-ri
                          skops_trusted_types=["sklearn.tree._tree.Tree"])  # MLflow 3.18: 트리 모델은 이게 필요
 client.set_model_version_tag("bosch-l3-risk", version, "recheck_threshold", "<검증 구간 상위 5% 점수>")
 ```
-열 목록이 없는 모델(가짜 모델)은 간이 입력으로 점수를 내고, 이유 칸에 그렇게 적습니다.
+열 목록이 없는 모델은 **점수를 계산하지 않고 HOLD**("입력 열 목록 없음")로 답합니다(운영 안전장치). 김형준 님 가짜 모델 시험처럼 간이 입력으로 점수를 내 보려면 환경 변수 `ALLOW_FALLBACK_INPUT=1`을 켜세요. 운영에서는 켜지 않습니다.
 
 ## 리플레이 (S5)
 지난 부품을 경보를 낼 수 있는 시각 순서대로 `/predict`에 보내고, 부품·지점마다 `d1_handoff.md` 3절의 8개 필드(부품 번호, 지점, 지점 시각, 경보 시각, 남은 시간, 남은 스테이션, 도착 여부, 경보 여부)와 판정·점수·모델 버전·정답을 남깁니다.
