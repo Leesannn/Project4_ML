@@ -1,0 +1,42 @@
+# Kaggle test 전체 일괄 채점 Job (tools/batch_score_test.py). 담당: 황유민
+# 운영 champion 모델과 기준 점수(MLflow)로 test 부품 전체를 채점하고, 샘플 요청을 운영 API에 보내 점수가 같은지 확인한다.
+# hostPath 세 곳은 통합 PC 기준이다: 원본 CSV 폴더, 저장소 클론, 결과 폴더. 다른 PC에서는 경로를 바꿔 쓴다.
+#   kubectl apply -f deploy/k8s/bosch-test-batch-score.yaml
+#   kubectl -n serving logs -f job/bosch-test-batch-score
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bosch-test-batch-score
+  namespace: serving
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 0
+      containers:
+        - name: score
+          image: bosch-serving:7110cfe
+          imagePullPolicy: Never
+          command: ["python", "/code/tools/batch_score_test.py"]
+          env:
+            - {name: PYTHONPATH, value: "/app:/code"}
+            - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.mlops.svc.cluster.local:5000"}
+            - {name: DATA_DIR, value: /data}
+            - {name: OUT_DIR, value: /out}
+          resources:
+            requests: {memory: 3Gi, cpu: "1"}
+            limits: {memory: 8Gi}
+          volumeMounts:
+            - {name: data, mountPath: /data, readOnly: true}
+            - {name: code, mountPath: /code, readOnly: true}
+            - {name: out, mountPath: /out}
+      volumes:
+        - name: data
+          hostPath: {path: "/run/desktop/mnt/host/c/Users/Playdata/Desktop/4차 프로젝트", type: Directory}
+        - name: code
+          hostPath: {path: "/run/desktop/mnt/host/c/Users/Playdata/mlo-02-p4-team2", type: Directory}
+        - name: out
+          hostPath: {path: "/run/desktop/mnt/host/c/Users/Playdata/batch-score-out", type: DirectoryOrCreate}

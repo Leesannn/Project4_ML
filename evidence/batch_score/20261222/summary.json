@@ -1,0 +1,81 @@
+{
+ "model": "bosch-l3-risk",
+ "version": 1,
+ "threshold": 0.100595,
+ "n_inputs": 723,
+ "parts_total": 1183748,
+ "parts_visited_l3": 1183163,
+ "api_check": {
+  "requests": 400,
+  "mismatch": 0,
+  "examples": []
+ },
+ "replay_rule_check": {
+  "requests": 400,
+  "mismatch": 0,
+  "examples": []
+ },
+ "elapsed_sec": 431.9,
+ "checkpoints": {
+  "prior_line_end": {
+   "all": {
+    "parts": 1183748,
+    "recheck": 29864,
+    "recheck_rate": 0.02523,
+    "median_remaining_time": 2.71,
+    "median_remaining_stations": 6.0,
+    "score_quantiles": {
+     "0.5": 0.058141,
+     "0.9": 0.075358,
+     "0.95": 0.087608,
+     "0.99": 0.12372
+    },
+    "no_inputs": 24448
+   },
+   "visited_l3": {
+    "parts": 1183163,
+    "recheck": 29864,
+    "recheck_rate": 0.02524,
+    "median_remaining_time": 2.71,
+    "median_remaining_stations": 6.0,
+    "score_quantiles": {
+     "0.5": 0.058134,
+     "0.9": 0.07537,
+     "0.95": 0.08762,
+     "0.99": 0.123753
+    },
+    "no_inputs": 23864
+   }
+  },
+  "l3_entry": {
+   "all": {
+    "parts": 1183748,
+    "recheck": 29864,
+    "recheck_rate": 0.02523,
+    "median_remaining_time": 0.03,
+    "median_remaining_stations": 6.0,
+    "score_quantiles": {
+     "0.5": 0.058141,
+     "0.9": 0.075358,
+     "0.95": 0.087608,
+     "0.99": 0.12372
+    },
+    "no_inputs": 24448
+   },
+   "visited_l3": {
+    "parts": 1183163,
+    "recheck": 29864,
+    "recheck_rate": 0.02524,
+    "median_remaining_time": 0.03,
+    "median_remaining_stations": 6.0,
+    "score_quantiles": {
+     "0.5": 0.058134,
+     "0.9": 0.07537,
+     "0.95": 0.08762,
+     "0.99": 0.123753
+    },
+    "no_inputs": 23864
+   }
+  }
+ }
+}
