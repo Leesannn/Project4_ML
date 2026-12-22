@@ -49,11 +49,12 @@ fig.tight_layout(); fig.savefig(out / "screening_val_f1.png", facecolor=SURF); p
 rows = [
     ("2차 세부 튜닝 · HistGB #10", .1767, .0847), ("2차 세부 튜닝 · 랜덤포레스트 #09", .1739, .0834),
     ("김형준 · HistGB", .1764, .0872), ("김형준 · 랜덤포레스트", .1696, .0888),
+    ("박은서 · HistGB", .1700, .0979), ("박은서 · 랜덤포레스트", .1675, .0964995),
     ("이종연 · HistGB", .1628, .0993), ("이종연 · 랜덤포레스트", .1674, .0862),
     ("설호현 · HistGB", .1258, .0764), ("설호현 · 랜덤포레스트", .1590, .0918),
     ("황유민 · HistGB", .1266, .0748), ("황유민 · 랜덤포레스트", .1176, .0676),
 ][::-1]
-fig, ax = plt.subplots(figsize=(8, 5.2), dpi=200, facecolor=SURF)
+fig, ax = plt.subplots(figsize=(8, 6.1), dpi=200, facecolor=SURF)
 style(ax)
 h = .36
 for i, (name, v, t) in enumerate(rows):

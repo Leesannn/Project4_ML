@@ -5,7 +5,7 @@ Bosch train 데이터만 써서 모델 5개(HistGradientBoosting, 랜덤포레�
 ## 데이터 나누기 (`code/01_split.py`)
 - `train_numeric.csv` + `train_date.csv`를 Id로 연결, 부품마다 가장 늦은 시각 기준으로 **시간순 정렬 후 60 : 20 : 20** (학습 / 검증 / 마지막 확인용)
 - 사용 1,183,165행, 열 968개, 결측 약 81% (시각 정보 없는 582행 제외)
-- 학습 709,899행(불량 5,187) / 검증 236,633행(불량 722) / 확인용 236,633행(불량 968, 아직 안 씀)
+- 학습 709,899행(불량 5,187) / 검증 236,633행(불량 722) / 확인용(Test) 236,633행(불량 968, 순위를 정한 뒤 1·2위 모델만 한 번 평가)
 
 ## 학습 방법 (`code/02_train.py`)
 - 학습 구간으로 학습, 검증 구간으로 평가. 불량 확률 0.5 이상이면 불량으로 판정
@@ -28,8 +28,20 @@ Bosch train 데이터만 써서 모델 5개(HistGradientBoosting, 랜덤포레�
 - 나무 계열은 `class_weight`를 주면 재현율이 0.03 → 0.20 근처로 크게 올라갔습니다.
 - 1, 2위(HistGradientBoosting, 랜덤포레스트)는 차이가 작아 다음 단계에서 둘 다 더 다듬어 볼 만합니다.
 
+## Test 결과 (마지막 확인용 구간, 불량 968개 기준)
+
+12/16에 학습해 저장한 1·2위 모델을 다시 학습하지 않고 12/22에 한 번 평가했습니다. 평가 전에 검증 결과가 위 표와 같은지 확인했습니다.
+
+| 모델 | F1 | 재현율 | 정밀도 | 잡은 불량 | 잘못 울린 정상 |
+|---|---|---|---|---|---|
+| HistGradientBoosting | 0.0979 | 0.108 | 0.089 | 105 | 1,071 |
+| 랜덤포레스트 | 0.0965 | 0.105 | 0.089 | 102 | 1,044 |
+
+보고서: [PDF](../../../../reports/박은서/제조데이터_F1_모델비교_박은서.pdf)
+
 ## 파일
 - `code/01_split.py` 데이터 나누기 (원본 CSV는 용량이 커서 올리지 않음, 실행 시 상위 폴더의 `bosch-production-line-performance/`를 읽음)
 - `code/02_train.py` 모델별 탐색 (`python 02_train.py <캐시폴더> <HGB|RF|ET|DT|LR> <후보 수>`)
 - `code/02_train_fast_dt.py`, `code/02_train_limited.py` 의사결정나무용 변형
-- 결과 파일은 [`results/screening/박은서/`](../../../../results/screening/박은서/)에 있습니다: `results_*.jsonl` 후보별 전체 기록, `모델별_최고결과.csv` 위 표, `split_info.json` 나누기 정보
+- `code/03_test_eval.py` 저장한 1·2위 모델의 Test 평가 (`python 03_test_eval.py <캐시폴더>`, `split_info.json`과 `results_*.jsonl`을 코드 옆에 두고 실행)
+- 결과 파일은 [`results/screening/박은서/`](../../../../results/screening/박은서/)에 있습니다: `results_*.jsonl` 후보별 전체 기록, `모델별_최고결과.csv` 위 표, `split_info.json` 나누기 정보, `test_result.json` Test 결과, `test_rerun.json` 김형준이 같은 설정으로 다시 학습해 본 참고 기록
