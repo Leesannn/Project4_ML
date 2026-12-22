@@ -53,7 +53,10 @@ def notify_trigger_failure(context: dict) -> None:
         request = Request(
             webhook,
             data=json.dumps({"text": "\n".join(lines)}, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "DiscordBot (https://github.com/encore-ai-campus/mlo-02-p4-team2, 1.0)",
+            },
             method="POST",
         )
         with urlopen(request, timeout=5):
