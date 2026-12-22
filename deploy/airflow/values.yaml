@@ -10,18 +10,37 @@ dags:
 env:
   - name: AIRFLOW_CONN_KUBERNETES_DEFAULT
     value: '{"conn_type":"kubernetes","extra":{"in_cluster":true}}'
+  - name: BOSCH_TRAINING_PYTHON
+    value: /opt/airflow/venvs/bosch-training/bin/python
+  - name: BOSCH_MLFLOW_PYTHON
+    value: /opt/airflow/venvs/bosch-mlflow/bin/python
+  - name: MLFLOW_TRACKING_URI
+    value: http://mlflow.mlops.svc.cluster.local:5000
+
+# 재학습용 원본 CSV: 통합 PC 바탕화면 '4차 프로젝트' 폴더를 스케줄러(LocalExecutor 태스크 실행 위치)에 읽기 전용으로 연결
+# DAG 실행 시 numeric_csv=/opt/airflow/bosch-data/train_numeric.csv/train_numeric.csv
+scheduler:
+  extraVolumes:
+    - name: bosch-data
+      hostPath:
+        path: /run/desktop/mnt/host/c/Users/Playdata/Desktop/4차 프로젝트
+        type: Directory
+  extraVolumeMounts:
+    - name: bosch-data
+      mountPath: /opt/airflow/bosch-data
+      readOnly: true
 
 executor: LocalExecutor
 
 redis:
   enabled: false
 
-# Standard Provider 1.14.0 포함 이미지 (deploy/airflow/Dockerfile 로 빌드)
+# Standard Provider 1.14.0 + 재학습용 가상환경 포함 이미지 (deploy/airflow/Dockerfile 로 빌드)
 # bosch_training_data 의 fail_when_dag_is_paused 가 1.13.1 에서는 지원되지 않는다.
 images:
   airflow:
     repository: bosch-airflow
-    tag: 3.2.2-std1.14.0
+    tag: 3.2.2-std1.14.0-train
     pullPolicy: IfNotPresent
 
 # 학습 호출 실패 알림 (디스코드 웹훅, 주소 끝에 /slack). Secret 은 직접 만든다:

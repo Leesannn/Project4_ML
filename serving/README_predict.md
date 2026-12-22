@@ -89,6 +89,36 @@ python -m tools.replay --data-dir <원본 CSV 폴더> --split test --start 0 --p
 ```
 결과는 `evidence/replay/<시각>/replay.jsonl`, `summary.json`(지점별 경보 수, HOLD 수, 잡은 불량, 경보 뒤 남은 시간 중앙값). 시험: `python -m pytest tests/test_replay.py -q`
 
+### Test 구간 평가 (12/22, 통합 PC 쿠버)
+검증 구간에서 재검사 허용량(상위 5%)으로 정한 기준 점수를 **고정**하고, 정답이 있는 train 원본 중 우리 분할의 Test 구간(부품 첫 기록 시각 1360.97~1718.48) 앞쪽 15,000개 부품을 시각 순서대로 보냈습니다.
+```bash
+python -m tools.replay --data-dir <원본 CSV 폴더> --split train --start 1360.97 --end 1718.48 --parts 15000
+```
+- 모델: `bosch-l3-risk` champion v1, 기준 점수 `0.100595` (모델 태그 `recheck_threshold`, 리플레이 중 변경 없음)
+- 실제로 보낸 구간: 첫 기록 시각 1361.07~1542.78, 요청 45,000건 (부품 15,000개 × 지점 3개)
+- 결과: [`evidence/replay/20261222_124306/summary.json`](../evidence/replay/20261222_124306/summary.json), 잡은 불량 사례 [`caught_defects.jsonl`](../evidence/replay/20261222_124306/caught_defects.jsonl)
+
+| 지점 | 재검사 건수 (비율) | 실제 불량 | 검출 | 오탐 | 미탐 | 검출 시 남은 시간 중앙값 |
+|---|---|---|---|---|---|---|
+| `prior_line_end` (L3 직전) | 320 (2.1%) | 130 | 4 | 316 | 126 | 1.36 |
+| `l3_entry` (L3 진입) | 320 (2.1%) | 130 | 4 | 316 | 126 | 0.03 |
+| `l3_mid` (L3 중간) | - | - | - | - | - | 지점 모델 `bosch-l3-mid-risk` 미등록, 15,000건 모두 503 |
+
+- 검출률 3.1% (4/130), 재검사 정밀도 1.3% (4/320). 두 지점 점수가 같습니다(같은 모델에 L3 이전 측정값만 들어감).
+- 재검사 비율이 허용량 5%보다 낮은 2.1%입니다. 검증 구간 기준 점수가 Test 구간에서는 덜 걸리며, 시간에 따른 분포 변화 영향으로 보입니다.
+
+**실제 불량을 일찍 잡은 RECHECK 사례** (`prior_line_end`, L3 진입 전 경보)
+
+| 부품 | 위험 점수 | 경보 시각 | 남은 시간 | 남은 스테이션 |
+|---|---|---|---|---|
+| 680436 | 0.1233 | 1374.52 | 2.16 | 6 |
+| 324066 | 0.1043 | 1375.33 | 1.36 | 6 |
+| 546337 | 0.1024 | 1375.34 | 1.35 | 6 |
+| 546338 | 0.1024 | 1375.34 | 1.35 | 6 |
+
+같은 부품이 `l3_entry`에서도 RECHECK였지만 그때는 남은 시간이 0.02~0.03이라, L3 직전 지점 경보가 1.3~2.2 시간 단위 더 일찍 사람 검사로 넘길 수 있습니다.
+
+
 ## Prometheus 지표 `/metrics`
 `uvicorn serving.app:app --port 8000` 하나로 `GET /metrics`도 같이 열립니다(`serving/metrics.py`, `predict.router`에 붙어 있어 `app.py` 수정 없음). 쿠버네티스 Service 포트 이름은 `http`(8000)입니다.
 

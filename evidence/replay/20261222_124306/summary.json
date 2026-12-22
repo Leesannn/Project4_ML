@@ -1,0 +1,86 @@
+{
+  "api": "http://192.168.0.28:18000",
+  "model": {
+    "model": "bosch-l3-risk",
+    "alias": "champion",
+    "version": 1,
+    "run_id": "cccfccdd156b48d38242c4502e2d56d3",
+    "threshold": 0.100595,
+    "loaded_at": "2026-12-22T01:51:03+00:00",
+    "last_error": null,
+    "models": {
+      "bosch-l3-risk": {
+        "model": "bosch-l3-risk",
+        "alias": "champion",
+        "version": 1,
+        "run_id": "cccfccdd156b48d38242c4502e2d56d3",
+        "threshold": 0.100595,
+        "loaded_at": "2026-12-22T01:51:03+00:00",
+        "last_error": null
+      },
+      "bosch-l3-mid-risk": {
+        "model": "bosch-l3-mid-risk",
+        "alias": "champion",
+        "version": null,
+        "run_id": null,
+        "threshold": null,
+        "loaded_at": null,
+        "last_error": "RestException: RESOURCE_DOES_NOT_EXIST: Registered Model with name=bosch-l3-mid-risk not found"
+      }
+    }
+  },
+  "source": "C:\\Users\\Playdata\\Desktop\\4차 프로젝트",
+  "window": {
+    "split": "train",
+    "start": 1360.97,
+    "end": 1718.48,
+    "parts": 15000
+  },
+  "requests": 45000,
+  "unexpected": 15000,
+  "has_label": true,
+  "by_checkpoint": {
+    "prior_line_end": {
+      "parts": 15000,
+      "decisions": {
+        "RECHECK": 320,
+        "PASS": 14680,
+        "HOLD": 0
+      },
+      "alerts": 320,
+      "hold": 0,
+      "median_remaining_time_at_alert": 2.01,
+      "defects": 130,
+      "caught_defects": 4,
+      "false_alarms": 316
+    },
+    "l3_entry": {
+      "parts": 15000,
+      "decisions": {
+        "RECHECK": 320,
+        "PASS": 14680,
+        "HOLD": 0
+      },
+      "alerts": 320,
+      "hold": 0,
+      "median_remaining_time_at_alert": 0.03,
+      "defects": 130,
+      "caught_defects": 4,
+      "false_alarms": 316
+    },
+    "l3_mid": {
+      "parts": 0,
+      "decisions": {
+        "RECHECK": 0,
+        "PASS": 0,
+        "HOLD": 0
+      },
+      "alerts": 0,
+      "hold": 0,
+      "median_remaining_time_at_alert": null,
+      "defects": 0,
+      "caught_defects": 0,
+      "false_alarms": 0
+    }
+  }
+}
