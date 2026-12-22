@@ -10,3 +10,23 @@ dags:
 env:
   - name: AIRFLOW_CONN_KUBERNETES_DEFAULT
     value: '{"conn_type":"kubernetes","extra":{"in_cluster":true}}'
+
+executor: LocalExecutor
+
+redis:
+  enabled: false
+
+# Standard Provider 1.14.0 포함 이미지 (deploy/airflow/Dockerfile 로 빌드)
+# bosch_training_data 의 fail_when_dag_is_paused 가 1.13.1 에서는 지원되지 않는다.
+images:
+  airflow:
+    repository: bosch-airflow
+    tag: 3.2.2-std1.14.0
+    pullPolicy: IfNotPresent
+
+# 학습 호출 실패 알림 (디스코드 웹훅, 주소 끝에 /slack). Secret 은 직접 만든다:
+#   kubectl -n airflow create secret generic bosch-alert-webhook --from-literal=url=<웹훅주소>/slack
+secret:
+  - envName: ALERT_WEBHOOK_OPS
+    secretName: bosch-alert-webhook
+    secretKey: url
