@@ -33,7 +33,7 @@ Bosch 생산라인 데이터로 제품의 불량(`Response=1`)을 미리 가려�
 
 1차 비교와 2차 세부 튜닝은 [configs/evaluation.yaml](configs/evaluation.yaml)의 기준을 따릅니다. L3 진입 전·L3 중간 지점 실험은 판정 시점에 맞춘 입력 열과 분할을 쓰고, 재검사 기준 점수(Validation 상위 5%)를 따로 정했으므로 각 절에 적었습니다.
 
-- **데이터**: [Kaggle Bosch 원본](https://www.kaggle.com/c/bosch-production-line-performance/data)의 `train_numeric.csv`와 `train_date.csv`를 `Id`로 연결합니다. 1·2차 비교의 학습 입력은 `train_numeric.csv`의 수치 특성 968개이고, 날짜는 시간 분할에 씁니다. L3 실험에서는 날짜로 판정 시점 전에 끝난 측정값도 가려냅니다. Kaggle test 파일은 쓰지 않습니다.
+- **데이터**: [Kaggle Bosch 원본](https://www.kaggle.com/c/bosch-production-line-performance/data)의 `train_numeric.csv`와 `train_date.csv`를 `Id`로 연결합니다. 1·2차 비교의 학습 입력은 `train_numeric.csv`의 수치 특성 968개이고, 날짜는 시간 분할에 씁니다. L3 실험에서는 날짜로 판정 시점 전에 끝난 측정값도 가려냅니다.
 - **시간순 분할**: 제품마다 날짜 열 중 가장 늦은 값을 기준 시각으로 삼습니다. 기준 시각이 없는 582행(불량 2행)은 뺍니다. 기준 시각, `Id` 순으로 정렬해 앞 60%를 Train, 다음 20%를 Validation, 마지막 20%를 Test로 씁니다.
 
 | 구간 | 행 수 | 불량 | 불량 비율 | 기준 시각 범위 |
