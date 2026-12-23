@@ -104,7 +104,7 @@ def system_overview():
     group(ax, 0.2, 8.55, 4.75, 10.4, "데이터")
     group(ax, 5.05, 8.55, 14.75, 10.4, "실험 · experiments → results")
     group(ax, 0.2, 0.35, 3.35, 8.1, "Airflow · pipelines/dags")
-    group(ax, 6.0, 5.15, 13.4, 7.25, "MLflow Registry")
+    group(ax, 3.65, 5.15, 13.4, 7.25, "MLflow Registry")
     group(ax, 4.4, 3.2, 14.4, 4.85, "FastAPI 예측 API · serving")
     group(ax, 7.3, 0.35, 16.8, 2.0, "모니터링 · deploy/k8s")
 
@@ -134,6 +134,7 @@ def system_overview():
     R1x, R1y, R1w, R1h = 7.85, 6.05, 3.0, 1.25
     box(ax, R1x, R1y, R1w, R1h, "bosch-l3-risk", "champion v1 · HistGB #05\nchallenger v2 · NaN 랜덤포레스트",
         edge=ACCENT)
+    box(ax, 5.02, R1y, 2.3, R1h, "학습·비교용 모델", "bosch-histgb-full-numeric\nbosch-f1-tuning")
     R2x = 11.85
     box(ax, R2x, 6.05, 2.4, H, "bosch-l3-mid-risk", "등록 예정", edge=PLAN)
 
@@ -155,8 +156,8 @@ def system_overview():
     # 연결
     arrow(ax, [(11.2 - 0.5, r1 - H / 2), (R1x + 0.6, R1y + R1h / 2)], "tools/mlflow 등록", lpos=(9.75, 7.85))
     arrow(ax, [(13.65, r1 - H / 2), (R2x + 0.3, 6.05 + H / 2)], "등록 예정", dashed=True, lpos=(12.75, 7.85))
-    arrow(ax, [(ax_x + AW / 2, 6.15), (R1x - R1w / 2, 6.3)], "HistGB 후보 등록", lpos=(4.65, 6.22))
-    arrow(ax, [(ax_x + AW / 2, 5.05), (R1x - R1w / 2, 5.75)], "승격 기준 확인", lpos=(4.65, 5.35))
+    arrow(ax, [(ax_x + AW / 2, 6.15), (5.02 - 1.15, 6.15)])
+    arrow(ax, [(ax_x + AW / 2, 5.05), (5.02 - 1.15, 5.6)])
     arrow(ax, [(R1x + 0.7, R1y - R1h / 2), (PRx - 0.2, fy + 0.425)], "@champion 로드", lpos=(8.6, 5.0))
     arrow(ax, [(R2x, 6.05 - H / 2), (PRx + 0.5, fy + 0.425)], "@champion 로드", dashed=True, lpos=(10.6, 5.0))
     arrow(ax, [(6.9, fy + 0.425), (6.9, R1y - R1h / 2)])
@@ -173,9 +174,9 @@ def system_overview():
 
     # 범례
     ax.plot([14.95, 15.55], [10.05, 10.05], color=LINE, lw=1.5)
-    ax.text(15.65, 10.05, "동작 중", va="center", fontsize=9.5, color=MUTED)
+    ax.text(15.65, 10.05, "구현한 연결", va="center", fontsize=9.5, color=MUTED)
     ax.plot([14.95, 15.55], [9.65, 9.65], color=PLAN, lw=1.5, ls=(0, (4, 3)))
-    ax.text(15.65, 9.65, "아직 안 함", va="center", fontsize=9.5, color=MUTED)
+    ax.text(15.65, 9.65, "연결 예정", va="center", fontsize=9.5, color=MUTED)
     fig.savefig(OUT / "system_overview.png", dpi=150)
     plt.close(fig)
 
