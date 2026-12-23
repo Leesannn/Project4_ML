@@ -3,7 +3,7 @@
 - HistGB #05 (experiments/top_two/pre_l3 의 1위 설정, 빈칸 NaN 그대로)
 - 랜덤포레스트 #03 · NaN 유지 (experiments/top_two/pre_l3/rf_nan 과 같은 설정)
 두 모델 모두 random_state=42. Train 으로 학습, Validation 으로 비교·재검사 기준 점수(상위 5%)를 정하고,
-Test(train 파일의 마지막 20% 구간)는 마지막에 한 번만 채점한다. Kaggle test 파일은 쓰지 않는다.
+Test(train 파일의 마지막 20% 구간)는 마지막에 한 번만 채점한다.
 비교용으로 운영 중인 L3 진입 모델(pre-l3 HistGB #05, 723열)이 같은 부품을 L3 진입 시점 입력으로 채점한 결과도 남긴다.
 
     python experiments/top_two/l3_mid/train.py --prepared data/l3_mid --output data/l3_mid/run-001

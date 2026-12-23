@@ -7,7 +7,7 @@ L3 진입 모델과 같은 두 모델(HistGB #05, 랜덤포레스트 #03 · NaN 
 - **L3 중간 지점** = 부품이 L3 주 경로 S33~S37 또는 보조 경로 S43~S51 중 한 곳에 처음 도착한 시각입니다. [`bosch_analysis/checkpoints.py`](../../../bosch_analysis/checkpoints.py)의 `l3_mid` 정의와 같습니다.
 - **입력** = 측정값 968열(L0~L3, [열 순서](../../../results/top_two/l3-mid-histgb-05-rf-03/schema/feature_columns.json)). 스테이션의 마지막 날짜가 지점 시각보다 앞설 때만 그 스테이션 측정값을 쓰고, 나머지는 `NaN`입니다([L3 진입 전 실험](../pre_l3/prepare.py)과 같은 규칙). 그래서 L0~L2에 더해 L3 앞부분(S29~S32, S39~S41) 측정값이 들어갑니다.
 - 지점 이후 스테이션 열(93개)은 늘 비어 있어 모델 앞 단계에서 빼고 875열만 학습합니다. 모델 파일은 968열을 그대로 받으므로 FastAPI는 기존 968열 방식으로 처리합니다.
-- **분할** = 지점 스테이션에 기록이 있는 1,181,282건을 지점 시각·부품 Id 순으로 정렬해 Train 60% / Validation 20% / Test 20%. Test는 train 파일의 마지막 20% 구간이며, Kaggle test 파일은 쓰지 않았습니다.
+- **분할** = 지점 스테이션에 기록이 있는 1,181,282건을 지점 시각·부품 Id 순으로 정렬해 Train 60% / Validation 20% / Test 20%. Test는 train 파일의 마지막 20% 구간입니다.
 - 두 모델 모두 `random_state=42`, scikit-learn 1.9.1. 재검사 기준 점수는 Validation 상위 5%로 정했습니다([`tools/top5_threshold.py`](../../../tools/top5_threshold.py)와 같은 규칙).
 
 ## 결과
